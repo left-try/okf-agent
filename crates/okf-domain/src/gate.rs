@@ -39,6 +39,10 @@ pub struct GateReport {
     pub test_weakening: Vec<String>,
     pub escape_hatches: Vec<String>,
     pub boundary_violations: Vec<String>,
+    #[serde(default)]
+    pub blast_radius: Vec<String>,
+    #[serde(default)]
+    pub risk_level: String,
     pub errors: Vec<String>,
     pub warnings: Vec<String>,
 }

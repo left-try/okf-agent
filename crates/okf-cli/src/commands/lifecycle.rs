@@ -89,6 +89,16 @@ pub struct RecordDecisionArgs {
     #[arg(long = "source")]
     pub sources: Vec<String>,
 }
+#[derive(Debug, Args)]
+pub struct DistillArgs {
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+}
+#[derive(Debug, Args)]
+pub struct ContextArgs {
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+}
 
 pub fn update(args: UpdateArgs) -> i32 {
     let root = root(&args.path);
@@ -168,6 +178,30 @@ pub fn record_decision(args: RecordDecisionArgs) -> i32 {
         &okf_adapter_fs::lifecycle::FsLifecycle,
     ) {
         Ok(path) => emit(&serde_json::json!({"path":path}), 0),
+        Err(error) => diagnostic(error),
+    }
+}
+pub fn distill(args: DistillArgs) -> i32 {
+    let root = root(&args.path);
+    match okf_application::distill::run_distill(
+        &root,
+        &okf_adapter_fs::lifecycle::FsLifecycle,
+        &okf_adapter_fs::discovery::FsSourceCatalog,
+        &okf_adapter_sqlite::repository::SqliteIndexStore,
+    ) {
+        Ok(result) => emit(&result, 0),
+        Err(error) => diagnostic(error),
+    }
+}
+pub fn context(args: ContextArgs) -> i32 {
+    let root = root(&args.path);
+    match okf_application::distill::run_context(
+        &root,
+        &okf_adapter_fs::lifecycle::FsLifecycle,
+        &okf_adapter_fs::discovery::FsSourceCatalog,
+        &okf_adapter_sqlite::repository::SqliteIndexStore,
+    ) {
+        Ok(result) => emit(&result, 0),
         Err(error) => diagnostic(error),
     }
 }

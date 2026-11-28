@@ -28,20 +28,43 @@ pub fn run_gate(
     }
 
     let mut boundary_violations = Vec::new();
-    if let Ok(indexed) = index.indexed_content(root)
-        && let Ok(rules) = fs.load_boundaries(root)
-        && !rules.is_empty()
-    {
+    let mut blast_radius_set = std::collections::HashSet::new();
+    if let Ok(indexed) = index.indexed_content(root) {
         let edges: Vec<(String, String)> = indexed
             .edges
             .into_iter()
             .map(|e| (e.source, e.target))
             .collect();
-        boundary_violations = okf_domain::gate::check_boundaries(&rules, &edges);
-        for v in &boundary_violations {
-            errors.push(v.clone());
+
+        let dep_graph = okf_domain::graph::DependencyGraph::from_edges(edges.iter().cloned());
+        for changed in &changed_files {
+            for affected in dep_graph.blast_radius(changed, None) {
+                if !changed_files.contains(&affected) {
+                    blast_radius_set.insert(affected);
+                }
+            }
+        }
+
+        if let Ok(rules) = fs.load_boundaries(root)
+            && !rules.is_empty()
+        {
+            boundary_violations = okf_domain::gate::check_boundaries(&rules, &edges);
+            for v in &boundary_violations {
+                errors.push(v.clone());
+            }
         }
     }
+
+    let mut blast_radius: Vec<String> = blast_radius_set.into_iter().collect();
+    blast_radius.sort();
+
+    let risk_level = if diff_loc > 300 || blast_radius.len() > 15 || !test_weakening.is_empty() {
+        "strict".to_string()
+    } else if diff_loc > 100 || blast_radius.len() > 5 {
+        "standard".to_string()
+    } else {
+        "light".to_string()
+    };
 
     let ok = errors.is_empty();
     Ok(GateReport {
@@ -51,6 +74,8 @@ pub fn run_gate(
         test_weakening,
         escape_hatches,
         boundary_violations,
+        blast_radius,
+        risk_level,
         errors,
         warnings,
     })

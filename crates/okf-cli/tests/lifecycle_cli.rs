@@ -222,3 +222,49 @@ fn gate_checks_diff_and_boundary_rules() {
             .any(|e| e.as_str().unwrap().contains("Boundary violation"))
     );
 }
+
+#[test]
+fn distill_extracts_routes_models_and_writes_artifacts() {
+    let scratch = Scratch::new();
+    let root = scratch.0.to_str().unwrap();
+    assert!(run(&["init", root]).status.success());
+
+    fs::create_dir_all(scratch.0.join("src")).unwrap();
+    fs::write(
+        scratch.0.join("src/main.rs"),
+        r#"
+pub struct UserProfile {
+    pub id: String,
+    pub email: String,
+}
+
+fn routes() {
+    let app = router.route("/api/users", get(get_users));
+}
+"#,
+    )
+    .unwrap();
+
+    assert!(run(&["index", root]).status.success());
+
+    let distill_res = run(&["distill", root]);
+    assert!(distill_res.status.success());
+    let report: serde_json::Value = serde_json::from_slice(&distill_res.stdout).unwrap();
+    assert!(report["ok"].as_bool().unwrap());
+    assert!(report["endpoints"].as_u64().unwrap() >= 1);
+    assert!(report["models"].as_u64().unwrap() >= 1);
+
+    assert!(scratch.0.join(".okf/domains/api-inventory.md").is_file());
+    assert!(scratch.0.join(".okf/domains/data-models.md").is_file());
+    assert!(scratch.0.join(".okf/generated/topology.json").is_file());
+
+    let context_res = run(&["context", root]);
+    assert!(context_res.status.success());
+    let capsule: serde_json::Value = serde_json::from_slice(&context_res.stdout).unwrap();
+    assert!(
+        capsule["summary_markdown"]
+            .as_str()
+            .unwrap()
+            .contains("Repository Context Capsule")
+    );
+}

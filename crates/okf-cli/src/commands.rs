@@ -59,6 +59,10 @@ enum Command {
     Mcp(mcp::McpArgs),
     /// Install or inspect optional external Codex plugin profiles.
     Skills(skills::SkillsArgs),
+    /// Distill API routes, data models, and topology into knowledge artifacts.
+    Distill(lifecycle::DistillArgs),
+    /// Emit a dense repository context capsule for AI agents.
+    Context(lifecycle::ContextArgs),
     /// Preserve a useful structured response for unknown commands.
     #[command(external_subcommand)]
     Unsupported(Vec<OsString>),
@@ -108,6 +112,8 @@ impl Cli {
                     "run",
                     "skills apply",
                     "skills doctor",
+                    "distill",
+                    "context",
                 ];
                 #[cfg(feature = "mcp")]
                 let implemented = {
@@ -132,6 +138,8 @@ impl Cli {
             Command::Run(args) => run::run(args),
             Command::Mcp(args) => mcp::run(args),
             Command::Skills(args) => skills::run(args),
+            Command::Distill(args) => lifecycle::distill(args),
+            Command::Context(args) => lifecycle::context(args),
             Command::Unsupported(arguments) => {
                 let command = arguments
                     .first()

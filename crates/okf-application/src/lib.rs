@@ -2,6 +2,7 @@
 //! Application use cases over domain contracts.
 
 pub mod bundle;
+pub mod distill;
 pub mod docs;
 pub mod gate;
 pub mod lifecycle;
