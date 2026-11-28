@@ -103,14 +103,17 @@ pub fn evaluate_diff(
         }
 
         if let Some(content) = line.strip_prefix('+') {
-            diff_loc += 1;
             let file_name = current_file.as_deref().unwrap_or("unknown");
+            let ignored = is_ignored_for_diff_loc(file_name);
 
-            if let Some(hatch) = find_escape_hatch(content) {
-                escape_hatches.push(format!(
-                    "Escape hatch `{hatch}` in `{file_name}`: `{}`",
-                    content.trim()
-                ));
+            if !ignored {
+                diff_loc += 1;
+                if let Some(hatch) = find_escape_hatch(content) {
+                    escape_hatches.push(format!(
+                        "Escape hatch `{hatch}` in `{file_name}`: `{}`",
+                        content.trim()
+                    ));
+                }
             }
 
             if let Some(f) = current_file.as_deref()
@@ -119,7 +122,10 @@ pub fn evaluate_diff(
                 file_added_tests += count_test_indicators(content);
             }
         } else if let Some(content) = line.strip_prefix('-') {
-            diff_loc += 1;
+            let file_name = current_file.as_deref().unwrap_or("unknown");
+            if !is_ignored_for_diff_loc(file_name) {
+                diff_loc += 1;
+            }
             if let Some(f) = current_file.as_deref()
                 && is_test_file(f)
             {
@@ -191,6 +197,23 @@ pub fn check_boundaries(rules: &[BoundaryRule], edges: &[(String, String)]) -> V
     violations.sort();
     violations.dedup();
     violations
+}
+
+pub fn is_ignored_for_diff_loc(path: &str) -> bool {
+    let p = path.to_lowercase().replace('\\', "/");
+    p.starts_with(".okf/")
+        || p.contains("/.okf/")
+        || p.starts_with("docs/")
+        || p.contains("/docs/")
+        || p.ends_with(".md")
+        || p.ends_with(".markdown")
+        || p.ends_with("cargo.lock")
+        || p.ends_with("package-lock.json")
+        || p.ends_with("pnpm-lock.yaml")
+        || p.ends_with("yarn.lock")
+        || p.ends_with("go.sum")
+        || p.ends_with("poetry.lock")
+        || (p.ends_with(".json") && (p.starts_with(".okf/") || p.contains("/.okf/")))
 }
 
 pub fn is_test_file(path: &str) -> bool {

@@ -107,3 +107,25 @@ fn doc_drift_is_detected_when_mapped_code_changes_without_docs() {
     let warnings_ok = check_doc_drift(&mappings, &changed_with_docs);
     assert!(warnings_ok.is_empty());
 }
+
+#[test]
+fn ignored_files_do_not_count_towards_loc_budget() {
+    let mut diff = String::from(
+        "diff --git a/.okf/domains/data-models.md b/.okf/domains/data-models.md\n--- a/.okf/domains/data-models.md\n+++ b/.okf/domains/data-models.md\n@@ -0,0 +1,500 @@\n",
+    );
+    for i in 0..500 {
+        diff.push_str(&format!("+# Model {i}\n"));
+    }
+    diff.push_str("diff --git a/Cargo.lock b/Cargo.lock\n--- a/Cargo.lock\n+++ b/Cargo.lock\n@@ -0,0 +1,300 @@\n");
+    for i in 0..300 {
+        diff.push_str(&format!("+name = \"dep_{i}\"\n"));
+    }
+    diff.push_str("diff --git a/src/lib.rs b/src/lib.rs\n--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -0,0 +1,10 @@\n");
+    for i in 0..10 {
+        diff.push_str(&format!("+pub fn f_{i}() {{}}\n"));
+    }
+
+    let (loc, _, _, errors, _) = evaluate_diff(&diff, 400, false, false);
+    assert_eq!(loc, 10);
+    assert!(errors.is_empty());
+}
