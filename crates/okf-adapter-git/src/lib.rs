@@ -52,6 +52,21 @@ impl okf_application::lifecycle::GitPort for Git {
         };
         let base = resolve(base)?;
         let head = resolve(head)?;
+        let ancestor = Command::new("git")
+            .args(["merge-base", &base, &head])
+            .current_dir(root)
+            .output()
+            .map_err(|error| Diagnostic::new(ErrorKind::Io, error.to_string()))?;
+        if !ancestor.status.success() {
+            return Err(Diagnostic::new(
+                ErrorKind::InvalidConfiguration,
+                format!(
+                    "Cannot find common ancestor for base and head: {}",
+                    String::from_utf8_lossy(&ancestor.stderr).trim()
+                ),
+            ));
+        }
+        let base = String::from_utf8_lossy(&ancestor.stdout).trim().to_owned();
         let diff = |names: bool| -> Result<Vec<u8>, Diagnostic> {
             let mut cmd = Command::new("git");
             cmd.arg("diff");

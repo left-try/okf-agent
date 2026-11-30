@@ -14,7 +14,7 @@ Check the GitHub Releases page for prebuilt binaries. When a matching binary is 
 
 ## Commands
 
-For pull requests, use `okf-agent gate . --base <base-sha> --head <head-sha>` with both commits available locally. Without `--base`, gate checks local uncommitted changes as before. The workflow templates require the v0.4.1 release containing this option; publish that release before using the updated templates.
+For pull requests, use `okf-agent gate . --base <base-sha> --head <head-sha>` with both commits and their common ancestor available locally. Gate compares the head with that common ancestor, matching the pull request diff. Without `--base`, gate checks local uncommitted changes as before. The workflow templates require v0.4.1 or later.
 
 From a checkout, build and run the Rust CLI with:
 
