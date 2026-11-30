@@ -6,20 +6,32 @@ use okf_domain::gate::GateReport;
 use crate::lifecycle::{GitPort, LifecycleFs};
 use crate::repository_index::IndexStore;
 
+pub struct GateOptions<'a> {
+    pub loc_budget: usize,
+    pub allow_weakening: bool,
+    pub allow_escapes: bool,
+    pub revisions: Option<(&'a str, &'a str)>,
+}
+
 pub fn run_gate(
     root: &Path,
-    loc_budget: usize,
-    allow_weakening: bool,
-    allow_escapes: bool,
+    options: GateOptions<'_>,
     git: &impl GitPort,
     fs: &impl LifecycleFs,
     index: &impl IndexStore,
 ) -> Result<GateReport, Diagnostic> {
-    let diff = git.diff(root);
+    let (diff, changed_files) = match options.revisions {
+        Some((base, head)) => git.diff_between(root, base, head)?,
+        None => (git.diff(root), git.changed_files(root)),
+    };
     let (diff_loc, test_weakening, escape_hatches, mut errors, mut warnings) =
-        okf_domain::gate::evaluate_diff(&diff, loc_budget, allow_weakening, allow_escapes);
+        okf_domain::gate::evaluate_diff(
+            &diff,
+            options.loc_budget,
+            options.allow_weakening,
+            options.allow_escapes,
+        );
 
-    let changed_files = git.changed_files(root);
     if let Ok(mappings) = fs.load_doc_mappings(root)
         && !mappings.is_empty()
     {
@@ -70,7 +82,7 @@ pub fn run_gate(
     Ok(GateReport {
         ok,
         diff_loc,
-        loc_budget,
+        loc_budget: options.loc_budget,
         test_weakening,
         escape_hatches,
         boundary_violations,

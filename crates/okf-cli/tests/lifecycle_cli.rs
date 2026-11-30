@@ -35,6 +35,99 @@ fn run(args: &[&str]) -> std::process::Output {
 }
 
 #[test]
+fn gate_checks_committed_pr_diff_and_rejects_missing_base() {
+    let scratch = Scratch::new();
+    let git = |args: &[&str]| {
+        let output = Command::new("git")
+            .args(args)
+            .current_dir(&scratch.0)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        String::from_utf8_lossy(&output.stdout).trim().to_owned()
+    };
+    git(&["init", "-q"]);
+    git(&["config", "user.email", "test@example.com"]);
+    git(&["config", "user.name", "Test"]);
+    fs::write(scratch.0.join("app.rs"), "fn main() {}\n").unwrap();
+    git(&["add", "app.rs"]);
+    git(&["commit", "-qm", "base"]);
+    let base = git(&["rev-parse", "HEAD"]);
+    fs::write(scratch.0.join("app.rs"), "fn main() { todo!() }\n").unwrap();
+    git(&["commit", "-qam", "change"]);
+    let root = scratch.0.to_str().unwrap();
+    let output = run(&["gate", root, "--base", &base, "--head", "HEAD"]);
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(
+        report["escape_hatches"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v.as_str().unwrap().contains("todo!"))
+    );
+    let invalid = run(&["gate", root, "--base", "missing-ref", "--head", "HEAD"]);
+    assert!(!invalid.status.success());
+}
+
+#[test]
+fn gate_excludes_changes_only_on_the_base_branch() {
+    let scratch = Scratch::new();
+    let git = |args: &[&str]| {
+        let output = Command::new("git")
+            .args(args)
+            .current_dir(&scratch.0)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        String::from_utf8_lossy(&output.stdout).trim().to_owned()
+    };
+    git(&["init", "-q"]);
+    git(&["config", "user.email", "test@example.com"]);
+    git(&["config", "user.name", "Test"]);
+    fs::write(scratch.0.join("app.rs"), "fn main() {}\n").unwrap();
+    git(&["add", "app.rs"]);
+    git(&["commit", "-qm", "common"]);
+    git(&["checkout", "-qb", "feature"]);
+    fs::write(scratch.0.join("feature.rs"), "fn feature() {}\n").unwrap();
+    git(&["add", "feature.rs"]);
+    git(&["commit", "-qm", "feature"]);
+    let head = git(&["rev-parse", "HEAD"]);
+    git(&["checkout", "-q", "--detach", "HEAD^"]);
+    fs::write(scratch.0.join("app.rs"), "fn main() { todo!() }\n").unwrap();
+    git(&["commit", "-qam", "base-only"]);
+    let base = git(&["rev-parse", "HEAD"]);
+    let output = run(&[
+        "gate",
+        scratch.0.to_str().unwrap(),
+        "--base",
+        &base,
+        "--head",
+        &head,
+    ]);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["diff_loc"], 1);
+}
+
+#[test]
 fn update_then_validate_refreshes_repository_files_and_index() {
     let scratch = Scratch::new();
     fs::write(scratch.0.join("Cargo.toml"), "[package]\nname='sample'\n").unwrap();

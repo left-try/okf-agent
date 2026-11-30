@@ -61,6 +61,12 @@ pub struct ValidateArgs {
 pub struct GateArgs {
     #[arg(default_value = ".")]
     pub path: PathBuf,
+    /// Compare committed changes from this base instead of the working tree.
+    #[arg(long)]
+    pub base: Option<String>,
+    /// End of the committed comparison (defaults to HEAD).
+    #[arg(long, requires = "base")]
+    pub head: Option<String>,
     #[arg(long, default_value_t = 400)]
     pub max_loc: usize,
     #[arg(long)]
@@ -130,9 +136,15 @@ pub fn gate(args: GateArgs) -> i32 {
     let root = root(&args.path);
     match okf_application::gate::run_gate(
         &root,
-        args.max_loc,
-        args.allow_weakening,
-        args.allow_escapes,
+        okf_application::gate::GateOptions {
+            loc_budget: args.max_loc,
+            allow_weakening: args.allow_weakening,
+            allow_escapes: args.allow_escapes,
+            revisions: args
+                .base
+                .as_deref()
+                .map(|base| (base, args.head.as_deref().unwrap_or("HEAD"))),
+        },
         &okf_adapter_git::Git,
         &okf_adapter_fs::lifecycle::FsLifecycle,
         &okf_adapter_sqlite::repository::SqliteIndexStore,
