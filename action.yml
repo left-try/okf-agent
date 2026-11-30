@@ -4,9 +4,9 @@ author: "left-try"
 
 inputs:
   version:
-    description: "Version tag of okf-agent to install (e.g., 'v0.3.2', or 'latest')"
+    description: "Version tag of okf-agent to install (e.g., 'v0.4.1', or 'latest')"
     required: false
-    default: "v0.3.2"
+    default: "v0.4.1"
   command:
     description: "Command to execute (e.g., 'validate', 'gate', 'index', 'docs check', or empty string to only install)"
     required: false
@@ -24,8 +24,10 @@ runs:
       run: |
         VERSION="${{ inputs.version }}"
         if [ "$VERSION" = "latest" ]; then
-          VERSION="v0.3.2"
+          RELEASE_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/left-try/okf-agent/releases/latest)
+          VERSION="${RELEASE_URL##*/}"
         fi
+        echo "Installing okf-agent ${VERSION}"
 
         OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
         ARCH="$(uname -m)"

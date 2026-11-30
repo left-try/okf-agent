@@ -22,6 +22,67 @@ impl okf_application::lifecycle::GitPort for Git {
     fn diff(&self, root: &Path) -> String {
         repo_diff(root)
     }
+    fn diff_between(
+        &self,
+        root: &Path,
+        base: &str,
+        head: &str,
+    ) -> Result<(String, Vec<String>), Diagnostic> {
+        let resolve = |value: &str| -> Result<String, Diagnostic> {
+            let output = Command::new("git")
+                .args([
+                    "rev-parse",
+                    "--verify",
+                    "--end-of-options",
+                    &format!("{value}^{{commit}}"),
+                ])
+                .current_dir(root)
+                .output()
+                .map_err(|error| Diagnostic::new(ErrorKind::Io, error.to_string()))?;
+            if !output.status.success() {
+                return Err(Diagnostic::new(
+                    ErrorKind::InvalidConfiguration,
+                    format!(
+                        "Cannot resolve commit {value}: {}",
+                        String::from_utf8_lossy(&output.stderr).trim()
+                    ),
+                ));
+            }
+            Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
+        };
+        let base = resolve(base)?;
+        let head = resolve(head)?;
+        let diff = |names: bool| -> Result<Vec<u8>, Diagnostic> {
+            let mut cmd = Command::new("git");
+            cmd.arg("diff");
+            if names {
+                cmd.args(["--name-only", "-z"]);
+            }
+            let output = cmd
+                .args([&base, &head, "--"])
+                .current_dir(root)
+                .output()
+                .map_err(|error| Diagnostic::new(ErrorKind::Io, error.to_string()))?;
+            if !output.status.success() {
+                return Err(Diagnostic::new(
+                    ErrorKind::Io,
+                    format!(
+                        "git diff failed: {}",
+                        String::from_utf8_lossy(&output.stderr).trim()
+                    ),
+                ));
+            }
+            Ok(output.stdout)
+        };
+        let changes = String::from_utf8_lossy(&diff(false)?).into_owned();
+        let names = diff(true)?;
+        let paths = names
+            .split(|byte| *byte == 0)
+            .filter(|name| !name.is_empty())
+            .map(|name| String::from_utf8_lossy(name).into_owned())
+            .collect();
+        Ok((changes, paths))
+    }
 }
 
 pub fn repo_root(path: &Path) -> Result<PathBuf, Diagnostic> {

@@ -49,6 +49,17 @@ pub trait GitPort {
     fn diff(&self, _root: &Path) -> String {
         String::new()
     }
+    fn diff_between(
+        &self,
+        _root: &Path,
+        _base: &str,
+        _head: &str,
+    ) -> Result<(String, Vec<String>), Diagnostic> {
+        Err(Diagnostic::new(
+            okf_domain::diagnostics::ErrorKind::Unsupported,
+            "commit diff is not supported",
+        ))
+    }
     fn has_git(&self, root: &Path) -> bool {
         self.git_dir(root).is_some()
     }
