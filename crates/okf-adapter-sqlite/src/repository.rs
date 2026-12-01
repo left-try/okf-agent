@@ -714,7 +714,7 @@ fn limit_as_i64(limit: usize) -> i64 {
     limit.min(i64::MAX as usize) as i64
 }
 fn fts_search(db: &Connection, query: &str, limit: usize) -> rusqlite::Result<Vec<SearchHit>> {
-    db.prepare("SELECT path, snippet(document_search, 1, '', '', '...', 16) FROM document_search WHERE document_search MATCH ? ORDER BY path LIMIT ?")?
+    db.prepare("SELECT path, snippet(document_search, 1, '', '', '...', 16) FROM document_search WHERE document_search MATCH ? ORDER BY bm25(document_search), path LIMIT ?")?
         .query_map(params![query, limit_as_i64(limit)], |row| Ok(SearchHit { path: row.get(0)?, excerpt: row.get(1)? }))?
         .collect()
 }

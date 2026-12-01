@@ -20,7 +20,7 @@ pub fn run_distill(
     let mut endpoints = Vec::new();
     let mut models = Vec::new();
 
-    let re_go_route = Regex::new(r#"(?m)(?:r|router|api|e|v1|app)\.(GET|POST|PUT|DELETE|PATCH)\(\s*["']([^"']+)["'],\s*([A-Za-z0-9_.]+)"#)
+    let re_go_route = Regex::new(r#"(?m)\b[A-Za-z_]\w*\.(GET|POST|PUT|DELETE|PATCH|Get|Post|Put|Delete|Patch|Head|Options|Connect|Trace)\(\s*["']([^"']+)["']\s*,\s*([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)"#)
         .map_err(|e| Diagnostic::new(ErrorKind::Internal, e.to_string()))?;
     let re_ts_route =
         Regex::new(r#"(?m)(?:app|router)\.(get|post|put|delete|patch)\(\s*["']([^"']+)["']"#)
@@ -46,6 +46,26 @@ pub fn run_distill(
     for doc in &source_docs {
         let content = &doc.content;
         let file = &doc.path;
+        let normalized_file = file.to_ascii_lowercase();
+        if [
+            "/test/",
+            "/tests/",
+            "/__tests__/",
+            "/bench/",
+            "/benches/",
+            "/loadtest/",
+            "/ent/",
+            "/generated/",
+            ".test.",
+            ".spec.",
+        ]
+        .iter()
+        .any(|marker| normalized_file.contains(marker))
+            || normalized_file.ends_with("_test.go")
+            || normalized_file.ends_with("_test.rs")
+        {
+            continue;
+        }
 
         // Extract routes
         for cap in re_go_route.captures_iter(content) {
@@ -81,8 +101,12 @@ pub fn run_distill(
             });
         }
 
+        // Keep data contracts and domain entities; adapter implementation
+        // structs (stores, clients, query builders) make inventories noisy.
+        let include_model = include_model_source(file);
+
         // Extract models (Rust)
-        if file.ends_with(".rs") {
+        if include_model && file.ends_with(".rs") {
             for cap in re_rust_struct.captures_iter(content) {
                 let name = cap[1].to_string();
                 let body = &cap[2];
@@ -114,7 +138,7 @@ pub fn run_distill(
         }
 
         // Extract models (Go)
-        if file.ends_with(".go") {
+        if include_model && file.ends_with(".go") {
             for cap in re_go_struct.captures_iter(content) {
                 let name = cap[1].to_string();
                 let body = &cap[2];
@@ -143,7 +167,7 @@ pub fn run_distill(
         }
 
         // Extract models (TS)
-        if file.ends_with(".ts") || file.ends_with(".tsx") {
+        if include_model && (file.ends_with(".ts") || file.ends_with(".tsx")) {
             for cap in re_ts_interface.captures_iter(content) {
                 let name = cap[1].to_string();
                 let body = &cap[2];
@@ -174,6 +198,29 @@ pub fn run_distill(
             }
         }
     }
+
+    // A route may match more than one language/framework recognizer (and
+    // framework decorators often have both handler and endpoint wrappers).
+    // Keep one inventory row per method/path/source, preferring a concrete
+    // handler name over generic placeholders.
+    endpoints.sort_by(|left, right| {
+        (&left.file, &left.method, &left.path, &left.handler).cmp(&(
+            &right.file,
+            &right.method,
+            &right.path,
+            &right.handler,
+        ))
+    });
+    endpoints.dedup_by(|right, left| {
+        if left.file == right.file && left.method == right.method && left.path == right.path {
+            if left.handler == "handler" || left.handler == "endpoint" {
+                left.handler = right.handler.clone();
+            }
+            true
+        } else {
+            false
+        }
+    });
 
     // Build Topology Map
     let mut module_symbols: BTreeMap<String, usize> = BTreeMap::new();
@@ -249,6 +296,53 @@ pub fn run_distill(
         modules: topology_map.modules.len(),
         files_written,
     })
+}
+
+fn include_model_source(file: &str) -> bool {
+    let file = file.to_ascii_lowercase();
+    [
+        "/domain/",
+        "/domains/",
+        "/model/",
+        "/models/",
+        "/transport/",
+        "/dto/",
+    ]
+    .iter()
+    .any(|area| file.contains(area))
+        || file.starts_with("domain/")
+        || file.starts_with("models/")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::include_model_source;
+    use regex::Regex;
+
+    #[test]
+    fn model_inventory_omits_adapter_structs_and_keeps_domain_contracts() {
+        assert!(!include_model_source(
+            "backend/internal/adapters/chat/store.go"
+        ));
+        assert!(include_model_source("backend/internal/domain/message.go"));
+        assert!(include_model_source(
+            "backend/internal/transport/http/request.go"
+        ));
+    }
+
+    #[test]
+    fn go_route_pattern_matches_chi_routes_with_mounted_prefix_local_paths() {
+        let routes = Regex::new(r#"(?m)\b[A-Za-z_]\w*\.(GET|POST|PUT|DELETE|PATCH|Get|Post|Put|Delete|Patch|Head|Options|Connect|Trace)\(\s*["']([^"']+)["']\s*,\s*([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)"#).unwrap();
+        let found: Vec<_> = routes
+            .captures_iter(
+                "router.Get(\"/events\", handler.events)\nsub.Post(\"/revoke\", handler.revoke)",
+            )
+            .collect();
+        assert_eq!(found.len(), 2);
+        assert_eq!(&found[0][1], "Get");
+        assert_eq!(&found[0][2], "/events");
+        assert_eq!(&found[0][3], "handler.events");
+    }
 }
 
 pub fn run_context(
