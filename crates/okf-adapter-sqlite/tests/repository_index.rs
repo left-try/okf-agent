@@ -148,6 +148,32 @@ fn malformed_fts_query_falls_back_to_like_search() {
 }
 
 #[test]
+fn search_ranks_stronger_full_text_matches_before_path_order() {
+    let scratch = Scratch::new();
+    let store = SqliteIndexStore;
+    store
+        .rebuild(
+            &scratch.0,
+            &[
+                SourceDocument {
+                    path: "a-generic.md".into(),
+                    content: "alpha beta are mentioned once".into(),
+                },
+                SourceDocument {
+                    path: "z-relevant.md".into(),
+                    content: "alpha beta implementation alpha beta behavior alpha beta tests"
+                        .into(),
+                },
+            ],
+        )
+        .unwrap();
+
+    let results = store.search(&scratch.0, "alpha beta", 8).unwrap();
+
+    assert_eq!(results[0].path, "z-relevant.md");
+}
+
+#[test]
 fn rebuild_rejects_an_index_directory_symlink_that_escapes_the_repository() {
     let scratch = Scratch::new();
     let outside = Scratch::new();

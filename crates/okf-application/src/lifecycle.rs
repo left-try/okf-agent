@@ -123,6 +123,22 @@ pub fn initialize(
     })
 }
 
+pub fn ensure_initialized(
+    root: &Path,
+    fs: &impl LifecycleFs,
+    git: &impl GitPort,
+    catalog: &impl SourceCatalog,
+) -> Result<(), Diagnostic> {
+    fs.initialize_files(root, &[])?;
+    let facts = catalog.detect(root)?;
+    if !fs.facts_are_current(root, &facts)? {
+        refresh_generated(root, &facts, fs)?;
+    }
+    let git_dir = git.git_dir(root);
+    fs.install_adapters(root, git_dir.as_deref(), false)?;
+    Ok(())
+}
+
 pub fn update(
     root: &Path,
     changed: Option<&[String]>,
