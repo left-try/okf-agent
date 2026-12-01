@@ -322,9 +322,9 @@ fn distill_extracts_routes_models_and_writes_artifacts() {
     let root = scratch.0.to_str().unwrap();
     assert!(run(&["init", root]).status.success());
 
-    fs::create_dir_all(scratch.0.join("src")).unwrap();
+    fs::create_dir_all(scratch.0.join("src/models")).unwrap();
     fs::write(
-        scratch.0.join("src/main.rs"),
+        scratch.0.join("src/models/main.rs"),
         r#"
 pub struct UserProfile {
     pub id: String,

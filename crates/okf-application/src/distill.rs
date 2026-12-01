@@ -314,37 +314,6 @@ fn include_model_source(file: &str) -> bool {
         || file.starts_with("models/")
 }
 
-#[cfg(test)]
-mod tests {
-    use super::include_model_source;
-    use regex::Regex;
-
-    #[test]
-    fn model_inventory_omits_adapter_structs_and_keeps_domain_contracts() {
-        assert!(!include_model_source(
-            "backend/internal/adapters/chat/store.go"
-        ));
-        assert!(include_model_source("backend/internal/domain/message.go"));
-        assert!(include_model_source(
-            "backend/internal/transport/http/request.go"
-        ));
-    }
-
-    #[test]
-    fn go_route_pattern_matches_chi_routes_with_mounted_prefix_local_paths() {
-        let routes = Regex::new(r#"(?m)\b[A-Za-z_]\w*\.(GET|POST|PUT|DELETE|PATCH|Get|Post|Put|Delete|Patch|Head|Options|Connect|Trace)\(\s*["']([^"']+)["']\s*,\s*([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)"#).unwrap();
-        let found: Vec<_> = routes
-            .captures_iter(
-                "router.Get(\"/events\", handler.events)\nsub.Post(\"/revoke\", handler.revoke)",
-            )
-            .collect();
-        assert_eq!(found.len(), 2);
-        assert_eq!(&found[0][1], "Get");
-        assert_eq!(&found[0][2], "/events");
-        assert_eq!(&found[0][3], "handler.events");
-    }
-}
-
 pub fn run_context(
     root: &Path,
     fs: &impl LifecycleFs,
@@ -517,4 +486,35 @@ fn format_data_models(models: &[DataModel]) -> String {
     }
     out.push_str("<!-- okf:generated:end -->\n");
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::include_model_source;
+    use regex::Regex;
+
+    #[test]
+    fn model_inventory_omits_adapter_structs_and_keeps_domain_contracts() {
+        assert!(!include_model_source(
+            "backend/internal/adapters/chat/store.go"
+        ));
+        assert!(include_model_source("backend/internal/domain/message.go"));
+        assert!(include_model_source(
+            "backend/internal/transport/http/request.go"
+        ));
+    }
+
+    #[test]
+    fn go_route_pattern_matches_chi_routes_with_mounted_prefix_local_paths() {
+        let routes = Regex::new(r#"(?m)\b[A-Za-z_]\w*\.(GET|POST|PUT|DELETE|PATCH|Get|Post|Put|Delete|Patch|Head|Options|Connect|Trace)\(\s*["']([^"']+)["']\s*,\s*([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)"#).unwrap();
+        let found: Vec<_> = routes
+            .captures_iter(
+                "router.Get(\"/events\", handler.events)\nsub.Post(\"/revoke\", handler.revoke)",
+            )
+            .collect();
+        assert_eq!(found.len(), 2);
+        assert_eq!(&found[0][1], "Get");
+        assert_eq!(&found[0][2], "/events");
+        assert_eq!(&found[0][3], "handler.events");
+    }
 }
