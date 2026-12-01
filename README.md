@@ -25,7 +25,11 @@ cargo run --locked -- workflow resolve . --type feature --risk strict
 cargo run --locked -- docs build .
 cargo run --locked -- docs check .
 cargo run --locked -- run codex . --no-launch
+cargo run --locked -- run codex . --task "Fix OAuth token refresh behavior"
 cargo run --locked -- skills doctor
+cargo run --locked -- insight setup
+cargo run --locked -- insight status
+cargo run --locked -- insight remove
 cargo run --locked -- bundle index --root .\training --index-root .\training-index
 cargo run --locked -- bundle search "lesson objectives" --root .\training --index-root .\training-index
 ```
@@ -33,6 +37,12 @@ cargo run --locked -- bundle search "lesson objectives" --root .\training --inde
 `index` only builds the disposable index and does not initialize `.okf/` or change `.gitignore`; use `init` for repository setup. The Rust index uses `.okf-index/knowledge.sqlite3` as its disposable local index. `init` creates it, builds the local wiki, and adds `.okf-index/` to `.gitignore` while preserving existing content.
 
 Build with `--features watcher` to have `run <agent>` refresh the index while the client runs. The MCP server is included in standard builds; install with `cargo install --git https://github.com/left-try/okf-agent.git --locked --bin okf-agent`. Repository mode defaults to `--repo .`; bundle mode requires both `--root` and `--index-root`.
+
+For local cross-repository agent memory, run `okf-agent insight setup` once. It detects installed Codex and Claude Code CLIs and registers the pinned Stovo Insight Memory stdio MCP server through each client's own CLI. Use `--client codex` or `--client claude` to select one client. Setup requires `uv`; installing or updating the pinned `stovo-insight-memory==0.1.0` package also requires that version to be available to uv (normally from the Python package index) or already cached. A failed install does not change client configuration. `okf-agent insight status` shows the local installation and registrations; `okf-agent insight remove` unregisters only OKF-managed entries and keeps the SQLite memory database. Status and already-configured clients continue to work offline.
+
+The optional local server exposes `search_agent_memory`, `save_agent_memory`, and `delete_agent_memory`. OKF instructions ask agents to search current-task context when the server is configured, treat notes as context with provenance, and save only when the user explicitly asks. User preferences belong in global scope; repository facts belong in current-project scope. This local profile uses SQLite and does not need the hosted Insight services. For the hosted profile, continue to configure authenticated Insight MCP and enable `agent_memory` for the tenant. Repository knowledge remains local in `.okf/` and `.okf-index/`.
+
+Insight setup is a user-level operation and does not need to be repeated in every repository. Setup installs or updates the pinned 0.1.0 companion before registering it. To update later, run setup again after a newer companion version is supported by OKF. Removing the MCP registration leaves the local database in place; reinstalling the companion can reconnect to the same memories.
 
 The repository MCP server checks GitHub's latest release in the background on startup and every 24 hours while it runs. When a newer stable version is found, subsequent `okf.get_change_context` responses include an `update_notice` for the coding agent. Repository CLI commands `index`, `update`, `validate`, and `doctor` also check at most daily and print notices to stderr only when it is an interactive terminal, without changing JSON output. A check uses `curl` if available and has a three-second timeout. It sends no repository contents and does not install updates; offline or failed checks are silent. Set `OKF_DISABLE_UPDATE_CHECK` to disable it. Bundle-profile commands do not perform this check.
 
@@ -103,7 +113,7 @@ okf-agent install
 
 Restart Codex afterwards. For Claude Code, Cursor, and Gemini CLI, the project-native files created by `init` are loaded whenever the user opens that repository.
 
-`okf-agent run <agent>` prepares the repository and can launch the named client. It writes the project-native instructions, but the computed context in its JSON payload is not injected into the launched client. Configure the MCP server in a client to expose context retrieval and update tools directly.
+`okf-agent run <agent> [path] --task <request>` searches for context using the task request and sends both the task and matching context to command-line clients. Without `--task`, it uses a general repository overview request. A current index and wiki are reused; they are rebuilt only when missing or stale. Search results rank exact symbol names first, then symbol-name prefixes, FTS5 BM25 text matches, and partial symbol-name matches. Use `cursor-editor` to open the Cursor IDE. Windsurf is opened with the repository path; `run` writes the prepared context to the ignored `.okf-index/run-context.md`, which Cascade is instructed to read through the generated `AGENTS.md` protocol.
 
 ## Adaptive Development Workflows
 

@@ -137,6 +137,19 @@ fn adapter_install_adds_prepared_context_guidance_to_existing_protocol() {
 }
 
 #[test]
+fn installed_protocol_mentions_optional_insight_memory_and_explicit_writes() {
+    let scratch = Scratch::new();
+    instructions::install(&scratch.0, None, false).unwrap();
+
+    let agents = fs::read_to_string(scratch.0.join("AGENTS.md")).unwrap();
+    assert!(agents.contains("When Stovo Insight agent memory is configured"));
+    assert!(agents.contains("search it for this repository and task"));
+    assert!(agents.contains("only when the user explicitly asks to remember it"));
+    assert!(agents.contains("global scope for user preferences"));
+    assert!(agents.contains("project scope for repository-specific facts"));
+}
+
+#[test]
 fn validation_reports_bad_manifest_and_links_that_escape_the_root() {
     let scratch = Scratch::new();
     templates::initialize(&scratch.0, &[]).unwrap();

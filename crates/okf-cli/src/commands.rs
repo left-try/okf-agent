@@ -8,6 +8,7 @@ use serde_json::json;
 mod bundle;
 mod docs;
 mod index;
+mod insight;
 mod lifecycle;
 mod mcp;
 mod process;
@@ -59,6 +60,8 @@ enum Command {
     Mcp(mcp::McpArgs),
     /// Install or inspect optional external Codex plugin profiles.
     Skills(skills::SkillsArgs),
+    /// Install and manage the optional local Stovo Insight memory companion.
+    Insight(insight::InsightArgs),
     /// Distill API routes, data models, and topology into knowledge artifacts.
     Distill(lifecycle::DistillArgs),
     /// Emit a dense repository context capsule for AI agents.
@@ -112,6 +115,9 @@ impl Cli {
                     "run",
                     "skills apply",
                     "skills doctor",
+                    "insight setup",
+                    "insight status",
+                    "insight remove",
                     "distill",
                     "context",
                 ];
@@ -138,6 +144,7 @@ impl Cli {
             Command::Run(args) => run::run(args),
             Command::Mcp(args) => mcp::run(args),
             Command::Skills(args) => skills::run(args),
+            Command::Insight(args) => insight::run(args),
             Command::Distill(args) => lifecycle::distill(args),
             Command::Context(args) => lifecycle::context(args),
             Command::Unsupported(arguments) => {

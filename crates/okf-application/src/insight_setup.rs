@@ -1,0 +1,415 @@
+//! Install and manage the optional local Stovo Insight memory MCP companion.
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
+
+pub const MEMORY_VERSION: &str = "0.1.0";
+const SERVER_NAME: &str = "stovo-insight-memory";
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Client {
+    All,
+    Codex,
+    Claude,
+}
+
+impl Client {
+    fn name(self) -> &'static str {
+        match self {
+            Self::All => "all",
+            Self::Codex => "codex",
+            Self::Claude => "claude",
+        }
+    }
+
+    fn executable(self) -> Option<&'static str> {
+        match self {
+            Self::All => None,
+            Self::Codex => Some("codex"),
+            Self::Claude => Some("claude"),
+        }
+    }
+
+    fn from_name(name: &str) -> Option<Self> {
+        match name {
+            "codex" => Some(Self::Codex),
+            "claude" => Some(Self::Claude),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Action {
+    Setup(Client),
+    Status,
+    Remove(Client),
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CommandOutput {
+    pub success: bool,
+    pub stdout: String,
+    pub stderr: String,
+}
+
+pub trait ProcessRunner {
+    fn contains(&self, executable: &str) -> bool;
+    fn output(&self, executable: &str, args: &[String]) -> Result<CommandOutput, String>;
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+struct Ownership {
+    version: String,
+    #[serde(default)]
+    clients: Vec<String>,
+}
+
+pub fn metadata_path(config_home: &Path) -> PathBuf {
+    config_home.join("okf-agent").join("insight.json")
+}
+
+pub fn execute<R: ProcessRunner>(action: Action, config_home: &Path, runner: &R) -> (Value, i32) {
+    match action {
+        Action::Setup(client) => setup(client, config_home, runner),
+        Action::Status => status(config_home, runner),
+        Action::Remove(client) => remove(client, config_home, runner),
+    }
+}
+
+fn setup<R: ProcessRunner>(client: Client, config_home: &Path, runner: &R) -> (Value, i32) {
+    let targets = match selected_clients(client, runner) {
+        Ok(targets) if !targets.is_empty() => targets,
+        Ok(_) => return error("No supported MCP client was found (Codex or Claude Code)."),
+        Err(message) => return error(&message),
+    };
+    if !runner.contains("uv") {
+        return error("uv is required to install Stovo Insight Memory; install uv and retry.");
+    }
+    let mut ownership = match load_ownership(config_home) {
+        Ok(value) => value,
+        Err(message) => return error(&message),
+    };
+    let install_args = vec![
+        "tool".into(),
+        "install".into(),
+        "--upgrade".into(),
+        "--from".into(),
+        format!("stovo-insight-memory=={MEMORY_VERSION}"),
+        SERVER_NAME.into(),
+    ];
+    if let Err(message) = successful(
+        runner,
+        "uv",
+        &install_args,
+        "installing Stovo Insight Memory",
+    ) {
+        return error(&message);
+    }
+    let verify_args = vec![
+        "tool".into(),
+        "run".into(),
+        "--from".into(),
+        format!("stovo-insight-memory=={MEMORY_VERSION}"),
+        SERVER_NAME.into(),
+        "--version".into(),
+    ];
+    if let Err(message) = successful(
+        runner,
+        "uv",
+        &verify_args,
+        "verifying the installed companion",
+    ) {
+        return error(&message);
+    }
+
+    let mut configured = Vec::new();
+    let mut unchanged = Vec::new();
+    for target in targets {
+        let name = target.name();
+        let executable = target.executable().expect("selected clients are concrete");
+        let list_args = vec!["mcp".into(), "list".into()];
+        let listed = match runner.output(executable, &list_args) {
+            Ok(result) if result.success => contains_server(&result.stdout),
+            Ok(result) => {
+                return error(&format!(
+                    "Could not inspect {name} MCP servers: {}",
+                    result.stderr.trim()
+                ));
+            }
+            Err(message) => {
+                return error(&format!("Could not inspect {name} MCP servers: {message}"));
+            }
+        };
+        let owned = ownership.clients.iter().any(|entry| entry == name);
+        if listed && !owned {
+            return error(&format!(
+                "MCP server name {SERVER_NAME} already exists in {name} and is not managed by OKF."
+            ));
+        }
+        if listed && owned {
+            unchanged.push(name);
+            continue;
+        }
+        let args = registration_args(target);
+        if let Err(message) = successful(
+            runner,
+            executable,
+            &args,
+            &format!("registering the MCP server with {name}"),
+        ) {
+            return error(&message);
+        }
+        if !ownership.clients.iter().any(|entry| entry == name) {
+            ownership.clients.push(name.into());
+            ownership.clients.sort();
+        }
+        ownership.version = MEMORY_VERSION.into();
+        if let Err(message) = save_ownership(config_home, &ownership) {
+            return error(&message);
+        }
+        configured.push(name);
+    }
+    if ownership.clients.is_empty() {
+        return error("No MCP client was configured.");
+    }
+    ownership.version = MEMORY_VERSION.into();
+    if let Err(message) = save_ownership(config_home, &ownership) {
+        return error(&message);
+    }
+    (
+        json!({"version": MEMORY_VERSION, "configured": configured, "unchanged": unchanged}),
+        0,
+    )
+}
+
+fn status<R: ProcessRunner>(config_home: &Path, runner: &R) -> (Value, i32) {
+    let ownership = match load_ownership(config_home) {
+        Ok(value) => value,
+        Err(message) => return error(&message),
+    };
+    let installed_version = installed_version(runner);
+    let available = installed_version.is_some();
+    let version = installed_version.unwrap_or_else(|| {
+        if ownership.version.is_empty() {
+            "not-installed".into()
+        } else {
+            ownership.version.clone()
+        }
+    });
+    let mut clients = serde_json::Map::new();
+    for target in [Client::Codex, Client::Claude] {
+        let name = target.name();
+        let installed = runner.contains(target.executable().expect("concrete client"));
+        let configured = if installed {
+            let args = vec!["mcp".into(), "list".into()];
+            runner
+                .output(target.executable().expect("concrete client"), &args)
+                .ok()
+                .filter(|result| result.success)
+                .is_some_and(|result| contains_server(&result.stdout))
+                && ownership.clients.iter().any(|entry| entry == name)
+        } else {
+            false
+        };
+        clients.insert(
+            name.into(),
+            json!({"available": installed, "configured": configured}),
+        );
+    }
+    (
+        json!({"version": if ownership.version.is_empty() { version } else { ownership.version }, "installed": available, "clients": clients}),
+        0,
+    )
+}
+
+fn installed_version<R: ProcessRunner>(runner: &R) -> Option<String> {
+    if !runner.contains("uv") {
+        return None;
+    }
+    let args = vec!["tool".into(), "list".into()];
+    let output = runner
+        .output("uv", &args)
+        .ok()
+        .filter(|result| result.success)?;
+    output.stdout.lines().find_map(|line| {
+        let mut fields = line.split_whitespace();
+        (fields.next()? == SERVER_NAME).then(|| {
+            fields
+                .next()
+                .unwrap_or("unknown")
+                .trim_start_matches('v')
+                .to_owned()
+        })
+    })
+}
+
+fn remove<R: ProcessRunner>(client: Client, config_home: &Path, runner: &R) -> (Value, i32) {
+    let mut ownership = match load_ownership(config_home) {
+        Ok(value) => value,
+        Err(message) => return error(&message),
+    };
+    let targets = if client == Client::All {
+        ownership
+            .clients
+            .iter()
+            .filter_map(|name| Client::from_name(name))
+            .collect()
+    } else {
+        vec![client]
+    };
+    let mut removed = Vec::new();
+    for target in targets {
+        let name = target.name();
+        if !ownership.clients.iter().any(|entry| entry == name) {
+            continue;
+        }
+        let executable = target.executable().expect("selected clients are concrete");
+        if !runner.contains(executable) {
+            return error(&format!(
+                "{name} CLI is unavailable; managed server registration remains recorded."
+            ));
+        }
+        let args = vec!["mcp".into(), "remove".into(), SERVER_NAME.into()];
+        if let Err(message) = successful(
+            runner,
+            executable,
+            &args,
+            &format!("removing the managed MCP server from {name}"),
+        ) {
+            return error(&message);
+        }
+        ownership.clients.retain(|entry| entry != name);
+        removed.push(name);
+        if let Err(message) = save_ownership(config_home, &ownership) {
+            return error(&message);
+        }
+    }
+    if ownership.clients.is_empty() {
+        if let Err(message) = remove_metadata(config_home) {
+            return error(&message);
+        }
+    }
+    (json!({"removed": removed, "memory_data_retained": true}), 0)
+}
+
+fn selected_clients<R: ProcessRunner>(client: Client, runner: &R) -> Result<Vec<Client>, String> {
+    let selected = match client {
+        Client::All => [Client::Codex, Client::Claude]
+            .into_iter()
+            .filter(|target| runner.contains(target.executable().expect("concrete client")))
+            .collect(),
+        target => {
+            let executable = target.executable().expect("concrete client");
+            if !runner.contains(executable) {
+                return Err(format!("{executable} CLI is not available on PATH."));
+            }
+            vec![target]
+        }
+    };
+    Ok(selected)
+}
+
+fn registration_args(client: Client) -> Vec<String> {
+    let runner = vec![
+        "uv".to_owned(),
+        "tool".into(),
+        "run".into(),
+        "--from".into(),
+        format!("stovo-insight-memory=={MEMORY_VERSION}"),
+        SERVER_NAME.into(),
+    ];
+    match client {
+        Client::Codex => [
+            vec!["mcp".into(), "add".into(), SERVER_NAME.into(), "--".into()],
+            runner,
+        ]
+        .concat(),
+        Client::Claude => [
+            vec![
+                "mcp".into(),
+                "add".into(),
+                "--scope".into(),
+                "user".into(),
+                "--transport".into(),
+                "stdio".into(),
+                SERVER_NAME.into(),
+                "--".into(),
+            ],
+            runner,
+        ]
+        .concat(),
+        Client::All => Vec::new(),
+    }
+}
+
+fn contains_server(output: &str) -> bool {
+    output.lines().any(|line| {
+        line.split_whitespace().any(|token| {
+            token.trim_matches(|character: char| {
+                !character.is_ascii_alphanumeric() && character != '-' && character != '_'
+            }) == SERVER_NAME
+        })
+    })
+}
+
+fn successful<R: ProcessRunner>(
+    runner: &R,
+    executable: &str,
+    args: &[String],
+    operation: &str,
+) -> Result<(), String> {
+    match runner.output(executable, args) {
+        Ok(result) if result.success => Ok(()),
+        Ok(result) => Err(format!("Failed {operation}: {}", result.stderr.trim())),
+        Err(message) => Err(format!("Failed {operation}: {message}")),
+    }
+}
+
+fn load_ownership(config_home: &Path) -> Result<Ownership, String> {
+    let path = metadata_path(config_home);
+    match fs::read(&path) {
+        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|error| {
+            format!(
+                "Invalid Insight ownership metadata at {}: {error}",
+                path.display()
+            )
+        }),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(Ownership::default()),
+        Err(error) => Err(format!(
+            "Could not read Insight ownership metadata at {}: {error}",
+            path.display()
+        )),
+    }
+}
+
+fn save_ownership(config_home: &Path, ownership: &Ownership) -> Result<(), String> {
+    let path = metadata_path(config_home);
+    let parent = path.parent().expect("metadata path always has a parent");
+    fs::create_dir_all(parent)
+        .map_err(|error| format!("Could not create {}: {error}", parent.display()))?;
+    let temporary = path.with_extension(format!("json.{}.tmp", std::process::id()));
+    let bytes = serde_json::to_vec_pretty(ownership)
+        .map_err(|error| format!("Could not encode Insight metadata: {error}"))?;
+    fs::write(&temporary, bytes)
+        .map_err(|error| format!("Could not write {}: {error}", temporary.display()))?;
+    fs::rename(&temporary, &path)
+        .map_err(|error| format!("Could not update {}: {error}", path.display()))
+}
+
+fn remove_metadata(config_home: &Path) -> Result<(), String> {
+    let path = metadata_path(config_home);
+    match fs::remove_file(&path) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(format!("Could not remove {}: {error}", path.display())),
+    }
+}
+
+fn error(message: &str) -> (Value, i32) {
+    (json!({"error": message}), 2)
+}
