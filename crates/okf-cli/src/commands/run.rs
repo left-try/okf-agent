@@ -30,9 +30,11 @@ pub fn run(args: RunArgs) -> i32 {
         .as_deref()
         .unwrap_or("Inspect this repository and summarize its architecture.");
     let mut payload = match okf_application::run_agent::prepare(
-        &root,
-        &args.agent,
-        task,
+        okf_application::run_agent::RunRequest {
+            root: &root,
+            agent: &args.agent,
+            task,
+        },
         &okf_adapter_fs::lifecycle::FsLifecycle,
         &okf_adapter_git::Git,
         &okf_adapter_fs::discovery::FsSourceCatalog,
@@ -42,10 +44,10 @@ pub fn run(args: RunArgs) -> i32 {
         Ok(p) => p,
         Err(e) => return diagnostic(e),
     };
-    if matches!(args.agent.as_str(), "windsurf" | "cursor-editor") {
-        if let Err(error) = write_context_file(&root, &payload["context"]) {
-            return diagnostic(error);
-        }
+    if matches!(args.agent.as_str(), "windsurf" | "cursor-editor")
+        && let Err(error) = write_context_file(&root, &payload["context"])
+    {
+        return diagnostic(error);
     }
     if args.no_launch {
         return emit(&payload, 0);

@@ -6,16 +6,21 @@ use crate::{
 use okf_domain::diagnostics::Diagnostic;
 use std::path::Path;
 
+pub struct RunRequest<'a> {
+    pub root: &'a Path,
+    pub agent: &'a str,
+    pub task: &'a str,
+}
+
 pub fn prepare(
-    root: &Path,
-    agent: &str,
-    task: &str,
+    request: RunRequest<'_>,
     fs: &impl LifecycleFs,
     git: &impl GitPort,
     catalog: &impl SourceCatalog,
     index: &impl IndexStore,
     docs_port: &impl DocsPort,
 ) -> Result<serde_json::Value, Diagnostic> {
+    let RunRequest { root, agent, task } = request;
     lifecycle::ensure_initialized(root, fs, git, catalog)?;
     if !crate::repository_index::is_current(root, catalog, index)? {
         crate::repository_index::build(root, catalog, index)?;
