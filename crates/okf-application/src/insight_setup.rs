@@ -289,10 +289,10 @@ fn remove<R: ProcessRunner>(client: Client, config_home: &Path, runner: &R) -> (
             return error(&message);
         }
     }
-    if ownership.clients.is_empty() {
-        if let Err(message) = remove_metadata(config_home) {
-            return error(&message);
-        }
+    if ownership.clients.is_empty()
+        && let Err(message) = remove_metadata(config_home)
+    {
+        return error(&message);
     }
     (json!({"removed": removed, "memory_data_retained": true}), 0)
 }
