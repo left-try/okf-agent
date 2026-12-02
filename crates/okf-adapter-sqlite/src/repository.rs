@@ -1,4 +1,6 @@
 use std::{
+    cmp::Ordering,
+    collections::HashSet,
     path::{Path, PathBuf},
     sync::LazyLock,
 };
@@ -17,6 +19,12 @@ use rusqlite::{Connection, params};
 const SOURCE_SUFFIXES: &[&str] = &[
     "dart", "py", "js", "ts", "tsx", "jsx", "go", "rs", "java", "cs", "rb", "php", "slint",
 ];
+
+struct RankedHit {
+    priority: u8,
+    score: f64,
+    hit: SearchHit,
+}
 
 static RUST_SYMBOL: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"(?m)(?:^|[\s;{}])(?:pub(?:\s*\([^)]*\))?\s+)?(?:async\s+|unsafe\s+|extern(?:\s+"[^"]*")?\s+|const\s+|default\s+)*(?:fn|struct|enum|trait|type|mod|const|static)\s+([A-Za-z_]\w*)"#)
@@ -620,6 +628,9 @@ impl IndexStore for SqliteIndexStore {
     }
 
     fn search(&self, root: &Path, query: &str, limit: usize) -> Result<Vec<SearchHit>, Diagnostic> {
+        if query.trim().is_empty() || limit == 0 {
+            return Ok(Vec::new());
+        }
         let path = db_path(root)?;
         if !path.is_file() {
             return Ok(Vec::new());
@@ -629,23 +640,56 @@ impl IndexStore for SqliteIndexStore {
         let documents = match fts_search(&db, &fts_query, limit) {
             Ok(rows) => rows,
             Err(_) => db.prepare("SELECT path, substr(content,1,240) FROM documents WHERE content LIKE ? ORDER BY path LIMIT ?")
-                .and_then(|mut statement| statement.query_map(params![format!("%{query}%"), limit_as_i64(limit)], |row| Ok(SearchHit { path: row.get(0)?, excerpt: row.get(1)? }))?.collect::<Result<Vec<_>,_>>())
+                .and_then(|mut statement| statement.query_map(params![format!("%{query}%"), limit_as_i64(limit)], |row| Ok((0.0, SearchHit { path: row.get(0)?, excerpt: row.get(1)? })))?.collect::<Result<Vec<_>,_>>())
                 .map_err(|error| db_error(&path,error))?,
         };
         let symbols = db
-            .prepare("SELECT name,path FROM symbols WHERE name LIKE ? ORDER BY name,path LIMIT ?")
+            .prepare("SELECT name,path,CASE WHEN lower(name)=lower(?) THEN 0 WHEN lower(name) LIKE lower(?) THEN 1 ELSE 2 END FROM symbols WHERE lower(name) LIKE lower(?) ORDER BY 3,length(name),name,path LIMIT ?")
             .and_then(|mut statement| {
-                statement
-                    .query_map(params![format!("%{query}%"), limit_as_i64(limit)], |row| {
-                        Ok(SearchHit {
+                statement.query_map(
+                    params![query, format!("{query}%"), format!("%{query}%"), limit_as_i64(limit)],
+                    |row| {
+                        let rank: i64 = row.get(2)?;
+                        Ok((rank as u8, SearchHit {
                             path: row.get(1)?,
                             excerpt: format!("symbol: {}", row.get::<_, String>(0)?),
-                        })
-                    })?
-                    .collect::<Result<Vec<_>, _>>()
+                        }))
+                    },
+                )?.collect::<Result<Vec<_>, _>>()
             })
             .map_err(|error| db_error(&path, error))?;
-        Ok(documents.into_iter().chain(symbols).collect())
+        let mut ranked = documents
+            .into_iter()
+            .map(|(score, hit)| RankedHit {
+                priority: 2,
+                score,
+                hit,
+            })
+            .chain(symbols.into_iter().map(|(rank, hit)| RankedHit {
+                priority: if rank == 2 { 3 } else { rank },
+                score: 0.0,
+                hit,
+            }))
+            .collect::<Vec<_>>();
+        ranked.sort_by(|left, right| {
+            left.priority
+                .cmp(&right.priority)
+                .then_with(|| {
+                    if left.priority == 2 {
+                        left.score.total_cmp(&right.score)
+                    } else {
+                        Ordering::Equal
+                    }
+                })
+                .then_with(|| left.hit.path.cmp(&right.hit.path))
+        });
+        let mut paths = HashSet::new();
+        Ok(ranked
+            .into_iter()
+            .filter(|candidate| paths.insert(candidate.hit.path.clone()))
+            .take(limit)
+            .map(|candidate| candidate.hit)
+            .collect())
     }
 
     fn indexed_content(&self, root: &Path) -> Result<IndexedContent, Diagnostic> {
@@ -713,9 +757,13 @@ fn db_path(root: &Path) -> Result<PathBuf, Diagnostic> {
 fn limit_as_i64(limit: usize) -> i64 {
     limit.min(i64::MAX as usize) as i64
 }
-fn fts_search(db: &Connection, query: &str, limit: usize) -> rusqlite::Result<Vec<SearchHit>> {
-    db.prepare("SELECT path, snippet(document_search, 1, '', '', '...', 16) FROM document_search WHERE document_search MATCH ? ORDER BY path LIMIT ?")?
-        .query_map(params![query, limit_as_i64(limit)], |row| Ok(SearchHit { path: row.get(0)?, excerpt: row.get(1)? }))?
+fn fts_search(
+    db: &Connection,
+    query: &str,
+    limit: usize,
+) -> rusqlite::Result<Vec<(f64, SearchHit)>> {
+    db.prepare("SELECT path, snippet(document_search, 1, '', '', '...', 16), bm25(document_search, 0.0, 1.0) FROM document_search WHERE document_search MATCH ? ORDER BY 3,path LIMIT ?")?
+        .query_map(params![query, limit_as_i64(limit)], |row| Ok((row.get(2)?, SearchHit { path: row.get(0)?, excerpt: row.get(1)? })))?
         .collect()
 }
 fn io_error(path: &Path, error: std::io::Error) -> Diagnostic {

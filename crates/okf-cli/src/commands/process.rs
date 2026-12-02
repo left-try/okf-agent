@@ -13,9 +13,9 @@ pub fn output(name: &str, args: &[&str]) -> io::Result<Output> {
     command(&executable, args).output()
 }
 
-pub fn status(name: &str) -> io::Result<ExitStatus> {
+pub fn status(name: &str, args: &[&str], current_dir: &std::path::Path) -> io::Result<ExitStatus> {
     let executable = find(name).unwrap_or_else(|| PathBuf::from(name));
-    command(&executable, &[]).status()
+    command(&executable, args).current_dir(current_dir).status()
 }
 
 fn find(name: &str) -> Option<PathBuf> {

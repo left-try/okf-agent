@@ -5,7 +5,7 @@ use okf_domain::{
     paths::RepoPath,
 };
 
-pub const PROTOCOL: &str = "## OKF Repository Protocol\n\nBefore planning or editing, run `okf-agent index .` when the index is absent, then retrieve repository context. After source changes, run `okf-agent update . --changed-files <changed paths>`. Before completion, run `okf-agent validate .` and `okf-agent gate .`. Preserve curated content outside OKF-generated blocks.\n";
+pub const PROTOCOL: &str = "## OKF Repository Protocol\n\nBefore planning or editing, run `okf-agent index .` when the index is absent, then retrieve repository context. If `.okf-index/run-context.md` exists, read it as the context prepared by `okf-agent run`, and refresh it when stale. After source changes, run `okf-agent update . --changed-files <changed paths>`. Before completion, run `okf-agent validate .` and `okf-agent gate .`. Preserve curated content outside OKF-generated blocks.\n";
 const CURSOR_RULE: &str = "---\ndescription: Maintain OKF repository knowledge before and after every coding task.\nalwaysApply: true\n---\n\n";
 const WORKFLOW_START: &str = "<!-- okf:workflow:start -->";
 const WORKFLOW_END: &str = "<!-- okf:workflow:end -->";
@@ -108,7 +108,16 @@ fn append_protocol(root: &Path, relative: &str) -> Result<bool, Diagnostic> {
     if target.exists() {
         let current = fs::read_to_string(&target).map_err(|e| io_error(relative, e))?;
         if current.contains("## OKF Repository Protocol") {
-            return Ok(false);
+            let context_guidance = "## Prepared OKF Run Context\n\nWhen `.okf-index/run-context.md` exists, read it as the context prepared by `okf-agent run`, and refresh it when stale.\n";
+            if current.contains(".okf-index/run-context.md") {
+                return Ok(false);
+            }
+            write_repo(
+                root,
+                relative,
+                &format!("{}\n\n{context_guidance}", current.trim_end()),
+            )?;
+            return Ok(true);
         }
         write_repo(
             root,

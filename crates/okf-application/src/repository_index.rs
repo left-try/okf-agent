@@ -87,3 +87,26 @@ pub fn search(
 pub fn indexed_content(root: &Path, store: &impl IndexStore) -> Result<IndexedContent, Diagnostic> {
     store.indexed_content(root)
 }
+
+pub fn is_current(
+    root: &Path,
+    catalog: &impl SourceCatalog,
+    store: &impl IndexStore,
+) -> Result<bool, Diagnostic> {
+    let mut current = catalog.discover(root)?;
+    current.sort_by(|left, right| left.path.cmp(&right.path));
+    let indexed = match store.indexed_content(root) {
+        Ok(indexed) => indexed,
+        Err(error) if error.kind == okf_domain::diagnostics::ErrorKind::NotFound => {
+            return Ok(false);
+        }
+        Err(error) => return Err(error),
+    };
+    Ok(current.len() == indexed.documents.len()
+        && current
+            .iter()
+            .zip(indexed.documents.iter())
+            .all(|(source, indexed)| {
+                source.path == indexed.path && source.content == indexed.content
+            }))
+}
