@@ -4,7 +4,7 @@
 
 **Goal:** Let `okf-agent` install and manage the local Stovo Insight memory sidecar and register it in Codex or Claude Code MCP without damaging other client settings.
 
-**Architecture:** Add `okf-agent insight setup|status|remove`. Setup checks for uv and selected client CLIs, installs the pinned `stovo-insight-memory` distribution before changing client state, and uses each official CLI to configure/remove a global user-scoped stdio server. The SQLite database is outside the repository and remains after unregistering the server.
+**Architecture:** Add `okf-agent insight setup|status|remove`. Setup checks for uv and selected client CLIs, installs the pinned `stovo-insight-memory` distribution before changing client state, and uses each official CLI to configure/remove a global user-scoped stdio server. For the local pilot before package-index publication, `setup --source <embedded-dir>` installs and registers the sidecar from a validated local checkout. The SQLite database is outside the repository and remains after unregistering the server.
 
 **Tech Stack:** Rust, Clap, std::process, uv tool runner, Codex CLI, Claude Code CLI, Cargo integration tests.
 
@@ -63,6 +63,7 @@
 
 ```text
 okf-agent insight setup [--client all|codex|claude]
+okf-agent insight setup [--client all|codex|claude] --source <embedded-dir>
 okf-agent insight status
 okf-agent insight remove [--client all|codex|claude]
 ```
@@ -75,4 +76,5 @@ Run `cargo test --locked -p okf-cli --test insight_setup`, `cargo test --locked 
 
 - Implement natively in this Orchestrator-managed session; do not delegate tasks.
 - The companion distribution is versioned and local; do not publish it or push changes without explicit authorization.
-- If the companion package is not available in a public package index, test with a local package source and leave the pinned release installer ready for the later authorized package release.
+- The package is not currently present in PyPI; the source checkout option is the working pilot path and avoids hosted Insight entirely.
+- Package publication remains a separate, explicitly authorized release step. The pinned registry installer remains available once the package is released.

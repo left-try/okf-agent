@@ -32,6 +32,9 @@ impl ProcessRunner for Runner {
             ("uv", Some("tool")) if args.get(1).is_some_and(|x| x == "list") => {
                 "stovo-insight-memory v0.1.0".into()
             }
+            ("uv", Some("tool")) if args.get(1).is_some_and(|x| x == "run") => {
+                "stovo-insight-memory 0.1.0".into()
+            }
             ("codex", Some("mcp")) if args.get(1).is_some_and(|x| x == "list") => self
                 .installed_servers
                 .borrow()
@@ -185,6 +188,95 @@ fn insight_setup_installs_before_mcp_registration() {
         .unwrap();
     assert!(install < register);
     assert!(calls[install].1.iter().any(|arg| arg.contains("==0.1.0")));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn insight_setup_can_install_and_register_from_a_local_source_checkout() {
+    let root = temp();
+    let source = root.join("stovo-insight").join("embedded");
+    fs::create_dir_all(&source).unwrap();
+    fs::write(
+        source.join("pyproject.toml"),
+        r#"[project]
+name = "stovo-insight-memory"
+version = "0.1.0"
+"#,
+    )
+    .unwrap();
+    let process = runner(&["codex"]);
+
+    let (report, code) = execute(
+        Action::SetupFromSource(Client::Codex, source.clone()),
+        &root,
+        &process,
+    );
+
+    assert_eq!(code, 0);
+    assert_eq!(report["install_mode"], "local-source");
+    let source = source
+        .canonicalize()
+        .unwrap()
+        .to_string_lossy()
+        .into_owned();
+    let calls = process.commands.borrow();
+    let install = calls
+        .iter()
+        .find(|(exe, args)| exe == "uv" && args.get(1).is_some_and(|x| x == "install"))
+        .unwrap();
+    assert!(install.1.iter().any(|arg| arg == "--editable"));
+    assert!(install.1.iter().any(|arg| arg == &source));
+    let registration = calls
+        .iter()
+        .find(|(exe, args)| exe == "codex" && args.get(1).is_some_and(|x| x == "add"))
+        .unwrap();
+    assert!(registration.1.iter().any(|arg| arg == "--from"));
+    assert!(registration.1.iter().any(|arg| arg == &source));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn insight_setup_rejects_invalid_local_source_before_running_processes() {
+    let root = temp();
+    let process = runner(&["codex"]);
+    let (report, code) = execute(
+        Action::SetupFromSource(Client::Codex, root.join("missing")),
+        &root,
+        &process,
+    );
+    assert_eq!(code, 2);
+    assert!(
+        report["error"]
+            .as_str()
+            .unwrap()
+            .contains("resolve local Insight source")
+    );
+    assert!(process.commands.borrow().is_empty());
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn insight_setup_rejects_unrelated_source_before_running_processes() {
+    let root = temp();
+    let source = root.join("unrelated");
+    fs::create_dir_all(&source).unwrap();
+    fs::write(
+        source.join("pyproject.toml"),
+        r#"[project]
+name = "some-other-package"
+version = "1.0.0"
+"#,
+    )
+    .unwrap();
+    let process = runner(&["codex"]);
+    let (report, code) = execute(
+        Action::SetupFromSource(Client::Codex, source),
+        &root,
+        &process,
+    );
+    assert_eq!(code, 2);
+    assert!(report["error"].as_str().unwrap().contains("must declare"));
+    assert!(process.commands.borrow().is_empty());
     fs::remove_dir_all(root).unwrap();
 }
 

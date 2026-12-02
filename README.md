@@ -40,6 +40,14 @@ Build with `--features watcher` to have `run <agent>` refresh the index while th
 
 For local cross-repository agent memory, run `okf-agent insight setup` once. It detects installed Codex and Claude Code CLIs and registers the pinned Stovo Insight Memory stdio MCP server through each client's own CLI. Use `--client codex` or `--client claude` to select one client. Setup requires `uv`; installing or updating the pinned `stovo-insight-memory==0.1.0` package also requires that version to be available to uv (normally from the Python package index) or already cached. A failed install does not change client configuration. `okf-agent insight status` shows the local installation and registrations; `okf-agent insight remove` unregisters only OKF-managed entries and keeps the SQLite memory database. Status and already-configured clients continue to work offline.
 
+For a local pilot before the companion package is published, check out the private `stovo-insight` repository and point setup at its `embedded/` directory:
+
+```powershell
+okf-agent insight setup --client codex --source C:\path\to\stovo-insight\embedded
+```
+
+Use `--client claude` or omit `--client` to configure all detected clients. This mode installs the local source with `uv` and registers that local checkout as a stdio MCP process. Keep the checkout at the same path while the registration is in use; `okf-agent insight remove` removes the registration and retains the local SQLite database. It does not use the hosted Insight service, a network URL, or hosted credentials. A clean setup without a source checkout becomes available after `stovo-insight-memory==0.1.0` is published to a package index accessible to `uv`.
+
 The optional local server exposes `search_agent_memory`, `save_agent_memory`, and `delete_agent_memory`. OKF instructions ask agents to search current-task context when the server is configured, treat notes as context with provenance, and save only when the user explicitly asks. User preferences belong in global scope; repository facts belong in current-project scope. This local profile uses SQLite and does not need the hosted Insight services. For the hosted profile, continue to configure authenticated Insight MCP and enable `agent_memory` for the tenant. Repository knowledge remains local in `.okf/` and `.okf-index/`.
 
 Insight setup is a user-level operation and does not need to be repeated in every repository. Setup installs or updates the pinned 0.1.0 companion before registering it. To update later, run setup again after a newer companion version is supported by OKF. Removing the MCP registration leaves the local database in place; reinstalling the companion can reconnect to the same memories.

@@ -43,9 +43,10 @@ impl Client {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Action {
     Setup(Client),
+    SetupFromSource(Client, PathBuf),
     Status,
     Remove(Client),
 }
@@ -76,12 +77,61 @@ pub fn metadata_path(config_home: &Path) -> PathBuf {
 pub fn execute<R: ProcessRunner>(action: Action, config_home: &Path, runner: &R) -> (Value, i32) {
     match action {
         Action::Setup(client) => setup(client, config_home, runner),
+        Action::SetupFromSource(client, source) => {
+            setup_from_source(client, source, config_home, runner)
+        }
         Action::Status => status(config_home, runner),
         Action::Remove(client) => remove(client, config_home, runner),
     }
 }
 
 fn setup<R: ProcessRunner>(client: Client, config_home: &Path, runner: &R) -> (Value, i32) {
+    setup_with_source(client, None, config_home, runner)
+}
+
+fn setup_from_source<R: ProcessRunner>(
+    client: Client,
+    source: PathBuf,
+    config_home: &Path,
+    runner: &R,
+) -> (Value, i32) {
+    let source = match validate_source_checkout(source) {
+        Ok(path) => path,
+        Err(message) => return error(&message),
+    };
+    setup_with_source(client, Some(source), config_home, runner)
+}
+
+fn validate_source_checkout(source: PathBuf) -> Result<PathBuf, String> {
+    let path = source
+        .canonicalize()
+        .map_err(|message| format!("Could not resolve local Insight source: {message}"))?;
+    if !path.is_dir() {
+        return Err(
+            "The local Insight source must be a directory containing pyproject.toml.".into(),
+        );
+    }
+    let manifest = fs::read_to_string(path.join("pyproject.toml")).map_err(|_| {
+        "The local Insight source must contain a readable pyproject.toml.".to_owned()
+    })?;
+    let expected_name = format!("name = \"{SERVER_NAME}\"");
+    let expected_version = format!("version = \"{MEMORY_VERSION}\"");
+    if !manifest.lines().any(|line| line.trim() == expected_name)
+        || !manifest.lines().any(|line| line.trim() == expected_version)
+    {
+        return Err(format!(
+            "The local source must declare {SERVER_NAME} version {MEMORY_VERSION}."
+        ));
+    }
+    Ok(path)
+}
+
+fn setup_with_source<R: ProcessRunner>(
+    client: Client,
+    source: Option<PathBuf>,
+    config_home: &Path,
+    runner: &R,
+) -> (Value, i32) {
     let targets = match selected_clients(client, runner) {
         Ok(targets) if !targets.is_empty() => targets,
         Ok(_) => return error("No supported MCP client was found (Codex or Claude Code)."),
@@ -94,14 +144,23 @@ fn setup<R: ProcessRunner>(client: Client, config_home: &Path, runner: &R) -> (V
         Ok(value) => value,
         Err(message) => return error(&message),
     };
-    let install_args = vec![
-        "tool".into(),
-        "install".into(),
-        "--upgrade".into(),
-        "--from".into(),
-        format!("stovo-insight-memory=={MEMORY_VERSION}"),
-        SERVER_NAME.into(),
-    ];
+    let install_args = match source.as_ref() {
+        Some(path) => vec![
+            "tool".into(),
+            "install".into(),
+            "--upgrade".into(),
+            "--editable".into(),
+            path.to_string_lossy().into_owned(),
+        ],
+        None => vec![
+            "tool".into(),
+            "install".into(),
+            "--upgrade".into(),
+            "--from".into(),
+            format!("stovo-insight-memory=={MEMORY_VERSION}"),
+            SERVER_NAME.into(),
+        ],
+    };
     if let Err(message) = successful(
         runner,
         "uv",
@@ -110,21 +169,29 @@ fn setup<R: ProcessRunner>(client: Client, config_home: &Path, runner: &R) -> (V
     ) {
         return error(&message);
     }
-    let verify_args = vec![
-        "tool".into(),
-        "run".into(),
-        "--from".into(),
-        format!("stovo-insight-memory=={MEMORY_VERSION}"),
-        SERVER_NAME.into(),
-        "--version".into(),
-    ];
-    if let Err(message) = successful(
-        runner,
-        "uv",
-        &verify_args,
-        "verifying the installed companion",
-    ) {
-        return error(&message);
+    let verify_args = run_args(source.as_deref(), true);
+    let verified = match runner.output("uv", &verify_args) {
+        Ok(result) if result.success => result,
+        Ok(result) => {
+            return error(&format!(
+                "Failed verifying the installed companion: {}",
+                result.stderr.trim()
+            ));
+        }
+        Err(message) => {
+            return error(&format!(
+                "Failed verifying the installed companion: {message}"
+            ));
+        }
+    };
+    if !verified
+        .stdout
+        .lines()
+        .any(|line| line.trim() == format!("{SERVER_NAME} {MEMORY_VERSION}"))
+    {
+        return error(
+            "The installed companion version does not match the version supported by OKF.",
+        );
     }
 
     let mut configured = Vec::new();
@@ -155,7 +222,7 @@ fn setup<R: ProcessRunner>(client: Client, config_home: &Path, runner: &R) -> (V
             unchanged.push(name);
             continue;
         }
-        let args = registration_args(target);
+        let args = registration_args(target, source.as_deref());
         if let Err(message) = successful(
             runner,
             executable,
@@ -182,7 +249,7 @@ fn setup<R: ProcessRunner>(client: Client, config_home: &Path, runner: &R) -> (V
         return error(&message);
     }
     (
-        json!({"version": MEMORY_VERSION, "configured": configured, "unchanged": unchanged}),
+        json!({"version": MEMORY_VERSION, "install_mode": if source.is_some() { "local-source" } else { "registry" }, "configured": configured, "unchanged": unchanged}),
         0,
     )
 }
@@ -314,15 +381,21 @@ fn selected_clients<R: ProcessRunner>(client: Client, runner: &R) -> Result<Vec<
     Ok(selected)
 }
 
-fn registration_args(client: Client) -> Vec<String> {
-    let runner = vec![
-        "uv".to_owned(),
-        "tool".into(),
-        "run".into(),
-        "--from".into(),
-        format!("stovo-insight-memory=={MEMORY_VERSION}"),
-        SERVER_NAME.into(),
-    ];
+fn run_args(source: Option<&Path>, include_version_flag: bool) -> Vec<String> {
+    let mut args = vec!["tool".into(), "run".into(), "--from".into()];
+    args.push(match source {
+        Some(path) => path.to_string_lossy().into_owned(),
+        None => format!("stovo-insight-memory=={MEMORY_VERSION}"),
+    });
+    args.push(SERVER_NAME.into());
+    if include_version_flag {
+        args.push("--version".into());
+    }
+    args
+}
+
+fn registration_args(client: Client, source: Option<&Path>) -> Vec<String> {
+    let runner = [vec!["uv".to_owned()], run_args(source, false)].concat();
     match client {
         Client::Codex => [
             vec!["mcp".into(), "add".into(), SERVER_NAME.into(), "--".into()],

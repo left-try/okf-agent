@@ -16,6 +16,9 @@ enum InsightCommand {
     Setup {
         #[arg(long, default_value = "all", value_parser = ["all", "codex", "claude"])]
         client: String,
+        /// Install the local sidecar from an Insight checkout's embedded/ directory.
+        #[arg(long, value_name = "PATH")]
+        source: Option<PathBuf>,
     },
     /// Show companion version and supported MCP client state.
     Status,
@@ -28,7 +31,10 @@ enum InsightCommand {
 
 pub fn run(args: InsightArgs) -> i32 {
     let action = match args.command {
-        InsightCommand::Setup { client } => Action::Setup(parse_client(&client)),
+        InsightCommand::Setup { client, source } => match source {
+            Some(path) => Action::SetupFromSource(parse_client(&client), path),
+            None => Action::Setup(parse_client(&client)),
+        },
         InsightCommand::Status => Action::Status,
         InsightCommand::Remove { client } => Action::Remove(parse_client(&client)),
     };

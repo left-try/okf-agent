@@ -12,6 +12,12 @@ fn insight_cli_exposes_setup_status_and_remove() {
     assert!(help.contains("setup"));
     assert!(help.contains("status"));
     assert!(help.contains("remove"));
+    let setup = Command::new(env!("CARGO_BIN_EXE_okf-agent"))
+        .args(["insight", "setup", "--help"])
+        .output()
+        .unwrap();
+    assert!(setup.status.success());
+    assert!(String::from_utf8_lossy(&setup.stdout).contains("--source"));
 }
 
 #[test]
