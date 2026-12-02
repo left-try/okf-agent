@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
+    collections::BTreeMap,
     fs,
     path::{Path, PathBuf},
 };
@@ -68,6 +69,8 @@ struct Ownership {
     version: String,
     #[serde(default)]
     clients: Vec<String>,
+    #[serde(default)]
+    sources: BTreeMap<String, String>,
 }
 
 pub fn metadata_path(config_home: &Path) -> PathBuf {
@@ -196,6 +199,10 @@ fn setup_with_source<R: ProcessRunner>(
 
     let mut configured = Vec::new();
     let mut unchanged = Vec::new();
+    let desired_source = source
+        .as_ref()
+        .map(|path| format!("source:{}", path.display()))
+        .unwrap_or_else(|| "registry".into());
     for target in targets {
         let name = target.name();
         let executable = target.executable().expect("selected clients are concrete");
@@ -218,9 +225,32 @@ fn setup_with_source<R: ProcessRunner>(
                 "MCP server name {SERVER_NAME} already exists in {name} and is not managed by OKF."
             ));
         }
-        if listed && owned {
+        // Older metadata predates source tracking and only supported registry
+        // installs, so an absent entry is equivalent to the registry source.
+        let registered_source = ownership
+            .sources
+            .get(name)
+            .map(String::as_str)
+            .unwrap_or("registry");
+        if listed && owned && registered_source == desired_source {
             unchanged.push(name);
             continue;
+        }
+        if listed && owned {
+            let remove_args = vec!["mcp".into(), "remove".into(), SERVER_NAME.into()];
+            if let Err(message) = successful(
+                runner,
+                executable,
+                &remove_args,
+                &format!("refreshing the managed MCP server in {name}"),
+            ) {
+                return error(&message);
+            }
+            ownership.clients.retain(|entry| entry != name);
+            ownership.sources.remove(name);
+            if let Err(message) = save_ownership(config_home, &ownership) {
+                return error(&message);
+            }
         }
         let args = registration_args(target, source.as_deref());
         if let Err(message) = successful(
@@ -235,6 +265,9 @@ fn setup_with_source<R: ProcessRunner>(
             ownership.clients.push(name.into());
             ownership.clients.sort();
         }
+        ownership
+            .sources
+            .insert(name.into(), desired_source.clone());
         ownership.version = MEMORY_VERSION.into();
         if let Err(message) = save_ownership(config_home, &ownership) {
             return error(&message);
@@ -351,6 +384,7 @@ fn remove<R: ProcessRunner>(client: Client, config_home: &Path, runner: &R) -> (
             return error(&message);
         }
         ownership.clients.retain(|entry| entry != name);
+        ownership.sources.remove(name);
         removed.push(name);
         if let Err(message) = save_ownership(config_home, &ownership) {
             return error(&message);

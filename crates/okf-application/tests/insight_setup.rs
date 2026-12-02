@@ -104,6 +104,17 @@ fn temp() -> PathBuf {
     path
 }
 
+fn source_checkout(root: &std::path::Path) -> PathBuf {
+    let source = root.join("stovo-insight").join("embedded");
+    fs::create_dir_all(&source).unwrap();
+    fs::write(
+        source.join("pyproject.toml"),
+        "[project]\nname = \"stovo-insight-memory\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
+    source
+}
+
 #[test]
 fn insight_setup_requires_uv_before_configuring_clients() {
     let root = temp();
@@ -204,16 +215,7 @@ fn insight_setup_installs_before_mcp_registration() {
 #[test]
 fn insight_setup_can_install_and_register_from_a_local_source_checkout() {
     let root = temp();
-    let source = root.join("stovo-insight").join("embedded");
-    fs::create_dir_all(&source).unwrap();
-    fs::write(
-        source.join("pyproject.toml"),
-        r#"[project]
-name = "stovo-insight-memory"
-version = "0.1.0"
-"#,
-    )
-    .unwrap();
+    let source = source_checkout(&root);
     let process = runner(&["codex"]);
 
     let (report, code) = execute(
@@ -242,6 +244,88 @@ version = "0.1.0"
         .unwrap();
     assert!(registration.1.iter().any(|arg| arg == "--from"));
     assert!(registration.1.iter().any(|arg| arg == &source));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn insight_setup_refreshes_owned_registration_when_source_mode_changes() {
+    let root = temp();
+    let source = source_checkout(&root);
+    let canonical_source = source
+        .canonicalize()
+        .unwrap()
+        .to_string_lossy()
+        .into_owned();
+    let process = runner(&["codex"]);
+
+    let (_, registry_code) = execute(Action::Setup(Client::Codex), &root, &process);
+    assert_eq!(registry_code, 0);
+    let (local_report, local_code) = execute(
+        Action::SetupFromSource(Client::Codex, source.clone()),
+        &root,
+        &process,
+    );
+    assert_eq!(local_code, 0, "local setup failed: {local_report}");
+    assert_eq!(local_report["configured"], serde_json::json!(["codex"]));
+
+    let calls_after_local = process.commands.borrow().clone();
+    let remove = calls_after_local
+        .iter()
+        .position(|(exe, args)| exe == "codex" && args.get(1).is_some_and(|x| x == "remove"))
+        .unwrap();
+    let add = calls_after_local
+        .iter()
+        .rposition(|(exe, args)| exe == "codex" && args.get(1).is_some_and(|x| x == "add"))
+        .unwrap();
+    assert!(remove < add);
+    assert!(
+        calls_after_local[add]
+            .1
+            .iter()
+            .any(|arg| arg == &canonical_source)
+    );
+
+    let (same_report, same_code) = execute(
+        Action::SetupFromSource(Client::Codex, source),
+        &root,
+        &process,
+    );
+    assert_eq!(same_code, 0);
+    assert_eq!(same_report["unchanged"], serde_json::json!(["codex"]));
+    assert_eq!(
+        process
+            .commands
+            .borrow()
+            .iter()
+            .filter(|(exe, args)| {
+                exe == "codex"
+                    && (args.get(1).is_some_and(|x| x == "remove")
+                        || args.get(1).is_some_and(|x| x == "add"))
+            })
+            .count(),
+        3
+    );
+
+    let (registry_report, registry_again_code) =
+        execute(Action::Setup(Client::Codex), &root, &process);
+    assert_eq!(
+        registry_again_code, 0,
+        "registry setup failed: {registry_report}"
+    );
+    let calls = process.commands.borrow();
+    let last_add = calls
+        .iter()
+        .rposition(|(exe, args)| exe == "codex" && args.get(1).is_some_and(|x| x == "add"))
+        .unwrap();
+    assert!(!calls[last_add].1.iter().any(|arg| arg == &canonical_source));
+    assert_eq!(
+        calls[last_add]
+            .1
+            .iter()
+            .find(|arg| *arg == "--from")
+            .unwrap(),
+        "--from"
+    );
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -326,6 +410,30 @@ fn insight_setup_is_idempotent_for_owned_server() {
             .iter()
             .any(|(exe, args)| exe == "codex" && args.get(1).is_some_and(|x| x == "add"))
     );
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn insight_setup_treats_legacy_owned_metadata_as_registry_source() {
+    let root = temp();
+    let path = metadata_path(&root);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(&path, r#"{"version":"0.1.0","clients":["codex"]}"#).unwrap();
+    let process = runner(&["codex"]);
+    process
+        .installed_servers
+        .borrow_mut()
+        .insert("stovo-insight-memory".into());
+
+    let (report, code) = execute(Action::Setup(Client::Codex), &root, &process);
+
+    assert_eq!(code, 0, "legacy metadata setup failed: {report}");
+    assert_eq!(report["unchanged"], serde_json::json!(["codex"]));
+    assert!(!process.commands.borrow().iter().any(|(exe, args)| {
+        exe == "codex"
+            && (args.get(1).is_some_and(|arg| arg == "remove")
+                || args.get(1).is_some_and(|arg| arg == "add"))
+    }));
     fs::remove_dir_all(root).unwrap();
 }
 
