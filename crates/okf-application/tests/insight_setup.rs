@@ -2,7 +2,15 @@ use okf_application::insight_setup::{
     Action, Client, CommandOutput, ProcessRunner, execute, metadata_path,
 };
 use serde_json::Value;
-use std::{cell::RefCell, collections::HashSet, fs, path::PathBuf};
+use std::{
+    cell::RefCell,
+    collections::HashSet,
+    fs,
+    path::PathBuf,
+    sync::atomic::{AtomicU64, Ordering},
+};
+
+static NEXT_TEMP_ID: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Default)]
 struct Runner {
@@ -84,8 +92,9 @@ fn runner(clients: &[&str]) -> Runner {
 
 fn temp() -> PathBuf {
     let path = std::env::temp_dir().join(format!(
-        "okf-insight-setup-{}-{}",
+        "okf-insight-setup-{}-{}-{}",
         std::process::id(),
+        NEXT_TEMP_ID.fetch_add(1, Ordering::Relaxed),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
@@ -131,7 +140,8 @@ fn insight_setup_install_failure_leaves_client_configuration_untouched() {
 fn insight_setup_uses_official_codex_and_claude_argument_shapes() {
     let root = temp();
     let process = runner(&["codex", "claude"]);
-    execute(Action::Setup(Client::Codex), &root, &process);
+    let (setup_report, setup_code) = execute(Action::Setup(Client::Codex), &root, &process);
+    assert_eq!(setup_code, 0, "setup failed: {setup_report}");
     process.installed_servers.borrow_mut().clear();
     execute(Action::Setup(Client::Claude), &root, &process);
     let calls = process.commands.borrow();
@@ -353,7 +363,8 @@ fn insight_remove_keeps_memory_database() {
     let database = root.join("memory.sqlite3");
     fs::write(&database, b"memory remains").unwrap();
     let process = runner(&["codex"]);
-    execute(Action::Setup(Client::Codex), &root, &process);
+    let (setup_report, setup_code) = execute(Action::Setup(Client::Codex), &root, &process);
+    assert_eq!(setup_code, 0, "setup failed: {setup_report}");
     let (report, code) = execute(Action::Remove(Client::All), &root, &process);
     assert_eq!(code, 0);
     assert_eq!(report["removed"], serde_json::json!(["codex"]));
