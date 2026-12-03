@@ -226,6 +226,8 @@ fn executable(name: &str) -> bool {
     super::process::contains(name)
 }
 fn diagnostic(error: okf_domain::diagnostics::Diagnostic) -> i32 {
+    let text = error.to_string();
+    super::support::capture_error(&text);
     emit(&serde_json::json!({"error":error}), 2)
 }
 fn emit(value: &impl Serialize, code: i32) -> i32 {

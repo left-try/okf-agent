@@ -767,7 +767,7 @@ dependencies = [
 
 [[package]]
 name = "okf-adapter-fs"
-version = "0.4.1"
+version = "0.5.1"
 dependencies = [
  "ignore",
  "okf-application",
@@ -783,7 +783,7 @@ dependencies = [
 
 [[package]]
 name = "okf-adapter-git"
-version = "0.4.1"
+version = "0.5.1"
 dependencies = [
  "okf-application",
  "okf-domain",
@@ -791,7 +791,7 @@ dependencies = [
 
 [[package]]
 name = "okf-adapter-mcp"
-version = "0.4.1"
+version = "0.5.1"
 dependencies = [
  "okf-adapter-fs",
  "okf-adapter-git",
@@ -807,7 +807,7 @@ dependencies = [
 
 [[package]]
 name = "okf-adapter-sqlite"
-version = "0.4.1"
+version = "0.5.1"
 dependencies = [
  "okf-application",
  "okf-domain",
@@ -821,7 +821,7 @@ dependencies = [
 
 [[package]]
 name = "okf-application"
-version = "0.4.1"
+version = "0.5.1"
 dependencies = [
  "okf-domain",
  "regex",
@@ -832,7 +832,7 @@ dependencies = [
 
 [[package]]
 name = "okf-cli"
-version = "0.4.1"
+version = "0.5.1"
 dependencies = [
  "clap",
  "notify",
@@ -849,7 +849,7 @@ dependencies = [
 
 [[package]]
 name = "okf-domain"
-version = "0.4.1"
+version = "0.5.1"
 dependencies = [
  "petgraph",
  "serde",

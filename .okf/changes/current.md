@@ -1,5 +1,11 @@
 # Current
 
 <!-- okf:generated:start -->
-Current changed files are reported by `okf-agent update`.
+Changed files:
+- `Cargo.toml`
+- `Cargo.lock`
+- `action.yml`
+- `crates/okf-adapter-sqlite/src/repository.rs`
+- `crates/okf-adapter-sqlite/tests/repository_index.rs`
+- `crates/okf-cli/src/commands/run.rs`
 <!-- okf:generated:end -->

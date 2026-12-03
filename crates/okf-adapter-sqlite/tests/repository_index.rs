@@ -174,6 +174,30 @@ fn search_ranks_stronger_full_text_matches_before_path_order() {
 }
 
 #[test]
+fn repository_search_ranks_relevant_documents_before_applying_limit() {
+    let scratch = Scratch::new();
+    let store = SqliteIndexStore;
+    store
+        .rebuild(
+            &scratch.0,
+            &[
+                SourceDocument {
+                    path: "a-noisy.rs".into(),
+                    content: "backup restore backup restore unrelated filler".into(),
+                },
+                SourceDocument {
+                    path: "z-relevant.rs".into(),
+                    content: "backup restore backup restore backup restore backup restore".into(),
+                },
+            ],
+        )
+        .unwrap();
+
+    let hits = store.search(&scratch.0, "backup restore", 1).unwrap();
+    assert_eq!(hits[0].path, "z-relevant.rs");
+}
+
+#[test]
 fn rebuild_rejects_an_index_directory_symlink_that_escapes_the_repository() {
     let scratch = Scratch::new();
     let outside = Scratch::new();

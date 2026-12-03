@@ -14,7 +14,7 @@ Check the GitHub Releases page for prebuilt binaries. When a matching binary is 
 
 ## Commands
 
-For pull requests, use `okf-agent gate . --base <base-sha> --head <head-sha>` with both commits and their common ancestor available locally. Gate compares the head with that common ancestor, matching the pull request diff. Without `--base`, gate checks local uncommitted changes as before. The workflow templates require v0.4.1 or later.
+For pull requests, use `okf-agent gate . --base <base-sha> --head <head-sha>` with both commits and their common ancestor available locally. Gate compares the head with that common ancestor, matching the pull request diff. Without `--base`, gate checks local uncommitted changes as before. The workflow templates require v0.5.0 or later.
 
 From a checkout, build and run the Rust CLI with:
 
@@ -34,7 +34,9 @@ cargo run --locked -- bundle search "lesson objectives" --root .\training --inde
 
 Build with `--features watcher` to have `run <agent>` refresh the index while the client runs. The MCP server is included in standard builds; install with `cargo install --git https://github.com/left-try/okf-agent.git --locked --bin okf-agent`. Repository mode defaults to `--repo .`; bundle mode requires both `--root` and `--index-root`.
 
-The repository MCP server checks GitHub's latest release in the background on startup and every 24 hours while it runs. When a newer stable version is found, subsequent `okf.get_change_context` responses include an `update_notice` for the coding agent. Repository CLI commands `index`, `update`, `validate`, and `doctor` also check at most daily and print notices to stderr only when it is an interactive terminal, without changing JSON output. A check uses `curl` if available and has a three-second timeout. It sends no repository contents and does not install updates; offline or failed checks are silent. Set `OKF_DISABLE_UPDATE_CHECK` to disable it. Bundle-profile commands do not perform this check.
+The repository MCP server checks GitHub's latest release in the background on startup and every 24 hours while it runs. When a newer stable version is found, subsequent `okf.get_change_context` responses include an `update_notice` for the coding agent. CLI commands automatically check for an update at most once per day and install a newer release binary when available. This requires `curl`, `tar` on Unix, and a matching published release asset. Set `OKF_DISABLE_AUTO_UPDATE` to keep automatic installation off, or `OKF_DISABLE_UPDATE_CHECK` to disable update checks entirely. `okf-agent self-update check` and `okf-agent self-update install` provide manual controls. Updates are downloaded from the project's GitHub Releases over HTTPS; no repository contents are sent.
+
+When CLI lifecycle, documentation, or launch commands fail with a diagnostic, `okf-agent` stores a bounded local history (last 20 errors) and attempts to create or find a deduplicated issue in `left-try/okf-agent` using the authenticated GitHub CLI (`gh`). The report contains the OKF version, OS, architecture, available coding clients, recent errors, and redacted error text; it does not read repository files. Install and authenticate `gh` with permission to create issues to enable submission. A failed or unavailable `gh` does not change the original command's result. Set `OKF_DISABLE_AUTO_ISSUES` to turn off automatic submission while retaining local collection. `okf-agent support collect` prints a diagnostic report, and `okf-agent support issue` submits the saved errors on demand. Bundle-profile commands do not collect repository diagnostics.
 
 ## One-Time User Setup
 

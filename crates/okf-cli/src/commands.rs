@@ -1,6 +1,6 @@
 //! Command-line parsing and dispatch for OKF Agent.
 
-use std::{ffi::OsString, io::IsTerminal};
+use std::ffi::OsString;
 
 use clap::{Parser, Subcommand};
 use serde_json::json;
@@ -12,7 +12,9 @@ mod lifecycle;
 mod mcp;
 mod process;
 mod run;
+mod self_update;
 mod skills;
+mod support;
 mod workflow;
 
 #[derive(Debug, Parser)]
@@ -59,6 +61,10 @@ enum Command {
     Mcp(mcp::McpArgs),
     /// Install or inspect optional external Codex plugin profiles.
     Skills(skills::SkillsArgs),
+    /// Collect diagnostics and submit a bug report using GitHub CLI.
+    Support(support::SupportArgs),
+    /// Check for or install a newer okf-agent release.
+    SelfUpdate(self_update::SelfUpdateArgs),
     /// Distill API routes, data models, and topology into knowledge artifacts.
     Distill(lifecycle::DistillArgs),
     /// Emit a dense repository context capsule for AI agents.
@@ -70,20 +76,14 @@ enum Command {
 
 impl Cli {
     pub fn run(self) -> i32 {
-        if std::io::stderr().is_terminal()
-            && matches!(
-                &self.command,
-                Command::Index(_) | Command::Update(_) | Command::Validate(_) | Command::Doctor(_)
-            )
-            && let Some(notice) = okf_adapter_mcp::update_check::cli_notice()
-        {
-            eprintln!(
-                "okf-agent update available: {} (installed {}); {}",
-                notice["latest"].as_str().unwrap_or("unknown"),
-                env!("CARGO_PKG_VERSION"),
-                notice["release_url"].as_str().unwrap_or("")
-            );
-        }
+        let command_name = match &self.command {
+            Command::SelfUpdate(_) => "self-update",
+            Command::Support(_) => "support",
+            Command::Mcp(_) => "mcp",
+            Command::Bundle(_) => "bundle",
+            _ => "cli",
+        };
+        self_update::maybe_auto_update(command_name);
         match self.command {
             Command::Capabilities => {
                 let implemented = vec![
@@ -112,6 +112,10 @@ impl Cli {
                     "run",
                     "skills apply",
                     "skills doctor",
+                    "support collect",
+                    "support issue",
+                    "self-update check",
+                    "self-update install",
                     "distill",
                     "context",
                 ];
@@ -138,6 +142,8 @@ impl Cli {
             Command::Run(args) => run::run(args),
             Command::Mcp(args) => mcp::run(args),
             Command::Skills(args) => skills::run(args),
+            Command::Support(args) => support::run(args),
+            Command::SelfUpdate(args) => self_update::run(args),
             Command::Distill(args) => lifecycle::distill(args),
             Command::Context(args) => lifecycle::context(args),
             Command::Unsupported(arguments) => {
