@@ -17,14 +17,14 @@ jobs:
           fetch-depth: 0
 
       - name: Run OKF Validate
-        uses: left-try/okf-agent@v0.4.1
+        uses: left-try/okf-agent@v0.5.0
         with:
           command: validate
           args: .
 
       - name: Run OKF Gate
         if: github.event_name == 'pull_request'
-        uses: left-try/okf-agent@v0.4.1
+        uses: left-try/okf-agent@v0.5.0
         with:
           command: gate
           args: . --base ${{ github.event.pull_request.base.sha }} --head ${{ github.event.pull_request.head.sha }}
