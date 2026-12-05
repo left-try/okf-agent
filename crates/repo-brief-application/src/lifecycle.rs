@@ -301,7 +301,10 @@ pub fn compact(
 ) -> Result<crate::context_health::CompactReport, Diagnostic> {
     let before = crate::context_health::measure(root);
     let before_auto = before.decisions_auto;
-    crate::lessons::prune_auto_lessons(root, crate::context_health::ContextCaps::default().auto_lessons);
+    crate::lessons::prune_auto_lessons(
+        root,
+        crate::context_health::ContextCaps::default().auto_lessons,
+    );
     let after_measure_mid = crate::context_health::measure(root);
     let pruned_auto = before_auto.saturating_sub(after_measure_mid.decisions_auto);
     write_lobby_from_index(root, fs, index)?;
@@ -338,10 +341,12 @@ pub fn write_lobby_with_options(
             .iter()
             .any(|doc| doc.path.replace('\\', "/") == boundaries)
     {
-        indexed.documents.push(crate::repository_index::IndexedDocument {
-            path: boundaries.to_owned(),
-            content: String::new(),
-        });
+        indexed
+            .documents
+            .push(crate::repository_index::IndexedDocument {
+                path: boundaries.to_owned(),
+                content: String::new(),
+            });
     }
     crate::lessons::prune_auto_lessons(root, 12);
     let lessons = load_lesson_buckets(root);
@@ -372,10 +377,12 @@ pub fn render_lobby_markdown(
             .iter()
             .any(|doc| doc.path.replace('\\', "/") == boundaries)
     {
-        indexed.documents.push(crate::repository_index::IndexedDocument {
-            path: boundaries.to_owned(),
-            content: String::new(),
-        });
+        indexed
+            .documents
+            .push(crate::repository_index::IndexedDocument {
+                path: boundaries.to_owned(),
+                content: String::new(),
+            });
     }
     let lessons = load_lesson_buckets(root);
     let mut options = options.clone();

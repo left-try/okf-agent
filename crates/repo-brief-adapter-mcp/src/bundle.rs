@@ -80,7 +80,9 @@ impl BundleServer {
     )]
     async fn validate(&self) -> Result<Json<Value>, rmcp::ErrorData> {
         let report = self.reindex(false).map_err(failure)?;
-        Ok(output(repo_brief_application::bundle::validation_result(&report)))
+        Ok(output(repo_brief_application::bundle::validation_result(
+            &report,
+        )))
     }
     #[tool(
         name = "repo_brief.bundle_search",
@@ -156,8 +158,10 @@ impl BundleServer {
     fn reindex(
         &self,
         wikilinks: bool,
-    ) -> Result<repo_brief_application::bundle::BundleIndexReport, repo_brief_domain::diagnostics::Diagnostic>
-    {
+    ) -> Result<
+        repo_brief_application::bundle::BundleIndexReport,
+        repo_brief_domain::diagnostics::Diagnostic,
+    > {
         let root = std::fs::canonicalize(&self.root).map_err(|e| {
             repo_brief_domain::diagnostics::Diagnostic::new(
                 repo_brief_domain::diagnostics::ErrorKind::InvalidPath,

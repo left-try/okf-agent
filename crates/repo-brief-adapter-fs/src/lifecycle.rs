@@ -116,9 +116,9 @@ impl LifecycleFs for FsLifecycle {
         };
         for (relative, _) in crate::templates::REQUIRED_FILES {
             if !root.join(".brief-map").join(relative).is_file() {
-                report
-                    .errors
-                    .push(format!("Missing required knowledge file: .brief-map/{relative}"));
+                report.errors.push(format!(
+                    "Missing required knowledge file: .brief-map/{relative}"
+                ));
             }
         }
         let manifest = root.join(".brief-map/manifest.yaml");
@@ -218,7 +218,8 @@ impl LifecycleFs for FsLifecycle {
             let text = fs::read_to_string(&boundaries_yaml).map_err(|e| {
                 Diagnostic::new(ErrorKind::Io, e.to_string()).at_path(".brief-map/boundaries.yaml")
             })?;
-            if let Ok(config) = serde_saphyr::from_str::<repo_brief_domain::gate::BoundariesConfig>(&text)
+            if let Ok(config) =
+                serde_saphyr::from_str::<repo_brief_domain::gate::BoundariesConfig>(&text)
             {
                 rules.extend(config.all_rules());
             }
@@ -227,7 +228,8 @@ impl LifecycleFs for FsLifecycle {
             let text = fs::read_to_string(&manifest_yaml).map_err(|e| {
                 Diagnostic::new(ErrorKind::Io, e.to_string()).at_path(".brief-map/manifest.yaml")
             })?;
-            if let Ok(config) = serde_saphyr::from_str::<repo_brief_domain::gate::BoundariesConfig>(&text)
+            if let Ok(config) =
+                serde_saphyr::from_str::<repo_brief_domain::gate::BoundariesConfig>(&text)
             {
                 rules.extend(config.all_rules());
             }
@@ -247,7 +249,8 @@ impl LifecycleFs for FsLifecycle {
             let text = fs::read_to_string(&boundaries_yaml).map_err(|e| {
                 Diagnostic::new(ErrorKind::Io, e.to_string()).at_path(".brief-map/boundaries.yaml")
             })?;
-            if let Ok(config) = serde_saphyr::from_str::<repo_brief_domain::gate::BoundariesConfig>(&text)
+            if let Ok(config) =
+                serde_saphyr::from_str::<repo_brief_domain::gate::BoundariesConfig>(&text)
             {
                 mappings.extend(config.doc_mappings);
             }
@@ -256,7 +259,8 @@ impl LifecycleFs for FsLifecycle {
             let text = fs::read_to_string(&manifest_yaml).map_err(|e| {
                 Diagnostic::new(ErrorKind::Io, e.to_string()).at_path(".brief-map/manifest.yaml")
             })?;
-            if let Ok(config) = serde_saphyr::from_str::<repo_brief_domain::gate::BoundariesConfig>(&text)
+            if let Ok(config) =
+                serde_saphyr::from_str::<repo_brief_domain::gate::BoundariesConfig>(&text)
             {
                 mappings.extend(config.doc_mappings);
             }

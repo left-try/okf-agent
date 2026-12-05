@@ -121,10 +121,7 @@ impl DependencyGraph {
         if self.node_indices.is_empty() {
             return Vec::new();
         }
-        let focus_set: HashSet<String> = focus
-            .iter()
-            .map(|path| path.replace('\\', "/"))
-            .collect();
+        let focus_set: HashSet<String> = focus.iter().map(|path| path.replace('\\', "/")).collect();
         let mut neighbor_boost = HashSet::new();
         for path in &focus_set {
             if let Some(&idx) = self.node_indices.get(path) {

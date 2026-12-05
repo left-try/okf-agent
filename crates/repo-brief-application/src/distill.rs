@@ -1,11 +1,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+use regex::Regex;
 use repo_brief_domain::diagnostics::{Diagnostic, ErrorKind};
 use repo_brief_domain::distill::{
     ApiEndpoint, ContextCapsule, DataModel, DistillReport, ModelField, TopologyMap, TopologyModule,
 };
-use regex::Regex;
 
 use crate::lifecycle::LifecycleFs;
 use crate::repository_index::{IndexStore, SourceCatalog};

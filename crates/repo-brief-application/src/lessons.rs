@@ -9,11 +9,7 @@ use std::path::Path;
 /// - No-op when `errors` is empty.
 /// - Disabled when `REPO_BRIEF_DISABLE_AUTO_LESSONS` is set.
 /// - Stable path `auto-{kind}-{hash}.md` so the same failure does not flood the directory.
-pub fn maybe_record_failure_lesson(
-    root: &Path,
-    kind: &str,
-    errors: &[String],
-) -> Option<String> {
+pub fn maybe_record_failure_lesson(root: &Path, kind: &str, errors: &[String]) -> Option<String> {
     if errors.is_empty() {
         return None;
     }
@@ -65,10 +61,7 @@ pub fn prune_auto_lessons(root: &Path, keep: usize) {
                 return None;
             }
             let path = entry.path();
-            let modified = entry
-                .metadata()
-                .and_then(|meta| meta.modified())
-                .ok()?;
+            let modified = entry.metadata().and_then(|meta| meta.modified()).ok()?;
             Some((modified, path))
         })
         .collect::<Vec<_>>();
@@ -96,10 +89,8 @@ mod tests {
 
     #[test]
     fn records_once_for_same_errors() {
-        let root = std::env::temp_dir().join(format!(
-            "repo-brief-auto-lesson-{}",
-            std::process::id()
-        ));
+        let root =
+            std::env::temp_dir().join(format!("repo-brief-auto-lesson-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         let errors = vec!["boundary violation: a -> b".to_owned()];

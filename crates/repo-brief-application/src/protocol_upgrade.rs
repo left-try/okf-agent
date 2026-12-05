@@ -1,4 +1,4 @@
-﻿//! Pure helpers for upgrading installed agent protocol text.
+//! Pure helpers for upgrading installed agent protocol text.
 
 const LEGACY_PROTOCOL_HEADINGS: &[&str] = &["## OKF Repository Protocol", "## repo-brief Protocol"];
 
@@ -76,10 +76,8 @@ fn ensure_trailing_newline(content: &str) -> String {
 mod tests {
     use super::*;
 
-    const NEW_PROTOCOL: &str =
-        "## repo-brief Protocol\n\nRead `.brief-map/lobby.md` if present.\n";
-    const OLD_PROTOCOL: &str =
-        "## OKF Repository Protocol\n\nThen retrieve repository context.\n";
+    const NEW_PROTOCOL: &str = "## repo-brief Protocol\n\nRead `.brief-map/lobby.md` if present.\n";
+    const OLD_PROTOCOL: &str = "## OKF Repository Protocol\n\nThen retrieve repository context.\n";
 
     #[test]
     fn replaces_stale_protocol_section_preserving_prefix() {

@@ -48,7 +48,8 @@ pub fn run_gate(
             .map(|e| (e.source, e.target))
             .collect();
 
-        let dep_graph = repo_brief_domain::graph::DependencyGraph::from_edges(edges.iter().cloned());
+        let dep_graph =
+            repo_brief_domain::graph::DependencyGraph::from_edges(edges.iter().cloned());
         for changed in &changed_files {
             for affected in dep_graph.blast_radius(changed, None) {
                 if !changed_files.contains(&affected) {

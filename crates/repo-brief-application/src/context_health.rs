@@ -125,9 +125,8 @@ pub fn measure(root: &Path) -> ContextHealth {
             "decisions/ is {decisions_chars} chars (soft cap {})",
             caps.decisions_chars_soft
         ));
-        suggestions.push(
-            "Keep decisions searchable; avoid preloading the whole decisions/ folder".into(),
-        );
+        suggestions
+            .push("Keep decisions searchable; avoid preloading the whole decisions/ folder".into());
     }
 
     ContextHealth {
@@ -153,10 +152,8 @@ mod tests {
 
     #[test]
     fn measure_flags_missing_lobby() {
-        let root = std::env::temp_dir().join(format!(
-            "repo-brief-health-missing-{}",
-            std::process::id()
-        ));
+        let root =
+            std::env::temp_dir().join(format!("repo-brief-health-missing-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         let health = measure(&root);
@@ -167,10 +164,8 @@ mod tests {
 
     #[test]
     fn measure_accepts_short_lobby() {
-        let root = std::env::temp_dir().join(format!(
-            "repo-brief-health-ok-{}",
-            std::process::id()
-        ));
+        let root =
+            std::env::temp_dir().join(format!("repo-brief-health-ok-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(root.join(".brief-map")).unwrap();
         fs::write(

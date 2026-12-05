@@ -1,6 +1,8 @@
 use std::{fs, path::Path};
 
-use repo_brief_application::protocol_upgrade::{protocol_section_differs, upgrade_protocol_document};
+use repo_brief_application::protocol_upgrade::{
+    protocol_section_differs, upgrade_protocol_document,
+};
 use repo_brief_domain::{
     diagnostics::{Diagnostic, ErrorKind},
     paths::RepoPath,
@@ -97,9 +99,7 @@ pub fn install(
             }
         }
     }
-    if with_hooks
-        && let Some(git_dir) = git_dir
-    {
+    if with_hooks && let Some(git_dir) = git_dir {
         install_hooks(&root, git_dir, &mut report)?;
     }
     report.installed.sort();
@@ -109,7 +109,11 @@ pub fn install(
 
 fn migrate_legacy_rule_files(root: &Path) -> Result<(), Diagnostic> {
     rename_if_only_legacy(root, ".claude/rules/okf.md", ".claude/rules/repo-brief.md")?;
-    rename_if_only_legacy(root, ".cursor/rules/okf.mdc", ".cursor/rules/repo-brief.mdc")?;
+    rename_if_only_legacy(
+        root,
+        ".cursor/rules/okf.mdc",
+        ".cursor/rules/repo-brief.mdc",
+    )?;
     Ok(())
 }
 

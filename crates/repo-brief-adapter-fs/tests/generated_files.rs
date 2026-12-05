@@ -68,7 +68,12 @@ fn initialization_preserves_partial_curated_files_and_installs_selected_profiles
         fs::read_to_string(scratch.0.join(".brief-map/architecture/index.md")).unwrap(),
         "# Curated architecture\n"
     );
-    assert!(scratch.0.join(".brief-map/workflows/profiles/sdd.md").is_file());
+    assert!(
+        scratch
+            .0
+            .join(".brief-map/workflows/profiles/sdd.md")
+            .is_file()
+    );
     assert!(scratch.0.join(".brief-map-index").is_dir());
     assert_eq!(
         fs::read_to_string(scratch.0.join(".brief-map/index.md")).unwrap(),
@@ -175,9 +180,11 @@ fn adapter_install_upgrades_stale_protocol_and_cursor_rule() {
     assert!(cursor.contains("Maintain repo-brief knowledge"));
     assert!(!cursor.contains("retrieve repository context"));
     assert!(report.installed.contains(&"AGENTS.md".to_owned()));
-    assert!(report
-        .installed
-        .contains(&".cursor/rules/repo-brief.mdc".to_owned()));
+    assert!(
+        report
+            .installed
+            .contains(&".cursor/rules/repo-brief.mdc".to_owned())
+    );
 }
 
 #[test]
@@ -216,7 +223,11 @@ fn validation_reports_bad_manifest_and_links_that_escape_the_root() {
 fn validation_warns_when_curated_architecture_constraints_are_unset() {
     let scratch = Scratch::new();
     templates::initialize(&scratch.0, &[]).unwrap();
-    fs::write(scratch.0.join(".brief-map/lobby.md"), "# Repository Lobby\n").unwrap();
+    fs::write(
+        scratch.0.join(".brief-map/lobby.md"),
+        "# Repository Lobby\n",
+    )
+    .unwrap();
 
     let report = repo_brief_adapter_fs::lifecycle::FsLifecycle
         .validate_files(&scratch.0)

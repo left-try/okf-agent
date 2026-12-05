@@ -80,9 +80,7 @@ pub fn render_with_options(
     let mut hubs = hub_scores
         .iter()
         .take(MAX_HUBS)
-        .map(|(path, score, imports)| {
-            format!("- {path} (imports {imports}, hub {score:.2})")
-        })
+        .map(|(path, score, imports)| format!("- {path} (imports {imports}, hub {score:.2})"))
         .collect::<Vec<_>>();
     let topics = topic_lines(indexed);
     let mut imports = import_lines(indexed);
@@ -169,10 +167,8 @@ fn entry_lines(indexed: &IndexedContent) -> Vec<String> {
             file_name.as_str(),
             "__main__.py" | "main.rs" | "cli.py" | "main.py"
         );
-        let preferred_root =
-            usize::from(!path.starts_with("src/") && !path.starts_with("crates/"));
-        let commands_penalty =
-            usize::from(path.contains("/commands/") && symbol.name == "run");
+        let preferred_root = usize::from(!path.starts_with("src/") && !path.starts_with("crates/"));
+        let commands_penalty = usize::from(path.contains("/commands/") && symbol.name == "run");
 
         if interesting_symbol {
             let semantic_rank = if file_name == "__main__.py" {
@@ -194,12 +190,9 @@ fn entry_lines(indexed: &IndexedContent) -> Vec<String> {
             ));
         } else if interesting_file {
             let semantic_rank = if file_name == "__main__.py" { 0 } else { 4 };
-            synthetic_by_path.entry(path).or_insert((
-                semantic_rank,
-                0,
-                preferred_root,
-                file_name,
-            ));
+            synthetic_by_path
+                .entry(path)
+                .or_insert((semantic_rank, 0, preferred_root, file_name));
         }
     }
 
@@ -234,11 +227,7 @@ fn diversify_entries(
         let path = &entry.3;
         let symbol = &entry.4;
         let parent = path.rsplit_once('/').map(|(p, _)| p).unwrap_or(path);
-        let root = path
-            .split('/')
-            .take(2)
-            .collect::<Vec<_>>()
-            .join("/");
+        let root = path.split('/').take(2).collect::<Vec<_>>().join("/");
 
         if symbol == "run" {
             if !seen_run_roots.insert(root) {
@@ -271,8 +260,7 @@ fn hub_scores(indexed: &IndexedContent, focus: &[String]) -> Vec<(String, f64, u
             continue;
         }
         *out_degree.entry(source.clone()).or_default() += 1;
-        if !is_noise_path(&target)
-            && (target.starts_with("src/") || target.starts_with("crates/"))
+        if !is_noise_path(&target) && (target.starts_with("src/") || target.starts_with("crates/"))
         {
             path_edges.push((source, target));
         }
@@ -485,14 +473,22 @@ fn is_stdlib_like(target: &str) -> bool {
 
 fn is_project_like(target: &str) -> bool {
     target.starts_with('.')
-        || ["flask", "gitingest", "mcp", "okf", "repo_brief", "server", "werkzeug"]
-            .iter()
-            .any(|prefix| {
-                target == *prefix
-                    || target
-                        .strip_prefix(prefix)
-                        .is_some_and(|rest| rest.starts_with('.'))
-            })
+        || [
+            "flask",
+            "gitingest",
+            "mcp",
+            "okf",
+            "repo_brief",
+            "server",
+            "werkzeug",
+        ]
+        .iter()
+        .any(|prefix| {
+            target == *prefix
+                || target
+                    .strip_prefix(prefix)
+                    .is_some_and(|rest| rest.starts_with('.'))
+        })
 }
 
 fn assemble(
@@ -570,9 +566,7 @@ fn assemble(
     lines.push("## How to search next".to_owned());
     lines.push("1. Grep for the exact symbol or config key.".to_owned());
     lines.push("2. Open one hub file from above before broad exploration.".to_owned());
-    lines.push(
-        "3. Skim Decisions / Recent failures before repeating a known mistake.".to_owned(),
-    );
+    lines.push("3. Skim Decisions / Recent failures before repeating a known mistake.".to_owned());
     lines
 }
 

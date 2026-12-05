@@ -103,8 +103,12 @@ fn markdown_routes_reject_traversal_and_symlink_escapes() {
     fs::write(output.join("index.md"), "# Home\n").unwrap();
     let allowed = ["index.md".to_owned()].into_iter().collect();
     assert!(repo_brief_adapter_fs::web::resolve_route(&output, "/", &allowed).is_some());
-    assert!(repo_brief_adapter_fs::web::resolve_route(&output, "/%2e%2e/secret.md", &allowed).is_none());
-    assert!(repo_brief_adapter_fs::web::resolve_route(&output, "/%5csecret.md", &allowed).is_none());
+    assert!(
+        repo_brief_adapter_fs::web::resolve_route(&output, "/%2e%2e/secret.md", &allowed).is_none()
+    );
+    assert!(
+        repo_brief_adapter_fs::web::resolve_route(&output, "/%5csecret.md", &allowed).is_none()
+    );
     fs::remove_dir_all(root).unwrap();
 }
 

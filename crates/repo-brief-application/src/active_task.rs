@@ -163,10 +163,8 @@ mod tests {
 
     #[test]
     fn round_trip_active_task() {
-        let root = std::env::temp_dir().join(format!(
-            "repo-brief-active-task-{}",
-            std::process::id()
-        ));
+        let root =
+            std::env::temp_dir().join(format!("repo-brief-active-task-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(root.join(".brief-map/changes")).unwrap();
         let report = write(

@@ -148,7 +148,10 @@ fn perform_index(
     root: &Path,
     index_root: &Path,
     wikilinks: bool,
-) -> Result<repo_brief_application::bundle::BundleIndexReport, repo_brief_domain::diagnostics::Diagnostic> {
+) -> Result<
+    repo_brief_application::bundle::BundleIndexReport,
+    repo_brief_domain::diagnostics::Diagnostic,
+> {
     let root = std::fs::canonicalize(root).map_err(|error| {
         repo_brief_domain::diagnostics::Diagnostic::new(
             repo_brief_domain::diagnostics::ErrorKind::InvalidPath,

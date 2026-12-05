@@ -1,4 +1,4 @@
-﻿use std::{
+use std::{
     fs,
     path::PathBuf,
     process::Command,
@@ -158,7 +158,12 @@ fn update_then_validate_refreshes_repository_files_and_index() {
         fs::read_to_string(&current).unwrap(),
         format!("{first}\nCurated note.\n")
     );
-    assert!(scratch.0.join(".brief-map-index/knowledge.sqlite3").is_file());
+    assert!(
+        scratch
+            .0
+            .join(".brief-map-index/knowledge.sqlite3")
+            .is_file()
+    );
     let validate = run(&["validate", root]);
     assert!(
         validate.status.success(),
@@ -190,7 +195,12 @@ fn init_builds_knowledge_index_docs_and_optional_profiles() {
     assert!(result["artifacts"].is_array());
     assert!(scratch.0.join(".brief-map/workflows/config.json").is_file());
     assert!(scratch.0.join(".brief-map/lobby.md").is_file());
-    assert!(scratch.0.join(".brief-map-index/site/manifest.json").is_file());
+    assert!(
+        scratch
+            .0
+            .join(".brief-map-index/site/manifest.json")
+            .is_file()
+    );
     assert!(
         fs::read_to_string(scratch.0.join(".gitignore"))
             .unwrap()
@@ -349,9 +359,24 @@ fn routes() {
     assert!(report["endpoints"].as_u64().unwrap() >= 1);
     assert!(report["models"].as_u64().unwrap() >= 1);
 
-    assert!(scratch.0.join(".brief-map/domains/api-inventory.md").is_file());
-    assert!(scratch.0.join(".brief-map/domains/data-models.md").is_file());
-    assert!(scratch.0.join(".brief-map/generated/topology.json").is_file());
+    assert!(
+        scratch
+            .0
+            .join(".brief-map/domains/api-inventory.md")
+            .is_file()
+    );
+    assert!(
+        scratch
+            .0
+            .join(".brief-map/domains/data-models.md")
+            .is_file()
+    );
+    assert!(
+        scratch
+            .0
+            .join(".brief-map/generated/topology.json")
+            .is_file()
+    );
 
     let context_res = run(&["context", root]);
     assert!(context_res.status.success());

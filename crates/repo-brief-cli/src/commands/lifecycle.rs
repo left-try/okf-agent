@@ -210,7 +210,11 @@ pub fn doctor(args: DoctorArgs) -> i32 {
         "validation": validation,
         "context_health": context_health,
     });
-    let code = if validation.ok && context_health.ok { 0 } else { 1 };
+    let code = if validation.ok && context_health.ok {
+        0
+    } else {
+        1
+    };
     emit(&payload, code)
 }
 pub fn install(args: InstallArgs) -> i32 {
@@ -266,8 +270,8 @@ pub fn lobby(args: LobbyArgs) -> i32 {
             &options,
         ) {
             Ok(()) => {
-                let markdown = std::fs::read_to_string(root.join(".brief-map/lobby.md"))
-                    .unwrap_or_default();
+                let markdown =
+                    std::fs::read_to_string(root.join(".brief-map/lobby.md")).unwrap_or_default();
                 emit(
                     &serde_json::json!({
                         "path": ".brief-map/lobby.md",

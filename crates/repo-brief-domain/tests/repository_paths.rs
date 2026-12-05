@@ -62,7 +62,10 @@ fn parent_components_are_rejected_even_when_the_final_path_is_inside() {
 
     let error = RepoPath::new(&root, Path::new("nested/../page.md")).unwrap_err();
 
-    assert_eq!(error.kind, repo_brief_domain::diagnostics::ErrorKind::InvalidPath);
+    assert_eq!(
+        error.kind,
+        repo_brief_domain::diagnostics::ErrorKind::InvalidPath
+    );
 }
 
 #[test]
@@ -108,5 +111,8 @@ fn symlinked_ancestor_cannot_escape_root() {
 
     let error = RepoPath::new(&root, Path::new("linked/new-file.md")).unwrap_err();
 
-    assert_eq!(error.kind, repo_brief_domain::diagnostics::ErrorKind::InvalidPath);
+    assert_eq!(
+        error.kind,
+        repo_brief_domain::diagnostics::ErrorKind::InvalidPath
+    );
 }

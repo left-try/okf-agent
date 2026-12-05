@@ -330,7 +330,11 @@ pub fn check(root: &Path, output: Option<&Path>) -> Result<CheckReport, Diagnost
                 errors: vec![error.message],
                 output: output
                     .map(|p| p.to_string_lossy().to_string())
-                    .unwrap_or_else(|| root.join(".brief-map-index/site").to_string_lossy().to_string()),
+                    .unwrap_or_else(|| {
+                        root.join(".brief-map-index/site")
+                            .to_string_lossy()
+                            .to_string()
+                    }),
             });
         }
     };

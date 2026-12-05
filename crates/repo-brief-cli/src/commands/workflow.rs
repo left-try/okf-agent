@@ -124,7 +124,8 @@ pub fn run(args: WorkflowArgs) -> i32 {
             }
         }
         WorkflowCommand::Explain(args) | WorkflowCommand::Resolve(args) => {
-            let policy = match repo_brief_adapter_fs::load_workflow_policy(&super::root(&args.path)) {
+            let policy = match repo_brief_adapter_fs::load_workflow_policy(&super::root(&args.path))
+            {
                 Ok(policy) => policy,
                 Err(error) => return print_json(&ErrorOutput { error }, 2),
             };

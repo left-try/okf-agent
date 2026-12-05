@@ -5,6 +5,7 @@ use std::{
     sync::LazyLock,
 };
 
+use regex::Regex;
 use repo_brief_application::repository_index::{
     ImportEdge, IndexReport, IndexStore, IndexedContent, IndexedDocument, IndexedSymbol, SearchHit,
     SourceDocument,
@@ -13,7 +14,6 @@ use repo_brief_domain::{
     diagnostics::{Diagnostic, ErrorKind},
     paths::RepoPath,
 };
-use regex::Regex;
 use rusqlite::{Connection, params};
 
 const SOURCE_SUFFIXES: &[&str] = &[

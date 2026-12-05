@@ -1,6 +1,6 @@
 use repo_brief_application::lobby::{
-    is_noise_path, render, render_with_lesson_buckets, render_with_lessons, render_with_options,
-    LessonBuckets, LobbyOptions,
+    LessonBuckets, LobbyOptions, is_noise_path, render, render_with_lesson_buckets,
+    render_with_lessons, render_with_options,
 };
 use repo_brief_application::repository_index::{
     ImportEdge, IndexedContent, IndexedDocument, IndexedSymbol,
@@ -92,10 +92,7 @@ fn lobby_includes_lessons_section_when_provided() {
     );
     assert!(text.contains("## Decisions (read if relevant)"), "{text}");
     assert!(text.contains("Example lesson"), "{text}");
-    assert!(
-        text.contains("Skim Decisions / Recent failures"),
-        "{text}"
-    );
+    assert!(text.contains("Skim Decisions / Recent failures"), "{text}");
     assert!(text.lines().count() <= 45, "{text}");
 }
 
@@ -105,7 +102,9 @@ fn lobby_splits_decisions_and_auto_failures() {
         &IndexedContent::default(),
         &LessonBuckets {
             decisions: vec!["- Curated → `.brief-map/decisions/a.md`".into()],
-            failures: vec!["- Auto lesson: validate failed → `.brief-map/decisions/auto-validate-1.md`".into()],
+            failures: vec![
+                "- Auto lesson: validate failed → `.brief-map/decisions/auto-validate-1.md`".into(),
+            ],
         },
     );
     assert!(text.contains("## Decisions (read if relevant)"), "{text}");
@@ -229,7 +228,10 @@ fn lobby_dedupes_command_run_flood() {
         .filter(|line| line.contains("`run` in `crates/repo-brief-cli"))
         .count();
     assert!(run_lines <= 1, "run flood still present:\n{text}");
-    assert!(text.contains("`main` in `crates/repo-brief-cli/src/main.rs`"), "{text}");
+    assert!(
+        text.contains("`main` in `crates/repo-brief-cli/src/main.rs`"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -366,7 +368,10 @@ fn interesting_basename_admits_at_most_one_synthetic_entry() {
         text.contains("`main.rs` in `crates/repo-brief-cli/src/main.rs`"),
         "{text}"
     );
-    assert!(text.contains("`create_app` in `src/flask/app.py`"), "{text}");
+    assert!(
+        text.contains("`create_app` in `src/flask/app.py`"),
+        "{text}"
+    );
     assert!(!text.contains("`helper`"), "{text}");
     assert!(!text.contains("`parse_args`"), "{text}");
     assert!(!text.contains("`load_config`"), "{text}");

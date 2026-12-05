@@ -24,7 +24,10 @@ pub const CODEX_SKILL_CONTENT: &str = "---\nname: repo-brief\ndescription: Autom
 pub fn install_profiles(
     root: &std::path::Path,
     profiles: &[String],
-) -> Result<repo_brief_domain::workflow::ProfileInstallResult, repo_brief_domain::diagnostics::Diagnostic> {
+) -> Result<
+    repo_brief_domain::workflow::ProfileInstallResult,
+    repo_brief_domain::diagnostics::Diagnostic,
+> {
     use repo_brief_domain::diagnostics::{Diagnostic, ErrorKind};
     use serde_json::Value;
     let allowed = ["sdd", "tdd", "gtdd"];
@@ -202,8 +205,10 @@ pub fn initialize(
     crate::paths::RepoPath::new(&root, std::path::Path::new(".brief-map-index"))?;
     let mut created = Vec::new();
     for (relative, template) in REQUIRED_FILES {
-        let path =
-            crate::paths::RepoPath::new(&root, std::path::Path::new(&format!(".brief-map/{relative}")))?;
+        let path = crate::paths::RepoPath::new(
+            &root,
+            std::path::Path::new(&format!(".brief-map/{relative}")),
+        )?;
         let target = root.join(path.as_path());
         if !target.exists() {
             if let Some(parent) = target.parent() {
@@ -236,7 +241,11 @@ pub fn initialize(
         created.extend(installed.created);
         created.extend(installed.updated);
     }
-    for relative in [".brief-map/decisions", ".brief-map/changes", ".brief-map-index"] {
+    for relative in [
+        ".brief-map/decisions",
+        ".brief-map/changes",
+        ".brief-map-index",
+    ] {
         let safe_path = crate::paths::RepoPath::new(&root, std::path::Path::new(relative))?;
         std::fs::create_dir_all(root.join(safe_path.as_path())).map_err(|error| {
             repo_brief_domain::diagnostics::Diagnostic::new(
@@ -286,7 +295,9 @@ fn rename_legacy_dir(
     })
 }
 
-fn ignore_local_index(root: &std::path::Path) -> Result<(), repo_brief_domain::diagnostics::Diagnostic> {
+fn ignore_local_index(
+    root: &std::path::Path,
+) -> Result<(), repo_brief_domain::diagnostics::Diagnostic> {
     use repo_brief_domain::diagnostics::{Diagnostic, ErrorKind};
     use std::path::Path;
 
