@@ -1,8 +1,8 @@
-﻿# repo-brief
+# repo-brief
 
 `repo-brief` orients coding agents in a repository: compact lobby first, curated `.brief-map/` for boundaries and decisions, live search for exact symbols, and a rebuildable local index in `.brief-map-index/`. Same lifecycle for Codex, Claude Code, Cursor, Gemini CLI, and any agent that follows repository instructions.
 
-Formerly `okf-agent` / `.okf/`: the CLI alias `okf-agent` still ships, and `init` migrates `.okf/` → `.brief-map/` (and `.okf-index/` → `.brief-map-index/`) when only the legacy paths exist.
+Renamed from `okf-agent` / `.okf/`. `init` migrates `.okf/` → `.brief-map/` (and `.okf-index/` → `.brief-map-index/`) when only the legacy paths exist. MCP tools are `repo_brief.*`; crates are `repo-brief-*`.
 
 ## Start with the Lobby
 
@@ -43,7 +43,7 @@ cargo run --locked -- bundle search "lesson objectives" --root .\training --inde
 
 Build with `--features watcher` to have `run <agent>` refresh the index while the client runs. The MCP server is included in standard builds; install with `cargo install --git https://github.com/left-try/repo-brief.git --locked --bin repo-brief`. Repository mode defaults to `--repo .`; bundle mode requires both `--root` and `--index-root`.
 
-The repository MCP server checks GitHub's latest release in the background on startup and every 24 hours while it runs. When a newer stable version is found, subsequent `okf.get_change_context` responses include an `update_notice` for the coding agent. Repository CLI commands `index`, `update`, `validate`, and `doctor` also check at most daily and print notices to stderr only when it is an interactive terminal, without changing JSON output. A check uses `curl` if available and has a three-second timeout. It sends no repository contents and does not install updates; offline or failed checks are silent. Set `OKF_DISABLE_UPDATE_CHECK` to disable it. Bundle-profile commands do not perform this check.
+The repository MCP server checks GitHub's latest release in the background on startup and every 24 hours while it runs. When a newer stable version is found, subsequent `repo_brief.get_change_context` responses include an `update_notice` for the coding agent. Repository CLI commands `index`, `update`, `validate`, and `doctor` also check at most daily and print notices to stderr only when it is an interactive terminal, without changing JSON output. A check uses `curl` if available and has a three-second timeout. It sends no repository contents and does not install updates; offline or failed checks are silent. Set `REPO_BRIEF_DISABLE_UPDATE_CHECK` to disable it. Bundle-profile commands do not perform this check.
 
 ## One-Time User Setup
 
@@ -56,8 +56,8 @@ repo-brief init .
 It creates `.brief-map/`, builds the local index and local wiki, installs Git hooks where they are safe to install, and writes native repository instructions for each supported client:
 
 - `AGENTS.md` for Codex and generic agents
-- `CLAUDE.md` and `.claude/rules/okf.md` for Claude Code
-- `.cursor/rules/okf.mdc` for Cursor
+- `CLAUDE.md` and `.claude/rules/repo-brief.md` for Claude Code
+- `.cursor/rules/repo-brief.mdc` for Cursor
 - `GEMINI.md` for Gemini CLI
 
 Existing instruction files are preserved and receive one OKF protocol block. Existing non-OKF Git hooks are left untouched.
@@ -172,6 +172,6 @@ The generated pages show which files and symbols exist; they do not infer produc
 
 ## Rust Indexing Performance
 
-Run the repeatable synthetic benchmark with `cargo bench -p okf-cli --bench indexing`. It reports the OS and architecture, and takes five isolated-process samples for cold indexing, a second unchanged full index, 30 FTS searches, and peak working set at 250-file and 2,000-file sizes. The peak-memory measurement is available on Windows and Linux. Recorded baseline and after samples are in [windows-x86_64.json](crates/okf-cli/benches/results/windows-x86_64.json).
+Run the repeatable synthetic benchmark with `cargo bench -p repo-brief-cli --bench indexing`. It reports the OS and architecture, and takes five isolated-process samples for cold indexing, a second unchanged full index, 30 FTS searches, and peak working set at 250-file and 2,000-file sizes. The peak-memory measurement is available on Windows and Linux. Recorded baseline and after samples are in [windows-x86_64.json](crates/repo-brief-cli/benches/results/windows-x86_64.json).
 
 On Windows x86_64, the median cold-index time changed from 34 ms to 34 ms (250 files) and 189 ms to 175 ms (2,000 files) after removing an intermediate source-text allocation. The unchanged full-index medians were 27 ms to 30 ms and 190 ms to 182 ms; median peak working set was 9.37 MB to 9.41 MB and 12.27 MB to 12.46 MB. FTS medians were 1.23 ms to 1.47 ms and 3.43 ms to 4.18 ms per query. The larger cold-index case improved by about 7%, while the smaller case did not; memory and search show no improvement, and timings are noisy. The implementation keeps the disposable full-rebuild path and existing schema, avoiding incremental-index recovery state without evidence to justify it.

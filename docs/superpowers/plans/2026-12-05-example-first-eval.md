@@ -1,4 +1,4 @@
-﻿# Example-First Eval: What OKF Must Keep
+# Example-First Eval: What OKF Must Keep
 
 > Goal: decide keep/kill from real tasks, not theory. Dogfood `repo-brief`, then 3 external repos.
 
@@ -35,11 +35,11 @@ Lobby generator: `docs/superpowers/plans/scripts/gen-lobby.ps1`
 
 | ID | Prompt | Gold | Type |
 |---|---|---|---|
-| O1 | Where is `okf.get_change_context` implemented? | `crates/okf-adapter-mcp/src/repository.rs` | keyword |
-| O2 | Where is repository FTS5/BM25 schema created? | `crates/okf-adapter-sqlite/src/repository.rs` | keyword |
+| O1 | Where is `repo_brief.get_change_context` implemented? | `crates/repo-brief-adapter-mcp/src/repository.rs` | keyword |
+| O2 | Where is repository FTS5/BM25 schema created? | `crates/repo-brief-adapter-sqlite/src/repository.rs` | keyword |
 | O3 | Where are crate boundary rules defined/checked? | `.brief-map/boundaries.yaml` + gate.rs | mixed |
-| O4 | Where is the local docs/wiki HTTP server? | `crates/okf-adapter-fs/src/web.rs` | fuzzy |
-| O5 | Where are agent instruction files written on init? | `crates/okf-adapter-fs/src/instructions.rs` | fuzzy |
+| O4 | Where is the local docs/wiki HTTP server? | `crates/repo-brief-adapter-fs/src/web.rs` | fuzzy |
+| O5 | Where are agent instruction files written on init? | `crates/repo-brief-adapter-fs/src/instructions.rs` | fuzzy |
 | O6 | New adapter crate: which deps allowed? | curated architecture + boundaries | durable |
 
 ### External
@@ -111,6 +111,6 @@ Lobby generator: `docs/superpowers/plans/scripts/gen-lobby.ps1`
 
 ## Post-implementation smoke (2026-12-05)
 
-- **PASS — Rust product path:** `cargo test -p okf-application --test lobby_render` verifies `lobby::render` (≤45 lines, ranking, noise filters). Persistence is covered by `okf-application` lifecycle tests (`write_lobby_from_index`).
+- **PASS — Rust product path:** `cargo test -p repo-brief-application --test lobby_render` verifies `lobby::render` (≤45 lines, ranking, noise filters). Persistence is covered by `repo-brief-application` lifecycle tests (`write_lobby_from_index`).
 - **Prototype-script smoke (`gen-lobby.ps1` only — not product CLI):** Flask (~44 lines; sessions/`app.py`), gitingest (~36; `__main__.py`), MCP python-sdk (hard-capped ≤45 after script trim; previously mislabeled PASS at 48), dogfood worktree (topic hints for `instructions.rs` / `web.rs` / `gate.rs`).
-- **DEFERRED — product CLI smoke:** rebuilding/running `okf-cli` index→lobby awaits a working C toolchain (`gcc`/`dlltool` or MSVC `link.exe`). Do not treat prototype-script output as product verification.
+- **DEFERRED — product CLI smoke:** rebuilding/running `repo-brief-cli` index→lobby awaits a working C toolchain (`gcc`/`dlltool` or MSVC `link.exe`). Do not treat prototype-script output as product verification.

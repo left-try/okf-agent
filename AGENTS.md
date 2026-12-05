@@ -1,6 +1,6 @@
-﻿# repo-brief Agent Protocol
+# repo-brief Agent Protocol
 
-Before planning or editing, call `okf.get_change_context` (or `repo-brief index` then inspect `.brief-map/`). After code changes, call `okf.update_after_change` or `repo-brief update`. Before completion, call `okf.validate` or `repo-brief validate`. Preserve curated sections in `.brief-map/`; only generated blocks are machine-owned.
+Before planning or editing, call `repo_brief.get_change_context` (or `repo-brief index` then inspect `.brief-map/`). After code changes, call `repo_brief.update_after_change` or `repo-brief update`. Before completion, call `repo_brief.validate` or `repo-brief validate`. Preserve curated sections in `.brief-map/`; only generated blocks are machine-owned.
 
 ## repo-brief Protocol
 

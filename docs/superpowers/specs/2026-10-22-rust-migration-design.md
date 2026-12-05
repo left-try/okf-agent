@@ -1,4 +1,4 @@
-﻿# OKF Agent Rust Migration Design
+# OKF Agent Rust Migration Design
 
 ## Goal
 
@@ -14,7 +14,7 @@ The current package is a Python CLI (`okf_agent`) with these capability areas:
 - Generated documentation, stale checks, and a local read-only documentation server.
 - Workflow policy parsing, validation, profile installation, and risk/method resolution.
 - Optional repository and bundle MCP servers.
-- A Python package entry point installed as `okf-agent`.
+- A Python package entry point installed as `repo-brief`.
 
 The repository treats `.brief-map/` as curated source material and `.brief-map-index/` as disposable generated data. The SQLite tables and MCP/CLI JSON responses are consumed outside individual modules and should be treated as compatibility contracts. Current repository tests provide a behavioral inventory, but this design does not authorize changing or running them.
 
@@ -28,13 +28,13 @@ Use a Cargo workspace with small crates and one-way dependencies:
 
 ```text
 crates/
-  okf-domain/       # Validated domain values, policy models, diagnostics, contracts
-  okf-application/  # Use cases: index, search, update, validate, workflow resolution
-  okf-adapter-fs/   # Safe filesystem access, path policy, templates, generated blocks
-  okf-adapter-sqlite/ # Disposable repository and bundle indexes, migrations, FTS
-  okf-adapter-git/  # Repository discovery and changed-file integration
-  okf-adapter-mcp/  # Optional MCP transport, isolated from core use cases
-  okf-cli/          # Command parsing, JSON/text output, process launch and exit codes
+  repo-brief-domain/       # Validated domain values, policy models, diagnostics, contracts
+  repo-brief-application/  # Use cases: index, search, update, validate, workflow resolution
+  repo-brief-adapter-fs/   # Safe filesystem access, path policy, templates, generated blocks
+  repo-brief-adapter-sqlite/ # Disposable repository and bundle indexes, migrations, FTS
+  repo-brief-adapter-git/  # Repository discovery and changed-file integration
+  repo-brief-adapter-mcp/  # Optional MCP transport, isolated from core use cases
+  repo-brief-cli/          # Command parsing, JSON/text output, process launch and exit codes
 ```
 
 The domain crate must not depend on filesystem, SQLite, MCP, or command-line libraries. Application use cases depend on domain contracts. Adapters implement those contracts. CLI and MCP are delivery mechanisms over the same application APIs. Crates may be combined if implementation evidence shows a boundary adds overhead without useful isolation; public contracts remain stable.
@@ -46,7 +46,7 @@ The domain crate must not depend on filesystem, SQLite, MCP, or command-line lib
 3. **Port deterministic core capabilities first.** Start with workflow policy parsing/resolution and validation primitives, then repository discovery and search/index operations, then bundle operations. Use small use cases with injected adapters so logic can be exercised independently.
 4. **Port filesystem and lifecycle behavior.** Implement initialization, generated-block preservation, lifecycle updates, docs build/check/server, enforcement installation, and watcher/process behavior in dependency order. Protect symlink and repository-boundary behavior.
 5. **Add Rust delivery adapters.** Add the Rust CLI and optional MCP adapter over the shared application layer. Keep process launching and MCP transport outside domain/application logic.
-6. **Keep Python compatibility.** Keep the Python package, `okf-agent` command, and existing module-level public behavior available while parity is incomplete. During transition, route a capability to one canonical implementation at a time; avoid two implementations independently writing the same repository state. The Python facade may delegate to the Rust executable once packaging and failure behavior are reliable, while preserving Python imports that are part of the compatibility surface.
+6. **Keep Python compatibility.** Keep the Python package, `repo-brief` command, and existing module-level public behavior available while parity is incomplete. During transition, route a capability to one canonical implementation at a time; avoid two implementations independently writing the same repository state. The Python facade may delegate to the Rust executable once packaging and failure behavior are reliable, while preserving Python imports that are part of the compatibility surface.
 7. **Retire duplication only after a separate compatibility decision.** Do not remove the Python package or change installation expectations as part of the initial Rust port. Any eventual deprecation requires a separate decision based on adoption and packaging experience.
 
 ## Data and Compatibility Contracts

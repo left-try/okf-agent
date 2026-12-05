@@ -1,4 +1,4 @@
-﻿# Adaptive Workflow Policy Implementation Plan
+# Adaptive Workflow Policy Implementation Plan
 
 > **For agentic workers:** Implement natively in the requested worktree. Use a test-first cycle for each task and preserve unrelated user changes.
 
@@ -75,7 +75,7 @@
 
 **Files:** Modify `okf_agent/mcp.py`; test `tests/test_workflows.py` and `tests/test_onboarding.py`.
 
-- [x] Test `okf.get_workflow_policy`, `okf.resolve_workflow`, CLI/MCP result parity, and `context()` routing only when profiles exist without preloading all profile/role contents.
+- [x] Test `repo_brief.get_workflow_policy`, `repo_brief.resolve_workflow`, CLI/MCP result parity, and `context()` routing only when profiles exist without preloading all profile/role contents.
 - [x] Confirmed missing context routing and found tuple/list serialization mismatch in parity tests.
 - [x] Add MCP tools and short `workflow_routing` context via the shared loader/resolver.
 - [x] Rerun MCP tests.

@@ -1,4 +1,4 @@
-﻿name: Release
+name: Release
 
 on:
   push:
@@ -29,15 +29,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - name: Build release binaries
-        run: cargo build --release --locked --bin repo-brief --bin okf-agent --target ${{ matrix.target }}
+      - name: Build release binary
+        run: cargo build --release --locked --bin repo-brief --target ${{ matrix.target }}
       - name: Package (Unix)
         if: runner.os != 'Windows'
         run: |
           staging="repo-brief-${{ matrix.target }}"
           mkdir "$staging"
           cp "target/${{ matrix.target }}/release/repo-brief" "$staging/"
-          cp "target/${{ matrix.target }}/release/okf-agent" "$staging/"
           tar -czf "$staging.tar.gz" "$staging"
       - name: Package (Windows)
         if: runner.os == 'Windows'
@@ -46,7 +45,6 @@ jobs:
           $staging = "repo-brief-${{ matrix.target }}"
           New-Item -ItemType Directory -Path $staging | Out-Null
           Copy-Item "target/${{ matrix.target }}/release/repo-brief.exe" $staging/
-          Copy-Item "target/${{ matrix.target }}/release/okf-agent.exe" $staging/
           Compress-Archive -Path $staging -DestinationPath "$staging.zip"
       - name: Upload artifact
         uses: actions/upload-artifact@v7

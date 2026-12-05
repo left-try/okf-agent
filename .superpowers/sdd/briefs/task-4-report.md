@@ -1,4 +1,4 @@
-﻿# Task 4 Report
+# Task 4 Report
 
 Status: Implemented the empty curated-constraints warning and lobby-first documentation guidance.
 
@@ -13,7 +13,7 @@ Changes:
 Verification:
 - `cargo fmt --all -- --check` — passed.
 - `git diff --check` — passed.
-- `okf-agent update . --changed-files ...` — passed.
-- `okf-agent validate .` — passed with no errors or warnings.
+- `repo-brief update . --changed-files ...` — passed.
+- `repo-brief validate .` — passed with no errors or warnings.
 - Required Cargo tests were blocked before execution: GNU lacks `dlltool.exe`/`gcc.exe`; MSVC lacks `link.exe`.
 - Aikido scan was unavailable because the Aikido MCP server is not configured in this session.

@@ -1,4 +1,4 @@
-﻿# Task 2 Report: Persist lobby after index / init / update
+# Task 2 Report: Persist lobby after index / init / update
 
 ## Status
 
@@ -22,13 +22,13 @@ Implemented lobby persistence for application lifecycle initialization and updat
 
 ## Verification
 
-- `cargo test -p okf-application --test lifecycle`: PASS, 3 passed.
+- `cargo test -p repo-brief-application --test lifecycle`: PASS, 3 passed.
 - `cargo fmt --all -- --check`: PASS.
-- `cargo check -p okf-adapter-fs`: PASS.
-- `okf-agent update . --changed-files ...`: PASS.
-- `okf-agent validate .`: PASS, no errors or warnings.
-- `cargo test -p okf-cli --test index_cli`: BLOCKED before test execution because the active `x86_64-pc-windows-gnu` toolchain cannot find `gcc.exe` and `dlltool.exe` while building `libsqlite3-sys`/`windows-sys`.
-- `cargo test -p okf-cli --test lifecycle_cli`: BLOCKED by the same missing compiler tools.
+- `cargo check -p repo-brief-adapter-fs`: PASS.
+- `repo-brief update . --changed-files ...`: PASS.
+- `repo-brief validate .`: PASS, no errors or warnings.
+- `cargo test -p repo-brief-cli --test index_cli`: BLOCKED before test execution because the active `x86_64-pc-windows-gnu` toolchain cannot find `gcc.exe` and `dlltool.exe` while building `libsqlite3-sys`/`windows-sys`.
+- `cargo test -p repo-brief-cli --test lifecycle_cli`: BLOCKED by the same missing compiler tools.
 - Aikido scan: BLOCKED because the Aikido MCP scanner is unavailable in this session.
 
 ## Concerns
@@ -37,7 +37,7 @@ The CLI integration assertions still need execution in a Windows Rust environmen
 
 ## Important review findings follow-up
 
-- Added an `okf-adapter-fs` unit test that writes `.brief-map/lobby.md` twice and asserts the second write fully replaces the first, including removal of stale content.
-- Added an `okf-application` lifecycle test that makes `LifecycleFs::write_lobby` return an I/O diagnostic and asserts `write_lobby_from_index` propagates it unchanged.
-- `cargo test -p okf-application --test lifecycle`: PASS, 4 passed.
-- `cargo test -p okf-adapter-fs --lib lifecycle::tests::write_lobby_fully_overwrites_existing_content`: BLOCKED before test execution because `dlltool.exe` is unavailable while compiling `windows-sys` under the active Windows GNU toolchain.
+- Added an `repo-brief-adapter-fs` unit test that writes `.brief-map/lobby.md` twice and asserts the second write fully replaces the first, including removal of stale content.
+- Added an `repo-brief-application` lifecycle test that makes `LifecycleFs::write_lobby` return an I/O diagnostic and asserts `write_lobby_from_index` propagates it unchanged.
+- `cargo test -p repo-brief-application --test lifecycle`: PASS, 4 passed.
+- `cargo test -p repo-brief-adapter-fs --lib lifecycle::tests::write_lobby_fully_overwrites_existing_content`: BLOCKED before test execution because `dlltool.exe` is unavailable while compiling `windows-sys` under the active Windows GNU toolchain.

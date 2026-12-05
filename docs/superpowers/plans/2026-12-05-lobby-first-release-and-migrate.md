@@ -1,4 +1,4 @@
-﻿# Lobby-first: release, client migrate, rename
+# Lobby-first: release, client migrate, rename
 
 ## After this PR merges
 
@@ -40,7 +40,7 @@ What changes in the repo:
 | Artifact | Action |
 |---|---|
 | `.brief-map/lobby.md` | Created/overwritten (machine-owned) |
-| `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/okf.mdc`, `.claude/rules/okf.md` | Protocol section replaced with lobby-first text |
+| `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/repo-brief.mdc`, `.claude/rules/repo-brief.md` | Protocol section replaced with lobby-first text |
 | `.brief-map/index.md` | Points at `lobby.md` on fresh templates; existing index may need the script’s index rewrite |
 | Curated `.brief-map/architecture/*`, decisions, `boundaries.yaml` | **Kept** |
 | Flat wiki `code-map.md` under `.brief-map-index/site/` | Still generated if you `docs build`; agents should prefer lobby |
@@ -64,26 +64,19 @@ Do **not** auto-delete curated `.brief-map/**` unless the user later asks for a 
 
 Done in this milestone:
 
-- Primary binary: `repo-brief`
-- Deprecated alias binary: `okf-agent` (ships in the same release archive)
+- Primary binary: `repo-brief` (no `okf-agent` alias)
 - GitHub repository: `left-try/repo-brief` (old `okf-agent` URL redirects)
-
-Done for knowledge path:
-
-- `.okf/` → `.brief-map/`
-- `.okf-index/` → `.brief-map-index/`
+- Crates: `repo-brief-*`
+- MCP tools: `repo_brief.*`
+- Bundle contract id: `repo-brief.bundle`
+- Knowledge path: `.okf/` → `.brief-map/`, `.okf-index/` → `.brief-map-index/`
 - Auto-migrate on `init` when only legacy dirs exist; migrate script also renames them
-
-Still deferred:
-
-- Crates stay `okf-*`
-- Bundle profile contract id stays `okf-agent.bundle`
-- MCP tool names stay `okf.*` until clients are migrated
+- Instruction rules: `.cursor/rules/repo-brief.mdc`, `.claude/rules/repo-brief.md`
 
 ## Quick checklist for maintainers
 
 - [ ] PR merged
 - [ ] Version bump + tag
-- [ ] Release notes mention: lobby.md, protocol upgrade, migrate script, `repo-brief` + `.brief-map`, `okf-agent` alias
+- [ ] Release notes mention: lobby.md, protocol upgrade, migrate script, full `repo-brief` / `.brief-map` rename
 - [ ] Run migrate script on dogfood repos
-- [ ] Track crate/MCP `okf.*` rename as a separate issue/milestone
+- [ ] Tell MCP clients to switch from `okf.*` to `repo_brief.*`

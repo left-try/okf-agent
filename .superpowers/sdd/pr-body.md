@@ -1,4 +1,4 @@
-﻿## Summary
+## Summary
 - Lobby-first orientation: generate short machine-owned `.brief-map/lobby.md` on `index` / `init` / `update` (hubs + topic hints instead of empty stubs / flat code-map dumps).
 - Agent protocol: lobby → live grep → sparse curated rules; upgrades stale PROTOCOL text on existing installs (keeps `run-context.md` guidance from current main).
 - Non-fatal validate warning when curated architecture still has the placeholder; README + operator docs.
@@ -22,14 +22,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/migrate-lobby-first.
 Equivalent: `repo-brief init .` then `repo-brief validate .`. Curated `.brief-map` content is preserved; optional `-PurgeIndex` only wipes rebuildable `.brief-map-index/`.
 
 ## Rename
-- Binary primary name: `repo-brief` (deprecated alias `okf-agent` still ships).
+- Binary: `repo-brief` (alias removed).
 - GitHub repo: `left-try/repo-brief`.
-- Knowledge path: `.brief-map/` (from `.okf/`); index: `.brief-map-index/` (from `.okf-index/`).
-- Crates `okf-*` / MCP `okf.*` deferred.
+- Knowledge: `.brief-map/` + `.brief-map-index/`.
+- Crates: `repo-brief-*`; MCP: `repo_brief.*`.
 
 ## Test plan
-- [x] `cargo test -p okf-application --test lobby_render` (8 tests)
+- [x] `cargo test -p repo-brief-application --test lobby_render` (8 tests)
 - [x] Application lifecycle overwrite/failure coverage
-- [ ] `cargo test -p okf-cli` on MSVC/MinGW host
+- [ ] `cargo test -p repo-brief-cli` on MSVC/MinGW host
 - [ ] Run migrate script on an old checkout after installing new CLI
 - [ ] Confirm curated `.brief-map` pages survive migrate

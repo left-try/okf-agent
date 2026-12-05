@@ -1,12 +1,12 @@
-﻿# Lobby-first OKF Implementation Plan
+# Lobby-first OKF Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make cold `init`/`index` produce a ≤45-line `.brief-map/lobby.md` and point agents at lobby + live grep + sparse curated rules instead of facts stubs and flat code-map dumps.
 
-**Architecture:** Pure lobby renderer in `okf-application` over `IndexedContent`; filesystem write through existing lifecycle FS patterns; call after every successful index rebuild (`index`, `init`, `update`). Update instruction templates to lobby-first protocol. Keep bundle profile and workflows unchanged.
+**Architecture:** Pure lobby renderer in `repo-brief-application` over `IndexedContent`; filesystem write through existing lifecycle FS patterns; call after every successful index rebuild (`index`, `init`, `update`). Update instruction templates to lobby-first protocol. Keep bundle profile and workflows unchanged.
 
-**Tech Stack:** Rust workspace (`okf-application`, `okf-adapter-fs`, `okf-cli`), existing SQLite index / `IndexedContent`, cargo test.
+**Tech Stack:** Rust workspace (`repo-brief-application`, `repo-brief-adapter-fs`, `repo-brief-cli`), existing SQLite index / `IndexedContent`, cargo test.
 
 **Spec:** `docs/superpowers/specs/2026-12-05-lobby-first-okf-design.md`
 
@@ -25,17 +25,17 @@
 
 | File | Responsibility |
 |---|---|
-| Create: `crates/okf-application/src/lobby.rs` | Pure `render(&IndexedContent) -> String` + filters/limits |
-| Modify: `crates/okf-application/src/lib.rs` | `pub mod lobby` |
-| Create: `crates/okf-application/tests/lobby_render.rs` | Unit/golden tests for renderer |
-| Modify: `crates/okf-application/src/lifecycle.rs` | `LifecycleFs::write_lobby`; call after index in `initialize`/`update` |
-| Modify: `crates/okf-adapter-fs/src/lifecycle.rs` | Implement `write_lobby` |
-| Modify: `crates/okf-cli/src/commands/index.rs` | Write lobby after index rebuild |
-| Modify: `crates/okf-adapter-fs/src/instructions.rs` | Lobby-first `PROTOCOL` |
-| Modify: `crates/okf-adapter-fs/src/templates.rs` | `index.md` lists lobby; soften Codex skill; optional curated placeholder note |
-| Modify: `crates/okf-adapter-fs/src/lifecycle.rs` validate path | Warn when curated still placeholder |
-| Modify: `crates/okf-cli/tests/index_cli.rs` + `lifecycle_cli.rs` | Assert lobby created |
-| Modify: `crates/okf-adapter-fs/tests/generated_files.rs` | Protocol / index template expectations |
+| Create: `crates/repo-brief-application/src/lobby.rs` | Pure `render(&IndexedContent) -> String` + filters/limits |
+| Modify: `crates/repo-brief-application/src/lib.rs` | `pub mod lobby` |
+| Create: `crates/repo-brief-application/tests/lobby_render.rs` | Unit/golden tests for renderer |
+| Modify: `crates/repo-brief-application/src/lifecycle.rs` | `LifecycleFs::write_lobby`; call after index in `initialize`/`update` |
+| Modify: `crates/repo-brief-adapter-fs/src/lifecycle.rs` | Implement `write_lobby` |
+| Modify: `crates/repo-brief-cli/src/commands/index.rs` | Write lobby after index rebuild |
+| Modify: `crates/repo-brief-adapter-fs/src/instructions.rs` | Lobby-first `PROTOCOL` |
+| Modify: `crates/repo-brief-adapter-fs/src/templates.rs` | `index.md` lists lobby; soften Codex skill; optional curated placeholder note |
+| Modify: `crates/repo-brief-adapter-fs/src/lifecycle.rs` validate path | Warn when curated still placeholder |
+| Modify: `crates/repo-brief-cli/tests/index_cli.rs` + `lifecycle_cli.rs` | Assert lobby created |
+| Modify: `crates/repo-brief-adapter-fs/tests/generated_files.rs` | Protocol / index template expectations |
 | Modify: `README.md` | Short lobby-first note + link to before/after stories |
 
 ---
@@ -43,9 +43,9 @@
 ### Task 1: Pure lobby renderer (TDD)
 
 **Files:**
-- Create: `crates/okf-application/src/lobby.rs`
-- Modify: `crates/okf-application/src/lib.rs`
-- Test: `crates/okf-application/tests/lobby_render.rs`
+- Create: `crates/repo-brief-application/src/lobby.rs`
+- Modify: `crates/repo-brief-application/src/lib.rs`
+- Test: `crates/repo-brief-application/tests/lobby_render.rs`
 
 **Interfaces:**
 - Consumes: `crate::repository_index::{IndexedContent, IndexedSymbol, ImportEdge, IndexedDocument}`
@@ -55,18 +55,18 @@
 - [ ] **Step 1: Write the failing test file**
 
 ```rust
-use okf_application::lobby::{is_noise_path, render};
-use okf_application::repository_index::{
+use repo_brief_application::lobby::{is_noise_path, render};
+use repo_brief_application::repository_index::{
     ImportEdge, IndexedContent, IndexedDocument, IndexedSymbol,
 };
 
 #[test]
 fn noise_paths_detected() {
     assert!(is_noise_path("tests/test_basic.py"));
-    assert!(is_noise_path(".worktrees/okf-lean-review/crates/okf-cli/src/main.rs"));
+    assert!(is_noise_path(".worktrees/okf-lean-review/crates/repo-brief-cli/src/main.rs"));
     assert!(is_noise_path("examples/tutorial/flaskr/__init__.py"));
     assert!(!is_noise_path("src/flask/sessions.py"));
-    assert!(!is_noise_path("crates/okf-cli/src/main.rs"));
+    assert!(!is_noise_path("crates/repo-brief-cli/src/main.rs"));
 }
 
 #[test]
@@ -140,7 +140,7 @@ fn empty_index_still_renders_minimal_lobby() {
 
 - [ ] **Step 2: Run tests to verify they fail**
 
-Run: `cargo test -p okf-application --test lobby_render`
+Run: `cargo test -p repo-brief-application --test lobby_render`
 
 Expected: FAIL (module `lobby` missing)
 
@@ -189,14 +189,14 @@ Keep output deterministic: sort ties by path ascending.
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `cargo test -p okf-application --test lobby_render`
+Run: `cargo test -p repo-brief-application --test lobby_render`
 
 Expected: PASS
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add crates/okf-application/src/lobby.rs crates/okf-application/src/lib.rs crates/okf-application/tests/lobby_render.rs
+git add crates/repo-brief-application/src/lobby.rs crates/repo-brief-application/src/lib.rs crates/repo-brief-application/tests/lobby_render.rs
 git commit -m "$(cat <<'EOF'
 feat: add pure lobby renderer for orientation maps
 
@@ -209,12 +209,12 @@ EOF
 ### Task 2: Persist lobby after index / init / update
 
 **Files:**
-- Modify: `crates/okf-application/src/lifecycle.rs`
-- Modify: `crates/okf-adapter-fs/src/lifecycle.rs`
-- Modify: `crates/okf-cli/src/commands/index.rs`
-- Modify: `crates/okf-application/tests/lifecycle.rs` (mock `write_lobby`)
-- Test: `crates/okf-cli/tests/index_cli.rs`
-- Test: `crates/okf-cli/tests/lifecycle_cli.rs`
+- Modify: `crates/repo-brief-application/src/lifecycle.rs`
+- Modify: `crates/repo-brief-adapter-fs/src/lifecycle.rs`
+- Modify: `crates/repo-brief-cli/src/commands/index.rs`
+- Modify: `crates/repo-brief-application/tests/lifecycle.rs` (mock `write_lobby`)
+- Test: `crates/repo-brief-cli/tests/index_cli.rs`
+- Test: `crates/repo-brief-cli/tests/lifecycle_cli.rs`
 
 **Interfaces:**
 - Consumes: `lobby::render`, `IndexStore::indexed_content`, `repository_index::build`
@@ -229,7 +229,7 @@ In `lifecycle.rs` trait add:
 fn write_lobby(&self, root: &Path, markdown: &str) -> Result<(), Diagnostic>;
 ```
 
-Update every mock `LifecycleFs` in `crates/okf-application/tests/lifecycle.rs` and any other impls to record/write lobby.
+Update every mock `LifecycleFs` in `crates/repo-brief-application/tests/lifecycle.rs` and any other impls to record/write lobby.
 
 Add helper:
 
@@ -248,7 +248,7 @@ Call it at end of `initialize` (after `repository_index::build`) and `update` (a
 
 - [ ] **Step 2: Implement FS write**
 
-In `okf_adapter_fs::lifecycle::FsLifecycle::write_lobby`:
+In `repo_brief_adapter_fs::lifecycle::FsLifecycle::write_lobby`:
 
 ```rust
 fn write_lobby(&self, root: &Path, markdown: &str) -> Result<(), Diagnostic> {
@@ -259,13 +259,13 @@ fn write_lobby(&self, root: &Path, markdown: &str) -> Result<(), Diagnostic> {
 
 - [ ] **Step 3: Wire CLI `index`**
 
-In `crates/okf-cli/src/commands/index.rs` after successful `repository_index::build`:
+In `crates/repo-brief-cli/src/commands/index.rs` after successful `repository_index::build`:
 
 ```rust
-let _ = okf_application::lifecycle::write_lobby_from_index(
+let _ = repo_brief_application::lifecycle::write_lobby_from_index(
     &root,
-    &okf_adapter_fs::lifecycle::FsLifecycle,
-    &okf_adapter_sqlite::repository::SqliteIndexStore,
+    &repo_brief_adapter_fs::lifecycle::FsLifecycle,
+    &repo_brief_adapter_sqlite::repository::SqliteIndexStore,
 );
 // Better: propagate Err into JSON error like build failures
 ```
@@ -292,9 +292,9 @@ Extend `lifecycle_cli.rs` init test: assert `.brief-map/lobby.md` exists after `
 Run:
 
 ```bash
-cargo test -p okf-application --test lifecycle
-cargo test -p okf-cli --test index_cli
-cargo test -p okf-cli --test lifecycle_cli
+cargo test -p repo-brief-application --test lifecycle
+cargo test -p repo-brief-cli --test index_cli
+cargo test -p repo-brief-cli --test lifecycle_cli
 ```
 
 Expected: PASS
@@ -302,7 +302,7 @@ Expected: PASS
 - [ ] **Step 6: Commit**
 
 ```bash
-git add crates/okf-application/src/lifecycle.rs crates/okf-adapter-fs/src/lifecycle.rs crates/okf-cli/src/commands/index.rs crates/okf-application/tests/lifecycle.rs crates/okf-cli/tests/index_cli.rs crates/okf-cli/tests/lifecycle_cli.rs
+git add crates/repo-brief-application/src/lifecycle.rs crates/repo-brief-adapter-fs/src/lifecycle.rs crates/repo-brief-cli/src/commands/index.rs crates/repo-brief-application/tests/lifecycle.rs crates/repo-brief-cli/tests/index_cli.rs crates/repo-brief-cli/tests/lifecycle_cli.rs
 git commit -m "$(cat <<'EOF'
 feat: write .brief-map/lobby.md after index, init, and update
 
@@ -315,9 +315,9 @@ EOF
 ### Task 3: Lobby-first agent protocol + templates
 
 **Files:**
-- Modify: `crates/okf-adapter-fs/src/instructions.rs` (`PROTOCOL` constant)
-- Modify: `crates/okf-adapter-fs/src/templates.rs` (`REQUIRED_FILES` index.md, `CODEX_SKILL_CONTENT`)
-- Test: `crates/okf-adapter-fs/tests/generated_files.rs`
+- Modify: `crates/repo-brief-adapter-fs/src/instructions.rs` (`PROTOCOL` constant)
+- Modify: `crates/repo-brief-adapter-fs/src/templates.rs` (`REQUIRED_FILES` index.md, `CODEX_SKILL_CONTENT`)
+- Test: `crates/repo-brief-adapter-fs/tests/generated_files.rs`
 
 **Interfaces:**
 - Consumes: none new
@@ -342,8 +342,8 @@ Change `index.md` template to:
 
 Read [lobby.md](lobby.md) first for orientation.
 
-<!-- okf:generated:start -->
-<!-- okf:generated:end -->
+<!-- brief:generated:start -->
+<!-- brief:generated:end -->
 ```
 
 Keep overview/architecture curated placeholders for humans, but do not present them as the primary agent entry.
@@ -354,14 +354,14 @@ Assert installed `AGENTS.md` / cursor rule contain `lobby.md` and do not require
 
 - [ ] **Step 3: Run tests**
 
-Run: `cargo test -p okf-adapter-fs --test generated_files`
+Run: `cargo test -p repo-brief-adapter-fs --test generated_files`
 
 Expected: PASS
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add crates/okf-adapter-fs/src/instructions.rs crates/okf-adapter-fs/src/templates.rs crates/okf-adapter-fs/tests/generated_files.rs
+git add crates/repo-brief-adapter-fs/src/instructions.rs crates/repo-brief-adapter-fs/src/templates.rs crates/repo-brief-adapter-fs/tests/generated_files.rs
 git commit -m "$(cat <<'EOF'
 feat: point agent protocol at lobby-first orientation
 
@@ -374,9 +374,9 @@ EOF
 ### Task 4: Validate warning for empty curated stubs + docs note
 
 **Files:**
-- Modify: `crates/okf-adapter-fs/src/lifecycle.rs` (`validate_files`)
+- Modify: `crates/repo-brief-adapter-fs/src/lifecycle.rs` (`validate_files`)
 - Modify: tests covering validate warnings
-- Modify: `crates/okf-adapter-fs/src/docs.rs` — in wiki `index.md` page list, link `lobby` if present under `.brief-map/` **or** add one line in `repository.md` / site index: prefer reading `.brief-map/lobby.md` over `code-map.md` for agents (keep `code-map.md` generation for humans/deep dump; do not delete in this task)
+- Modify: `crates/repo-brief-adapter-fs/src/docs.rs` — in wiki `index.md` page list, link `lobby` if present under `.brief-map/` **or** add one line in `repository.md` / site index: prefer reading `.brief-map/lobby.md` over `code-map.md` for agents (keep `code-map.md` generation for humans/deep dump; do not delete in this task)
 - Modify: `README.md` — 5–10 lines under intro or Commands pointing at lobby + link `docs/superpowers/plans/2026-12-05-before-after-stories.md`
 
 - [ ] **Step 1: Failing validate test**
@@ -390,8 +390,8 @@ When architecture curated body still contains exact placeholder `Record architec
 - [ ] **Step 4: Run**
 
 ```bash
-cargo test -p okf-adapter-fs
-cargo test -p okf-cli --test lifecycle_cli
+cargo test -p repo-brief-adapter-fs
+cargo test -p repo-brief-cli --test lifecycle_cli
 ```
 
 Expected: PASS
@@ -399,7 +399,7 @@ Expected: PASS
 - [ ] **Step 5: Commit**
 
 ```bash
-git add crates/okf-adapter-fs/src/lifecycle.rs crates/okf-adapter-fs/src/docs.rs README.md crates/okf-adapter-fs/tests
+git add crates/repo-brief-adapter-fs/src/lifecycle.rs crates/repo-brief-adapter-fs/src/docs.rs README.md crates/repo-brief-adapter-fs/tests
 git commit -m "$(cat <<'EOF'
 feat: warn on empty curated stubs; document lobby-first default
 
@@ -416,7 +416,7 @@ EOF
 - [ ] **Step 1: Rebuild local binary and smoke**
 
 ```bash
-cargo build -p okf-cli --locked
+cargo build -p repo-brief-cli --locked
 # from flask eval clone:
 repo-brief index .
 # assert lobby topic sessions present
@@ -433,7 +433,7 @@ Append to `docs/superpowers/plans/2026-12-05-example-first-eval.md` a “post-im
 - [ ] **Step 3: OKF protocol on this repo**
 
 ```bash
-repo-brief update . --changed-files crates/okf-application/src/lobby.rs,crates/okf-adapter-fs/src/instructions.rs,README.md
+repo-brief update . --changed-files crates/repo-brief-application/src/lobby.rs,crates/repo-brief-adapter-fs/src/instructions.rs,README.md
 repo-brief validate .
 ```
 

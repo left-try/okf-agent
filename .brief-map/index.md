@@ -2,5 +2,5 @@
 
 Read [lobby.md](lobby.md) first for orientation.
 
-<!-- okf:generated:start -->
-<!-- okf:generated:end -->
+<!-- brief:generated:start -->
+<!-- brief:generated:end -->

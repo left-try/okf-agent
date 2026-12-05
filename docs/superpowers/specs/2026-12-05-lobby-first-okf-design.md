@@ -1,4 +1,4 @@
-﻿# Lobby-first OKF — Design
+# Lobby-first OKF — Design
 
 Date: 2026-12-05  
 Status: draft for review  
@@ -81,7 +81,7 @@ Replace “read the knowledge wiki / full code map” guidance with:
 3. Read curated `.brief-map` pages only when the task needs invariants, boundaries, or recorded decisions  
 4. `update` / `validate` remain available; **do not require** them every turn for navigation-only work — require update when curated content or boundaries were intentionally changed, and validate before completion when `.brief-map` was modified
 
-Exact instruction text updates: `AGENTS.md` template, `.cursor/rules/okf.mdc`, Claude/Gemini OKF blocks, Codex skill.
+Exact instruction text updates: `AGENTS.md` template, `.cursor/rules/repo-brief.mdc`, Claude/Gemini OKF blocks, Codex skill.
 
 ### 4. Init UX
 

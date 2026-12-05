@@ -1,8 +1,8 @@
-﻿# Adaptive Workflow Policy Design
+# Adaptive Workflow Policy Design
 
 ## Goal
 
-Add optional, repository-owned development workflow policy to `okf-agent`. A coding agent classifies a task, assesses risk, and selects a proportional combination of SDD, TDD, and (when supported) GTDD. The policy is resolved consistently through CLI and MCP, and detailed workflow guidance is loaded only when relevant.
+Add optional, repository-owned development workflow policy to `repo-brief`. A coding agent classifies a task, assesses risk, and selects a proportional combination of SDD, TDD, and (when supported) GTDD. The policy is resolved consistently through CLI and MCP, and detailed workflow guidance is loaded only when relevant.
 
 This design covers the first usable release (policy, optional initialization, adapters, validation, docs and MCP/CLI). Independent GTDD orchestration is a separate future execution backend.
 
@@ -59,7 +59,7 @@ Optional repository-owned files:
 .brief-map/workflows/roles/{coder,tester,auditor}.md
 ```
 
-Package starter templates as package data. Existing `okf-agent init .` remains compatible and does not implicitly reset an installed policy. An explicit `--profiles sdd,tdd,gtdd` opts into initialization. Installing the selected policy happens before index and wiki generation. Repeated initialization is idempotent; curated existing profile files are retained and conflicts are reported. Existing repositories without profiles continue to validate.
+Package starter templates as package data. Existing `repo-brief init .` remains compatible and does not implicitly reset an installed policy. An explicit `--profiles sdd,tdd,gtdd` opts into initialization. Installing the selected policy happens before index and wiki generation. Repeated initialization is idempotent; curated existing profile files are retained and conflicts are reported. Existing repositories without profiles continue to validate.
 
 `.brief-map/workflows/active.md` is stable policy routing, not a record of the latest task. Transient run logs and concurrent task state are out of scope. Do not make `.brief-map/changes/current.md` authoritative for task classification.
 
@@ -68,15 +68,15 @@ Package starter templates as package data. Existing `okf-agent init .` remains c
 Proposed CLI:
 
 ```text
-okf-agent init . [--profiles sdd,tdd,gtdd]
-okf-agent workflow show .
-okf-agent workflow explain . --type bugfix --risk standard
-okf-agent workflow resolve . --type feature --risk strict --stateful --execution single-agent
+repo-brief init . [--profiles sdd,tdd,gtdd]
+repo-brief workflow show .
+repo-brief workflow explain . --type bugfix --risk standard
+repo-brief workflow resolve . --type feature --risk strict --stateful --execution single-agent
 ```
 
 `show` and `explain` are read-only. `resolve` accepts an explicit assessment and is read-only unless a future explicit persistence option is added. Commands return structured JSON with reasons, ordered phases, artifacts/gates, and capability limitations. There is no mandatory interactive prompt.
 
-Expose `okf.get_workflow_policy` and `okf.resolve_workflow` MCP tools using the same parser and resolver as CLI. Extend `okf.get_change_context` with a short workflow routing entry when optional profiles exist; do not preload all profiles or role documents.
+Expose `repo_brief.get_workflow_policy` and `repo_brief.resolve_workflow` MCP tools using the same parser and resolver as CLI. Extend `repo_brief.get_change_context` with a short workflow routing entry when optional profiles exist; do not preload all profiles or role documents.
 
 ## Native Adapters
 

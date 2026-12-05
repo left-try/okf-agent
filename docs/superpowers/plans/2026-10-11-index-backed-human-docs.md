@@ -1,10 +1,10 @@
-﻿# Index-Backed Human Documentation Implementation Plan
+# Index-Backed Human Documentation Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add an explicit, repeatable workflow for generating and checking a small set of useful human-facing `/docs` reference pages from OKF's local code index.
 
-**Architecture:** Keep `.brief-map/` as the curated knowledge source and `.brief-map-index/knowledge.sqlite3` as the disposable, rebuildable source map. `okf-agent docs build` refreshes the index and writes deterministic reference pages under `docs/reference/`; `okf-agent docs check` compares the expected generated content with the checked-in pages and reports stale or missing pages without changing them. Generated content is bounded to verifiable repository facts and links; explanations remain human-authored. Neither Git hooks nor normal agent startup generate or rewrite `/docs`.
+**Architecture:** Keep `.brief-map/` as the curated knowledge source and `.brief-map-index/knowledge.sqlite3` as the disposable, rebuildable source map. `repo-brief docs build` refreshes the index and writes deterministic reference pages under `docs/reference/`; `repo-brief docs check` compares the expected generated content with the checked-in pages and reports stale or missing pages without changing them. Generated content is bounded to verifiable repository facts and links; explanations remain human-authored. Neither Git hooks nor normal agent startup generate or rewrite `/docs`.
 
 **Tech Stack:** Python 3.11+, standard library, SQLite, Markdown, unittest.
 
@@ -17,7 +17,7 @@
 - `.brief-map/` remains the curated, repository-owned knowledge source; `.brief-map-index/` remains disposable and rebuildable.
 - Preserve user-authored Markdown outside OKF-generated blocks.
 - Generated documentation must be deterministic and link back to repository source files.
-- Generation occurs only through an explicit `okf-agent docs build` invocation; no Git hook, watcher, `init`, `run`, or `update` may write `/docs`.
+- Generation occurs only through an explicit `repo-brief docs build` invocation; no Git hook, watcher, `init`, `run`, or `update` may write `/docs`.
 - Do not generate unsupported product, behavior, security, or architecture claims from symbol names or import edges.
 - Do not publish docs or add a web server in this feature.
 
@@ -65,7 +65,7 @@ Each row is implemented as a small cycle rather than writing all production code
 - `docs.build_docs(root: Path, output: Path | None = None) -> dict[str, object]` refreshes the index with `build_index(root)`, renders the known reference pages, preserves text outside OKF markers, writes only changed files, and returns output paths plus an `updated` list.
 - `docs.check_docs(root: Path, output: Path | None = None) -> dict[str, object]` renders expected pages from a freshly built in-memory/index snapshot without changing documentation files. It returns `ok`, `stale`, and `errors`; stale pages make the CLI exit nonzero.
 - Default output directory: `<root>/docs/reference/`. The only machine-managed files in this feature are `docs/reference/index.md` and `docs/reference/code-map.md`.
-- Generated pages contain paired `<!-- okf:generated:start -->` and `<!-- okf:generated:end -->` markers. Text outside these markers is curated and retained. The generator does not delete arbitrary files or directories.
+- Generated pages contain paired `<!-- brief:generated:start -->` and `<!-- brief:generated:end -->` markers. Text outside these markers is curated and retained. The generator does not delete arbitrary files or directories.
 
 ## Implementation Plan
 
@@ -101,7 +101,7 @@ Each row is implemented as a small cycle rather than writing all production code
 
 - [x] **RED:** Write `test_check_docs_detects_missing_and_stale_pages` and `test_check_docs_does_not_write_docs_or_persistent_index`; confirm check behavior is absent.
 - [x] Implement `check_docs(root, output=None)` by building a disposable index in a temporary directory, rendering the expected generated blocks, and comparing them with existing pages. Do not call `build_docs()` or rewrite the repository's `.brief-map-index/`.
-- [x] Return actionable stale-page diagnostics that name each relative path and recommend `okf-agent docs build`.
+- [x] Return actionable stale-page diagnostics that name each relative path and recommend `repo-brief docs build`.
 - [x] **GREEN:** Run `python -m unittest tests.test_docs -v`; missing/stale detection is correct and check mode is read-only.
 
 ### Task 5: Expose `docs build` and `docs check` in the CLI
@@ -125,16 +125,16 @@ Each row is implemented as a small cycle rather than writing all production code
 
 **Files:** `README.md`, `docs/superpowers/plans/2026-10-04-reliable-repository-knowledge.md`
 
-- [x] Update the README with `okf-agent docs build` and `okf-agent docs check`, default output paths, and a short explanation of indexed facts versus curated explanations.
+- [x] Update the README with `repo-brief docs build` and `repo-brief docs check`, default output paths, and a short explanation of indexed facts versus curated explanations.
 - [x] Amend the existing broader plan's Task 7 to make the SQLite index an explicit input, preserve curated sections, require on-demand generation, and keep `/docs` writes out of hooks and normal update flows.
 - [x] Confirm existing examples and setup commands still reflect the actual CLI.
 - [x] Run `python -m unittest discover -s tests -v`; all existing and new tests pass.
-- [x] Run `okf-agent validate .`; it returns `ok: true`.
+- [x] Run `repo-brief validate .`; it returns `ok: true`.
 
 ## Completion Criteria
 
-- A user can run `okf-agent docs build` and receive a small, linked, human-readable reference under `docs/reference/`.
-- A user can run `okf-agent docs check` to learn whether those generated sections are stale, without rewriting docs or the repository's persistent index.
+- A user can run `repo-brief docs build` and receive a small, linked, human-readable reference under `docs/reference/`.
+- A user can run `repo-brief docs check` to learn whether those generated sections are stale, without rewriting docs or the repository's persistent index.
 - Re-running build on unchanged inputs produces no diff.
 - Hand-authored text outside generated blocks and unrelated `/docs` files are preserved.
 - No hook, watcher, initialization, update, or ordinary agent run generates human-facing docs.

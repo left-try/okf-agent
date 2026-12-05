@@ -766,12 +766,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "okf-adapter-fs"
+name = "repo-brief-adapter-fs"
 version = "0.4.1"
 dependencies = [
  "ignore",
- "okf-application",
- "okf-domain",
+ "repo-brief-application",
+ "repo-brief-domain",
  "pulldown-cmark",
  "regex",
  "serde",
@@ -782,22 +782,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "okf-adapter-git"
+name = "repo-brief-adapter-git"
 version = "0.4.1"
 dependencies = [
- "okf-application",
- "okf-domain",
+ "repo-brief-application",
+ "repo-brief-domain",
 ]
 
 [[package]]
-name = "okf-adapter-mcp"
+name = "repo-brief-adapter-mcp"
 version = "0.4.1"
 dependencies = [
- "okf-adapter-fs",
- "okf-adapter-git",
- "okf-adapter-sqlite",
- "okf-application",
- "okf-domain",
+ "repo-brief-adapter-fs",
+ "repo-brief-adapter-git",
+ "repo-brief-adapter-sqlite",
+ "repo-brief-application",
+ "repo-brief-domain",
  "rmcp",
  "serde",
  "serde_json",
@@ -806,11 +806,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "okf-adapter-sqlite"
+name = "repo-brief-adapter-sqlite"
 version = "0.4.1"
 dependencies = [
- "okf-application",
- "okf-domain",
+ "repo-brief-application",
+ "repo-brief-domain",
  "regex",
  "rusqlite",
  "serde",
@@ -820,10 +820,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "okf-application"
+name = "repo-brief-application"
 version = "0.4.1"
 dependencies = [
- "okf-domain",
+ "repo-brief-domain",
  "regex",
  "serde",
  "serde_json",
@@ -831,24 +831,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "okf-cli"
+name = "repo-brief-cli"
 version = "0.4.1"
 dependencies = [
  "clap",
  "notify",
- "okf-adapter-fs",
- "okf-adapter-git",
- "okf-adapter-mcp",
- "okf-adapter-sqlite",
- "okf-application",
- "okf-domain",
+ "repo-brief-adapter-fs",
+ "repo-brief-adapter-git",
+ "repo-brief-adapter-mcp",
+ "repo-brief-adapter-sqlite",
+ "repo-brief-application",
+ "repo-brief-domain",
  "serde",
  "serde_json",
  "tokio",
 ]
 
 [[package]]
-name = "okf-domain"
+name = "repo-brief-domain"
 version = "0.4.1"
 dependencies = [
  "petgraph",

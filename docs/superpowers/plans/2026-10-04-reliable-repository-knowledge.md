@@ -1,4 +1,4 @@
-﻿# Reliable Repository Knowledge and Local Wiki Implementation Plan
+# Reliable Repository Knowledge and Local Wiki Implementation Plan
 
 > **For agentic workers:** Use `superpowers:executing-plans` and execute task by task. Each checkbox is a reviewable deliverable.
 
@@ -16,7 +16,7 @@
 - Repository Markdown is authoritative; generated pages must link to the source files they describe.
 - Deterministic extraction may generate facts and navigation. Explanatory or architectural claims remain curated Markdown unless a human reviews them.
 - The local wiki must run without a hosted service and must not expose repository files outside its documentation surface.
-- `okf-agent docs check` must return a nonzero exit status when generated pages are stale or invalid.
+- `repo-brief docs check` must return a nonzero exit status when generated pages are stale or invalid.
 - `init` builds the local wiki; `update` rebuilds it when present; `validate` blocks stale generated wiki output before push.
 
 ## Current Errors and Recommendations
@@ -134,7 +134,7 @@
 - [x] Add tests for generated page paths, navigation, source links, and repeatable output.
 - [x] Define `build_docs(root: Path, output: Path | None = None) -> dict[str, object]` to build pages from `.brief-map/` Markdown and detected repository facts.
 - [x] Store a manifest containing source paths and content hashes so freshness checks do not rely only on timestamps; include indexed source files as freshness inputs.
-- [x] Add `okf-agent docs build` and `okf-agent docs check`; `check` returns nonzero when inputs changed since the last build.
+- [x] Add `repo-brief docs build` and `repo-brief docs check`; `check` returns nonzero when inputs changed since the last build.
 - [x] Run docs tests; two builds from unchanged input produce byte-identical files.
 
 #### Task 8: Add a safe local wiki UI
@@ -143,7 +143,7 @@
 
 - [x] Add tests for page rendering, navigation/search, unknown routes, traversal attempts, and paths resolving outside the site root.
 - [x] Implement `serve_docs(root: Path, host: str = "127.0.0.1", port: int = 0) -> None` using the Python standard library and only serve generated documentation pages.
-- [x] Add `okf-agent docs serve` with loopback binding by default and a printed local URL.
+- [x] Add `repo-brief docs serve` with loopback binding by default and a printed local URL.
 - [x] Run web tests; valid pages render and out-of-scope paths return 404. A real symlink test is skipped on this Windows host because symlink creation is unavailable; the resolver escape test covers the same path check.
 
 #### Task 9: Document the supported workflow

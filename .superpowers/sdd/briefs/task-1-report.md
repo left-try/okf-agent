@@ -10,7 +10,7 @@ DONE_WITH_CONCERNS
 
 ## Work completed
 
-- Added the public `okf_application::lobby` module.
+- Added the public `repo_brief_application::lobby` module.
 - Implemented pure `render(&IndexedContent) -> String` and public `is_noise_path`.
 - Ported deterministic entrypoint, hub, topic, and frequently imported-name heuristics.
 - Enforced noise-path filtering, normalized path separators, deterministic tie-breaking, section limits, and the 45-line output cap.
@@ -19,18 +19,18 @@ DONE_WITH_CONCERNS
 
 ## TDD evidence
 
-1. RED: `cargo test -p okf-application --test lobby_render` failed with unresolved import `okf_application::lobby`.
+1. RED: `cargo test -p repo-brief-application --test lobby_render` failed with unresolved import `repo_brief_application::lobby`.
 2. GREEN: after implementation, the same command passed all 3 tests.
 3. REFACTOR/verification: formatting and Clippy issues found during review were corrected, then the focused tests passed again.
 
 ## Verification
 
-- `cargo test -p okf-application --test lobby_render`: 3 passed, 0 failed.
-- `cargo test -p okf-application`: all application crate tests passed.
-- `cargo clippy -p okf-application --all-targets -- -D warnings`: exited successfully.
+- `cargo test -p repo-brief-application --test lobby_render`: 3 passed, 0 failed.
+- `cargo test -p repo-brief-application`: all application crate tests passed.
+- `cargo clippy -p repo-brief-application --all-targets -- -D warnings`: exited successfully.
 - `cargo fmt --all -- --check`: passed.
-- `okf-agent update . --changed-files ...`: completed.
-- `okf-agent validate .`: `ok: true`, no errors or warnings.
+- `repo-brief update . --changed-files ...`: completed.
+- `repo-brief validate .`: `ok: true`, no errors or warnings.
 
 ## Self-review
 
@@ -42,7 +42,7 @@ DONE_WITH_CONCERNS
 ## Concerns
 
 - The Aikido MCP server was not available, so the required generated-code security scan could not be run. Run `/aikido:setup` to configure it.
-- Cargo reports the pre-existing unused `thiserror` dependency warning in `okf-application/Cargo.toml`; it is outside this task's scope and did not fail Clippy.
+- Cargo reports the pre-existing unused `thiserror` dependency warning in `repo-brief-application/Cargo.toml`; it is outside this task's scope and did not fail Clippy.
 
 ## Review fixes
 
@@ -53,7 +53,7 @@ DONE_WITH_CONCERNS
 ## Review fix verification
 
 - RED: focused tests failed on both missing behaviors before the implementation change.
-- GREEN: `cargo test -p okf-application --test lobby_render`: 5 passed, 0 failed.
+- GREEN: `cargo test -p repo-brief-application --test lobby_render`: 5 passed, 0 failed.
 
 ## Important ranking fix
 
@@ -61,7 +61,7 @@ DONE_WITH_CONCERNS
 - Applied normalized `src/` / `crates/` preference as a secondary sort key, followed by path.
 - Added a regression case proving `src/b/create_app` sorts before lexically earlier `src/a/run`.
 - RED: focused suite failed with `run` before `create_app` (5 passed, 1 failed).
-- GREEN: `cargo test -p okf-application --test lobby_render`: 6 passed, 0 failed.
+- GREEN: `cargo test -p repo-brief-application --test lobby_render`: 6 passed, 0 failed.
 - `cargo fmt --all -- --check`: passed.
-- `okf-agent validate .`: `ok: true`, no errors or warnings.
+- `repo-brief validate .`: `ok: true`, no errors or warnings.
 - Aikido scanning was unavailable because no Aikido MCP tools were configured.
