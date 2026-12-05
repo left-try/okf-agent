@@ -54,7 +54,7 @@ fn has_symlink_component(root: &Path, relative: &Path) -> bool {
 pub fn output_path(root: &Path, output: Option<&Path>) -> Result<PathBuf, Diagnostic> {
     let repo_path = match output {
         Some(p) => okf_domain::paths::RepoPath::new(root, p)?,
-        None => okf_domain::paths::RepoPath::new(root, Path::new(".okf-index/site"))?,
+        None => okf_domain::paths::RepoPath::new(root, Path::new(".brief-map-index/site"))?,
     };
     let root = root.canonicalize().map_err(|e| io(root, e))?;
     let candidate = root.join(repo_path.as_path());
@@ -77,7 +77,7 @@ fn sources(
     root: &Path,
     catalog: &impl SourceCatalog,
 ) -> Result<Vec<(String, Vec<u8>)>, Diagnostic> {
-    let bundle = root.join(".okf");
+    let bundle = root.join(".brief-map");
     if !bundle.is_dir() {
         return Err(Diagnostic::new(
             ErrorKind::NotFound,
@@ -252,10 +252,10 @@ pub fn build(
     );
     if sources
         .iter()
-        .any(|(relative, _)| relative == ".okf/lobby.md")
+        .any(|(relative, _)| relative == ".brief-map/lobby.md")
     {
         index.push_str(
-            "Agents should start with [`.okf/lobby.md`](source/.okf/lobby.md) for orientation; use the code map for a deeper generated inventory.\n\n",
+            "Agents should start with [`.brief-map/lobby.md`](source/.brief-map/lobby.md) for orientation; use the code map for a deeper generated inventory.\n\n",
         );
     }
     index.push_str("## Pages\n\n");
@@ -330,7 +330,7 @@ pub fn check(root: &Path, output: Option<&Path>) -> Result<CheckReport, Diagnost
                 errors: vec![error.message],
                 output: output
                     .map(|p| p.to_string_lossy().to_string())
-                    .unwrap_or_else(|| root.join(".okf-index/site").to_string_lossy().to_string()),
+                    .unwrap_or_else(|| root.join(".brief-map-index/site").to_string_lossy().to_string()),
             });
         }
     };

@@ -1,4 +1,4 @@
-# OKF Agent Rust Migration Implementation Plan
+﻿# OKF Agent Rust Migration Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -12,8 +12,8 @@
 
 ## Global Constraints
 
-- Preserve `.okf/` directory layout, frontmatter/manifest semantics, curated text, and generated-marker ownership rules.
-- Keep `.okf-index/` disposable and rebuildable. Preserve the current SQLite schema and FTS behavior initially. Any schema change must be versioned, provide a safe rebuild path, and avoid corrupting an index after interruption.
+- Preserve `.brief-map/` directory layout, frontmatter/manifest semantics, curated text, and generated-marker ownership rules.
+- Keep `.brief-map-index/` disposable and rebuildable. Preserve the current SQLite schema and FTS behavior initially. Any schema change must be versioned, provide a safe rebuild path, and avoid corrupting an index after interruption.
 - Keep CLI command names, flags, defaults, JSON field names, and exit-code meanings stable unless a change is explicitly approved.
 - Keep MCP tool names, argument names/defaults, and result shapes stable. MCP remains optional and must not become a dependency of the core CLI.
 - Keep bundle indexing read-only with respect to source Markdown; its explicit index directory remains the only generated bundle output.
@@ -97,7 +97,7 @@
 
 - [ ] **Step 1: Add `RepoPath` contract tests** for relative input, absolute in-root input, spaces/Unicode, `..` traversal, Windows drive paths, and symlinks resolving outside the root.
 - [ ] **Step 2: Implement `RepoPath::new` and diagnostic serialization** using canonicalized existing ancestors for not-yet-created outputs; reject escapes before any write.
-- [ ] **Step 3: Add workflow policy JSON deserialization checks** for unknown keys, missing required values, and invalid enum values; the current `.okf/workflows/config.json` contract is JSON.
+- [ ] **Step 3: Add workflow policy JSON deserialization checks** for unknown keys, missing required values, and invalid enum values; the current `.brief-map/workflows/config.json` contract is JSON.
 - [ ] **Step 4: Add generic YAML value parsing checks** for a valid typed value and malformed YAML, then implement `parse_yaml` with `serde-saphyr` and translate parser locations into path-aware diagnostics. Keep YAML parsing at adapter boundaries.
 - [ ] **Step 5: Run the focused Rust tests and `cargo clippy --workspace --all-targets -- -D warnings`**; require clear path/config failures and no warnings before committing `feat: add Rust domain and path contracts`.
 
@@ -132,14 +132,14 @@
 
 **Interfaces:**
 - Produces the `build` and `search` interfaces above plus deterministic `detect(root)` and `indexed_content(root)` reads.
-- Preserve current skip directories, source suffixes, manifest names, symbol/import extraction behavior, FTS5 search behavior, and table/column names for `.okf-index/knowledge.sqlite3`.
+- Preserve current skip directories, source suffixes, manifest names, symbol/import extraction behavior, FTS5 search behavior, and table/column names for `.brief-map-index/knowledge.sqlite3`.
 - Include `.rs` and `Cargo.toml` in source discovery without dropping any existing language or manifest.
 
 - [ ] **Step 1: Add discovery/index contract cases** for deterministic relative paths, duplicate symbols, import edges, all existing skip directories, Rust files/manifests, and empty repositories.
 - [ ] **Step 2: Implement bounded file enumeration and source extraction** behind `okf-adapter-fs`; keep the initial regex extraction behavior compatible and isolate it for later parser upgrades.
 - [ ] **Step 3: Implement transactional SQLite schema setup/rebuild** in `okf-adapter-sqlite`; build a replacement index inside a transaction so failures do not leave half-populated tables.
 - [ ] **Step 4: Implement search, symbol lookup, and indexed-content reads** with the existing FTS query/fallback semantics and stable ordering.
-- [ ] **Step 5: Expose Rust `index` command output and update generated language facts** without editing curated `.okf/` prose.
+- [ ] **Step 5: Expose Rust `index` command output and update generated language facts** without editing curated `.brief-map/` prose.
 - [ ] **Step 6: Run focused tests, `cargo check --workspace`, and `cargo clippy --workspace --all-targets -- -D warnings`**; commit as `feat: port repository indexing to Rust`.
 
 ## Task 5: Port Standalone Markdown Bundle Operations
@@ -179,7 +179,7 @@
 - Preserve existing adapters for AGENTS.md, CLAUDE.md, Cursor, Gemini, Git hooks, workflow profiles, and Codex skill installation.
 - Only OKF-owned generated blocks may be replaced; non-OKF hooks and curated text must remain intact.
 
-- [ ] **Step 1: Add filesystem/lifecycle cases** for already-initialized repositories, partial `.okf/`, malformed manifest, curated text, duplicate/malformed markers, symlinked outputs, and non-OKF hooks.
+- [ ] **Step 1: Add filesystem/lifecycle cases** for already-initialized repositories, partial `.brief-map/`, malformed manifest, curated text, duplicate/malformed markers, symlinked outputs, and non-OKF hooks.
 - [ ] **Step 2: Implement templates, generated-block replacement, and repository-bounded writes** in the filesystem adapter.
 - [ ] **Step 3: Implement Git root/changed-file discovery and safe index/knowledge refresh** through injected repository/index ports.
 - [ ] **Step 4: Implement init, update, validate, doctor, record-decision, and Codex skill install use cases** with structured reports matching current JSON names and `--skills-dir` behavior.
@@ -269,4 +269,4 @@
 - Repository and bundle databases remain rebuildable; bundle Markdown remains read-only.
 - Rust builds with default optional features disabled and with MCP/watcher features enabled.
 - Performance changes have repeatable before/after measurements; no incremental path removes the full rebuild fallback.
-- `.okf/` curated sections and unrelated agent/user files remain preserved.
+- `.brief-map/` curated sections and unrelated agent/user files remain preserved.

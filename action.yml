@@ -54,7 +54,7 @@ runs:
             ;;
         esac
 
-        INSTALL_DIR="$HOME/.okf-bin"
+        INSTALL_DIR="$HOME/.brief-map-bin"
         mkdir -p "$INSTALL_DIR"
         echo "$INSTALL_DIR" >> $GITHUB_PATH
 

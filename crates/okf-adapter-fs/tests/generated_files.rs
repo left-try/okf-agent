@@ -47,7 +47,7 @@ fn generated_replacement_preserves_curated_text_and_rejects_malformed_markers() 
     assert!(
         validate_generated(
             &format!("{GENERATED_START}\n{GENERATED_START}\n"),
-            ".okf/test.md"
+            ".brief-map/test.md"
         )
         .is_err()
     );
@@ -56,22 +56,22 @@ fn generated_replacement_preserves_curated_text_and_rejects_malformed_markers() 
 #[test]
 fn initialization_preserves_partial_curated_files_and_installs_selected_profiles() {
     let scratch = Scratch::new();
-    fs::create_dir_all(scratch.0.join(".okf/architecture")).unwrap();
+    fs::create_dir_all(scratch.0.join(".brief-map/architecture")).unwrap();
     fs::write(
-        scratch.0.join(".okf/architecture/index.md"),
+        scratch.0.join(".brief-map/architecture/index.md"),
         "# Curated architecture\n",
     )
     .unwrap();
     let created = templates::initialize(&scratch.0, &["sdd".to_owned()]).unwrap();
-    assert!(created.contains(&".okf/manifest.yaml".to_owned()));
+    assert!(created.contains(&".brief-map/manifest.yaml".to_owned()));
     assert_eq!(
-        fs::read_to_string(scratch.0.join(".okf/architecture/index.md")).unwrap(),
+        fs::read_to_string(scratch.0.join(".brief-map/architecture/index.md")).unwrap(),
         "# Curated architecture\n"
     );
-    assert!(scratch.0.join(".okf/workflows/profiles/sdd.md").is_file());
-    assert!(scratch.0.join(".okf-index").is_dir());
+    assert!(scratch.0.join(".brief-map/workflows/profiles/sdd.md").is_file());
+    assert!(scratch.0.join(".brief-map-index").is_dir());
     assert_eq!(
-        fs::read_to_string(scratch.0.join(".okf/index.md")).unwrap(),
+        fs::read_to_string(scratch.0.join(".brief-map/index.md")).unwrap(),
         "# Repository Knowledge\n\nRead [lobby.md](lobby.md) first for orientation.\n\n<!-- okf:generated:start -->\n<!-- okf:generated:end -->\n"
     );
 }
@@ -86,8 +86,8 @@ fn initialization_ignores_local_index_and_preserves_existing_gitignore_content()
 
     let gitignore = fs::read_to_string(scratch.0.join(".gitignore")).unwrap();
     assert!(gitignore.starts_with("build/\r\nuser-data/\r\n"));
-    assert!(gitignore.contains(".okf-index/\r\n"));
-    assert_eq!(gitignore.matches(".okf-index/").count(), 1);
+    assert!(gitignore.contains(".brief-map-index/\r\n"));
+    assert_eq!(gitignore.matches(".brief-map-index/").count(), 1);
 }
 
 #[test]
@@ -111,13 +111,13 @@ fn adapter_install_keeps_curated_instructions_and_non_okf_hooks() {
     let agents = fs::read_to_string(scratch.0.join("AGENTS.md")).unwrap();
     let cursor = fs::read_to_string(scratch.0.join(".cursor/rules/okf.mdc")).unwrap();
     assert!(agents.contains("Keep this text."));
-    assert!(agents.contains("OKF Repository Protocol"));
+    assert!(agents.contains("repo-brief Protocol"));
     for installed in [&agents, &cursor] {
-        assert!(installed.contains(".okf/lobby.md"));
+        assert!(installed.contains(".brief-map/lobby.md"));
         assert!(!installed.contains("retrieve repository context"));
         assert!(!installed.contains("After source changes"));
     }
-    assert!(templates::CODEX_SKILL_CONTENT.contains(".okf/lobby.md"));
+    assert!(templates::CODEX_SKILL_CONTENT.contains(".brief-map/lobby.md"));
     assert!(!templates::CODEX_SKILL_CONTENT.contains("retrieve OKF context"));
     assert!(!templates::CODEX_SKILL_CONTENT.contains("After source changes"));
     assert!(
@@ -154,10 +154,10 @@ fn adapter_install_upgrades_stale_protocol_and_cursor_rule() {
     let cursor = fs::read_to_string(scratch.0.join(".cursor/rules/okf.mdc")).unwrap();
 
     assert!(agents.contains("Keep curated preface."));
-    assert!(agents.contains(".okf/lobby.md"));
-    assert!(agents.contains(".okf-index/run-context.md"));
+    assert!(agents.contains(".brief-map/lobby.md"));
+    assert!(agents.contains(".brief-map-index/run-context.md"));
     assert!(!agents.contains("retrieve repository context"));
-    assert!(cursor.contains(".okf/lobby.md"));
+    assert!(cursor.contains(".brief-map/lobby.md"));
     assert!(cursor.contains("Maintain OKF repository knowledge"));
     assert!(!cursor.contains("retrieve repository context"));
     assert!(report.installed.contains(&"AGENTS.md".to_owned()));
@@ -171,12 +171,12 @@ fn validation_reports_bad_manifest_and_links_that_escape_the_root() {
     let scratch = Scratch::new();
     templates::initialize(&scratch.0, &[]).unwrap();
     fs::write(
-        scratch.0.join(".okf/manifest.yaml"),
+        scratch.0.join(".brief-map/manifest.yaml"),
         "schema_version: 2\nname: broken\n",
     )
     .unwrap();
     fs::write(
-        scratch.0.join(".okf/operations/development.md"),
+        scratch.0.join(".brief-map/operations/development.md"),
         "# Development\n[escape](../../../outside.md)\n",
     )
     .unwrap();
@@ -202,7 +202,7 @@ fn validation_reports_bad_manifest_and_links_that_escape_the_root() {
 fn validation_warns_when_curated_architecture_constraints_are_unset() {
     let scratch = Scratch::new();
     templates::initialize(&scratch.0, &[]).unwrap();
-    fs::write(scratch.0.join(".okf/lobby.md"), "# Repository Lobby\n").unwrap();
+    fs::write(scratch.0.join(".brief-map/lobby.md"), "# Repository Lobby\n").unwrap();
 
     let report = okf_adapter_fs::lifecycle::FsLifecycle
         .validate_files(&scratch.0)

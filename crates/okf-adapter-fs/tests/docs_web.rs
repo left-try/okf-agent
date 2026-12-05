@@ -1,4 +1,4 @@
-use std::{fs, path::Path};
+﻿use std::{fs, path::Path};
 
 use okf_adapter_fs::docs::{build, check};
 use okf_application::repository_index::{IndexedContent, SourceCatalog};
@@ -31,17 +31,17 @@ fn temp() -> std::path::PathBuf {
         NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     ));
     let _ = fs::remove_dir_all(&path);
-    fs::create_dir_all(path.join(".okf")).unwrap();
+    fs::create_dir_all(path.join(".brief-map")).unwrap();
     path
 }
 
 #[test]
 fn empty_index_build_is_deterministic_and_check_is_read_only() {
     let root = temp();
-    fs::write(root.join(".okf/manifest.yaml"), "schema_version: 1\n").unwrap();
-    fs::write(root.join(".okf/lobby.md"), "# Repository Lobby\n").unwrap();
+    fs::write(root.join(".brief-map/manifest.yaml"), "schema_version: 1\n").unwrap();
+    fs::write(root.join(".brief-map/lobby.md"), "# Repository Lobby\n").unwrap();
     let first = build(&root, None, &IndexedContent::default(), &Catalog).unwrap();
-    let manifest_path = root.join(".okf-index/site/manifest.json");
+    let manifest_path = root.join(".brief-map-index/site/manifest.json");
     let before = fs::read(&manifest_path).unwrap();
     let second = build(&root, None, &IndexedContent::default(), &Catalog).unwrap();
     assert_eq!(first, second);
@@ -54,8 +54,8 @@ fn empty_index_build_is_deterministic_and_check_is_read_only() {
     );
     let json: Value = serde_json::from_slice(&before).unwrap();
     assert!(json["outputs"]["index.md"].is_string());
-    let index = fs::read_to_string(root.join(".okf-index/site/index.md")).unwrap();
-    assert!(index.contains("Agents should start with [`.okf/lobby.md`]"));
+    let index = fs::read_to_string(root.join(".brief-map-index/site/index.md")).unwrap();
+    assert!(index.contains("Agents should start with [`.brief-map/lobby.md`]"));
     assert!(index.contains("[Code Map](code-map.md)"));
     fs::remove_dir_all(root).unwrap();
 }
@@ -63,15 +63,15 @@ fn empty_index_build_is_deterministic_and_check_is_read_only() {
 #[test]
 fn changed_sources_make_check_stale_without_rewriting_outputs() {
     let root = temp();
-    fs::write(root.join(".okf/manifest.yaml"), "schema_version: 1\n").unwrap();
-    fs::write(root.join(".okf/notes.md"), "# Curated\nKeep this.\n").unwrap();
+    fs::write(root.join(".brief-map/manifest.yaml"), "schema_version: 1\n").unwrap();
+    fs::write(root.join(".brief-map/notes.md"), "# Curated\nKeep this.\n").unwrap();
     build(&root, None, &IndexedContent::default(), &Catalog).unwrap();
-    let page = root.join(".okf-index/site/source/.okf/notes.md");
+    let page = root.join(".brief-map-index/site/source/.brief-map/notes.md");
     assert_eq!(
         fs::read_to_string(&page).unwrap(),
         "# Curated\nKeep this.\n"
     );
-    fs::write(root.join(".okf/notes.md"), "# Changed\n").unwrap();
+    fs::write(root.join(".brief-map/notes.md"), "# Changed\n").unwrap();
     let stale = check(&root, None).unwrap();
     assert!(!stale.ok);
     assert!(stale.errors.iter().any(|error| error.contains("stale")));
@@ -111,7 +111,7 @@ fn markdown_routes_reject_traversal_and_symlink_escapes() {
 #[test]
 fn code_map_emits_valid_relative_links_and_includes_slint_and_dart() {
     let root = temp();
-    fs::write(root.join(".okf/manifest.yaml"), "schema_version: 1\n").unwrap();
+    fs::write(root.join(".brief-map/manifest.yaml"), "schema_version: 1\n").unwrap();
     let indexed = IndexedContent {
         documents: vec![
             okf_application::repository_index::IndexedDocument {

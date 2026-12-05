@@ -70,10 +70,10 @@ fn workflow_commands_from_nested_directories_load_policy_from_repository_root() 
     let scratch = Scratch::new();
     let root = &scratch.0;
     let nested = root.join("packages/app");
-    fs::create_dir_all(root.join(".okf/workflows")).unwrap();
+    fs::create_dir_all(root.join(".brief-map/workflows")).unwrap();
     fs::create_dir_all(&nested).unwrap();
     fs::write(
-        root.join(".okf/workflows/config.json"),
+        root.join(".brief-map/workflows/config.json"),
         r#"{"schema_version":1,"default_rigor":"light"}"#,
     )
     .unwrap();

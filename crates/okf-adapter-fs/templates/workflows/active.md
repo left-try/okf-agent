@@ -1,6 +1,6 @@
 ﻿# Active Development Workflow
 
-Classify the task by intent and assess risk separately. Select only the smallest sufficient workflow profiles listed by .okf/workflows/config.json; do not load every profile or role.
+Classify the task by intent and assess risk separately. Select only the smallest sufficient workflow profiles listed by .brief-map/workflows/config.json; do not load every profile or role.
 
 Follow strict workflow quality rules:
 - **Specification-Driven Development (SDD)**: Mandatory contract definition with ADR/rationale, strict interfaces, Mermaid diagrams (`sequenceDiagram` / `stateDiagram`), and layer Call Trace.

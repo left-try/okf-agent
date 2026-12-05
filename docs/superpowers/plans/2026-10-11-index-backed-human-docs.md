@@ -1,10 +1,10 @@
-# Index-Backed Human Documentation Implementation Plan
+﻿# Index-Backed Human Documentation Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add an explicit, repeatable workflow for generating and checking a small set of useful human-facing `/docs` reference pages from OKF's local code index.
 
-**Architecture:** Keep `.okf/` as the curated knowledge source and `.okf-index/knowledge.sqlite3` as the disposable, rebuildable source map. `okf-agent docs build` refreshes the index and writes deterministic reference pages under `docs/reference/`; `okf-agent docs check` compares the expected generated content with the checked-in pages and reports stale or missing pages without changing them. Generated content is bounded to verifiable repository facts and links; explanations remain human-authored. Neither Git hooks nor normal agent startup generate or rewrite `/docs`.
+**Architecture:** Keep `.brief-map/` as the curated knowledge source and `.brief-map-index/knowledge.sqlite3` as the disposable, rebuildable source map. `okf-agent docs build` refreshes the index and writes deterministic reference pages under `docs/reference/`; `okf-agent docs check` compares the expected generated content with the checked-in pages and reports stale or missing pages without changing them. Generated content is bounded to verifiable repository facts and links; explanations remain human-authored. Neither Git hooks nor normal agent startup generate or rewrite `/docs`.
 
 **Tech Stack:** Python 3.11+, standard library, SQLite, Markdown, unittest.
 
@@ -14,7 +14,7 @@
 
 - Python requirement remains `>=3.11`.
 - Core CLI must keep working with no optional dependencies installed.
-- `.okf/` remains the curated, repository-owned knowledge source; `.okf-index/` remains disposable and rebuildable.
+- `.brief-map/` remains the curated, repository-owned knowledge source; `.brief-map-index/` remains disposable and rebuildable.
 - Preserve user-authored Markdown outside OKF-generated blocks.
 - Generated documentation must be deterministic and link back to repository source files.
 - Generation occurs only through an explicit `okf-agent docs build` invocation; no Git hook, watcher, `init`, `run`, or `update` may write `/docs`.
@@ -57,7 +57,7 @@ Each row is implemented as a small cycle rather than writing all production code
 - `okf_agent/validation.py`: validate generated marker pairing and local links for generated reference pages, while keeping existing result keys stable.
 - `tests/test_docs.py` (new): cover index-backed output, preservation, deterministic builds, check behavior, and on-demand boundaries.
 - `tests/test_lifecycle.py`: cover any index reader/build metadata changes needed by docs.
-- `README.md`: document the human-facing workflow and the difference between `.okf/`, `.okf-index/`, and `/docs`.
+- `README.md`: document the human-facing workflow and the difference between `.brief-map/`, `.brief-map-index/`, and `/docs`.
 
 ## Interfaces
 
@@ -100,7 +100,7 @@ Each row is implemented as a small cycle rather than writing all production code
 **Files:** `okf_agent/docs.py`, `tests/test_docs.py`
 
 - [x] **RED:** Write `test_check_docs_detects_missing_and_stale_pages` and `test_check_docs_does_not_write_docs_or_persistent_index`; confirm check behavior is absent.
-- [x] Implement `check_docs(root, output=None)` by building a disposable index in a temporary directory, rendering the expected generated blocks, and comparing them with existing pages. Do not call `build_docs()` or rewrite the repository's `.okf-index/`.
+- [x] Implement `check_docs(root, output=None)` by building a disposable index in a temporary directory, rendering the expected generated blocks, and comparing them with existing pages. Do not call `build_docs()` or rewrite the repository's `.brief-map-index/`.
 - [x] Return actionable stale-page diagnostics that name each relative path and recommend `okf-agent docs build`.
 - [x] **GREEN:** Run `python -m unittest tests.test_docs -v`; missing/stale detection is correct and check mode is read-only.
 
@@ -138,4 +138,4 @@ Each row is implemented as a small cycle rather than writing all production code
 - Re-running build on unchanged inputs produces no diff.
 - Hand-authored text outside generated blocks and unrelated `/docs` files are preserved.
 - No hook, watcher, initialization, update, or ordinary agent run generates human-facing docs.
-- Documentation claims are constrained to index data and curated `.okf/` source material.
+- Documentation claims are constrained to index data and curated `.brief-map/` source material.

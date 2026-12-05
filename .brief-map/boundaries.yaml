@@ -20,10 +20,10 @@ rules:
 
 doc_mappings:
   - code: "crates/okf-domain/**"
-    doc: ".okf/application/overview.md"
+    doc: ".brief-map/application/overview.md"
   - code: "crates/okf-application/**"
-    doc: ".okf/application/overview.md"
+    doc: ".brief-map/application/overview.md"
   - code: "crates/okf-adapter-sqlite/**"
-    doc: ".okf/architecture/index.md"
+    doc: ".brief-map/architecture/index.md"
   - code: "crates/okf-cli/**"
-    doc: ".okf/operations/development.md"
+    doc: ".brief-map/operations/development.md"

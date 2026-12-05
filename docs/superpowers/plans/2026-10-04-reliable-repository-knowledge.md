@@ -1,10 +1,10 @@
-# Reliable Repository Knowledge and Local Wiki Implementation Plan
+﻿# Reliable Repository Knowledge and Local Wiki Implementation Plan
 
 > **For agentic workers:** Use `superpowers:executing-plans` and execute task by task. Each checkbox is a reviewable deliverable.
 
 **Goal:** Make OKF knowledge updates dependable and provide a local, searchable wiki view whose pages can be checked for freshness against repository changes.
 
-**Architecture:** Keep Markdown in `.okf/` as the human-reviewable source of truth. Fix update, indexing, validation, and hooks first; then add deterministic documentation generation and a lightweight local web UI. AI-generated explanations and external publication are outside this plan.
+**Architecture:** Keep Markdown in `.brief-map/` as the human-reviewable source of truth. Fix update, indexing, validation, and hooks first; then add deterministic documentation generation and a lightweight local web UI. AI-generated explanations and external publication are outside this plan.
 
 **Tech Stack:** Python 3.11+, current standard-library CLI and SQLite FTS index; add no required runtime dependencies for the first iteration.
 
@@ -23,7 +23,7 @@
 
 | Priority | Finding in current code | Recommendation |
 |---|---|---|
-| P1 | `lifecycle.refresh_knowledge()` updates `.okf/` but does not rebuild `.okf-index/`; searches can remain stale after `update`. | Make update refresh both knowledge facts and the local index, with a single clear lifecycle entry point. |
+| P1 | `lifecycle.refresh_knowledge()` updates `.brief-map/` but does not rebuild `.brief-map-index/`; searches can remain stale after `update`. | Make update refresh both knowledge facts and the local index, with a single clear lifecycle entry point. |
 | P1 | `lifecycle.git_changed()` uses `git diff --name-only HEAD`, which omits untracked files. | Collect staged, unstaged, and untracked paths, normalize and deduplicate them, and tolerate non-Git directories. |
 | P1 | The generated `pre-commit` hook runs `update` with `|| exit 0`, hiding failures. | Preserve existing hooks, report OKF failures, and define explicit fail-open/fail-closed behavior; default validation hooks should not silently claim success. |
 | P1 | `cli.run` computes context but does not pass it to the launched client; the watcher only runs in this command. | State clearly that the payload is not injected; clients receive the native repository instructions. Ensure background workers stop cleanly. |
@@ -132,7 +132,7 @@
 **Files:** `okf_agent/docs.py` (new), `okf_agent/cli.py`, `tests/test_docs.py` (new)
 
 - [x] Add tests for generated page paths, navigation, source links, and repeatable output.
-- [x] Define `build_docs(root: Path, output: Path | None = None) -> dict[str, object]` to build pages from `.okf/` Markdown and detected repository facts.
+- [x] Define `build_docs(root: Path, output: Path | None = None) -> dict[str, object]` to build pages from `.brief-map/` Markdown and detected repository facts.
 - [x] Store a manifest containing source paths and content hashes so freshness checks do not rely only on timestamps; include indexed source files as freshness inputs.
 - [x] Add `okf-agent docs build` and `okf-agent docs check`; `check` returns nonzero when inputs changed since the last build.
 - [x] Run docs tests; two builds from unchanged input produce byte-identical files.

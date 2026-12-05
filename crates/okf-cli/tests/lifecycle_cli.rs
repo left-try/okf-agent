@@ -144,9 +144,9 @@ fn update_then_validate_refreshes_repository_files_and_index() {
     let result: serde_json::Value = serde_json::from_slice(&update.stdout).unwrap();
     assert_eq!(result["changed_files"][0], "main.rs");
     assert_eq!(result["facts"]["languages"][0], "Rust");
-    assert!(scratch.0.join(".okf/changes/current.md").is_file());
-    assert!(scratch.0.join(".okf/lobby.md").is_file());
-    let current = scratch.0.join(".okf/changes/current.md");
+    assert!(scratch.0.join(".brief-map/changes/current.md").is_file());
+    assert!(scratch.0.join(".brief-map/lobby.md").is_file());
+    let current = scratch.0.join(".brief-map/changes/current.md");
     let first = fs::read_to_string(&current).unwrap();
     fs::write(&current, format!("{first}\nCurated note.\n")).unwrap();
     assert!(
@@ -158,7 +158,7 @@ fn update_then_validate_refreshes_repository_files_and_index() {
         fs::read_to_string(&current).unwrap(),
         format!("{first}\nCurated note.\n")
     );
-    assert!(scratch.0.join(".okf-index/knowledge.sqlite3").is_file());
+    assert!(scratch.0.join(".brief-map-index/knowledge.sqlite3").is_file());
     let validate = run(&["validate", root]);
     assert!(
         validate.status.success(),
@@ -188,13 +188,13 @@ fn init_builds_knowledge_index_docs_and_optional_profiles() {
     assert!(result["index"]["files"].as_u64().unwrap() > 0);
     assert!(result["docs"]["pages"].as_u64().unwrap() > 2);
     assert!(result["artifacts"].is_array());
-    assert!(scratch.0.join(".okf/workflows/config.json").is_file());
-    assert!(scratch.0.join(".okf/lobby.md").is_file());
-    assert!(scratch.0.join(".okf-index/site/manifest.json").is_file());
+    assert!(scratch.0.join(".brief-map/workflows/config.json").is_file());
+    assert!(scratch.0.join(".brief-map/lobby.md").is_file());
+    assert!(scratch.0.join(".brief-map-index/site/manifest.json").is_file());
     assert!(
         fs::read_to_string(scratch.0.join(".gitignore"))
             .unwrap()
-            .contains(".okf-index/")
+            .contains(".brief-map-index/")
     );
 }
 
@@ -281,7 +281,7 @@ fn gate_checks_diff_and_boundary_rules() {
   - from: "domain"
     disallow: ["adapter"]
 "#;
-    fs::write(scratch.0.join(".okf/boundaries.yaml"), boundaries).unwrap();
+    fs::write(scratch.0.join(".brief-map/boundaries.yaml"), boundaries).unwrap();
 
     // Create violating edge: domain imports adapter
     fs::create_dir_all(scratch.0.join("domain")).unwrap();
@@ -349,9 +349,9 @@ fn routes() {
     assert!(report["endpoints"].as_u64().unwrap() >= 1);
     assert!(report["models"].as_u64().unwrap() >= 1);
 
-    assert!(scratch.0.join(".okf/domains/api-inventory.md").is_file());
-    assert!(scratch.0.join(".okf/domains/data-models.md").is_file());
-    assert!(scratch.0.join(".okf/generated/topology.json").is_file());
+    assert!(scratch.0.join(".brief-map/domains/api-inventory.md").is_file());
+    assert!(scratch.0.join(".brief-map/domains/data-models.md").is_file());
+    assert!(scratch.0.join(".brief-map/generated/topology.json").is_file());
 
     let context_res = run(&["context", root]);
     assert!(context_res.status.success());

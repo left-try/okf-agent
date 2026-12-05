@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet};
+﻿use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use okf_domain::diagnostics::{Diagnostic, ErrorKind};
@@ -226,21 +226,21 @@ pub fn run_distill(
     // Write generated artifacts
     let mut files_written = Vec::new();
 
-    // 1. .okf/domains/api-inventory.md
+    // 1. .brief-map/domains/api-inventory.md
     let api_markdown = format_api_inventory(&endpoints);
-    write_file(root, ".okf/domains/api-inventory.md", &api_markdown)?;
-    files_written.push(".okf/domains/api-inventory.md".to_string());
+    write_file(root, ".brief-map/domains/api-inventory.md", &api_markdown)?;
+    files_written.push(".brief-map/domains/api-inventory.md".to_string());
 
-    // 2. .okf/domains/data-models.md
+    // 2. .brief-map/domains/data-models.md
     let models_markdown = format_data_models(&models);
-    write_file(root, ".okf/domains/data-models.md", &models_markdown)?;
-    files_written.push(".okf/domains/data-models.md".to_string());
+    write_file(root, ".brief-map/domains/data-models.md", &models_markdown)?;
+    files_written.push(".brief-map/domains/data-models.md".to_string());
 
-    // 3. .okf/generated/topology.json
+    // 3. .brief-map/generated/topology.json
     let topology_json = serde_json::to_string_pretty(&topology_map)
         .map_err(|e| Diagnostic::new(ErrorKind::Internal, e.to_string()))?;
-    write_file(root, ".okf/generated/topology.json", &topology_json)?;
-    files_written.push(".okf/generated/topology.json".to_string());
+    write_file(root, ".brief-map/generated/topology.json", &topology_json)?;
+    files_written.push(".brief-map/generated/topology.json".to_string());
 
     Ok(DistillReport {
         ok: true,
@@ -273,7 +273,7 @@ pub fn run_context(
 
     // Load recent decisions if available
     let mut recent_decisions = Vec::new();
-    let decisions_dir = root.join(".okf/decisions");
+    let decisions_dir = root.join(".brief-map/decisions");
     if decisions_dir.is_dir()
         && let Ok(entries) = std::fs::read_dir(&decisions_dir)
     {
@@ -319,14 +319,14 @@ pub fn run_context(
     if !recent_decisions.is_empty() {
         summary.push_str("## Architecture Decision Records (ADRs)\n");
         for dec in &recent_decisions {
-            summary.push_str(&format!("- `.okf/decisions/{dec}`\n"));
+            summary.push_str(&format!("- `.brief-map/decisions/{dec}`\n"));
         }
         summary.push('\n');
     }
 
     summary.push_str("## Guidance for AI Agents\n");
     summary.push_str(
-        "1. Check `.okf/boundaries.yaml` and `.okf/domains/` before planning new features.\n",
+        "1. Check `.brief-map/boundaries.yaml` and `.brief-map/domains/` before planning new features.\n",
     );
     summary.push_str("2. Run `repo-brief update .` after modifying source files.\n");
     summary.push_str(

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make cold `init`/`index` produce a ≤45-line `.okf/lobby.md` and point agents at lobby + live grep + sparse curated rules instead of facts stubs and flat code-map dumps.
+**Goal:** Make cold `init`/`index` produce a ≤45-line `.brief-map/lobby.md` and point agents at lobby + live grep + sparse curated rules instead of facts stubs and flat code-map dumps.
 
 **Architecture:** Pure lobby renderer in `okf-application` over `IndexedContent`; filesystem write through existing lifecycle FS patterns; call after every successful index rebuild (`index`, `init`, `update`). Update instruction templates to lobby-first protocol. Keep bundle profile and workflows unchanged.
 
@@ -15,7 +15,7 @@
 - Lobby target ≤45 lines; deterministic ordering; UTF-8 Markdown.
 - Exclude noise paths: `.worktrees/`, `tests/`, `test/`, `examples/`, `benches/`, `docs/` (path segment match, case-insensitive, `/`-normalized).
 - Prefer hubs/entries under `src/` or `crates/`.
-- Entire `.okf/lobby.md` is machine-owned and fully overwritten on each rebuild.
+- Entire `.brief-map/lobby.md` is machine-owned and fully overwritten on each rebuild.
 - Do not depend on the eval PowerShell script at runtime.
 - Bundle profile unchanged; no product rename in this plan.
 - Preserve curated content outside OKF-generated blocks elsewhere; lobby has no curated section.
@@ -219,7 +219,7 @@ EOF
 **Interfaces:**
 - Consumes: `lobby::render`, `IndexStore::indexed_content`, `repository_index::build`
 - Produces: `LifecycleFs::write_lobby(&self, root: &Path, markdown: &str) -> Result<(), Diagnostic>`  
-  Writes `.okf/lobby.md` (create `.okf/` if needed via existing path helpers)
+  Writes `.brief-map/lobby.md` (create `.brief-map/` if needed via existing path helpers)
 
 - [ ] **Step 1: Extend `LifecycleFs` and failing application test**
 
@@ -253,7 +253,7 @@ In `okf_adapter_fs::lifecycle::FsLifecycle::write_lobby`:
 ```rust
 fn write_lobby(&self, root: &Path, markdown: &str) -> Result<(), Diagnostic> {
     // use RepoPath / write helpers consistent with replace_generated
-    // write root.join(".okf/lobby.md") fully overwritten
+    // write root.join(".brief-map/lobby.md") fully overwritten
 }
 ```
 
@@ -277,15 +277,15 @@ Prefer: if lobby write fails, return error JSON exit 2 (index without lobby is i
 Extend `index_cli.rs`:
 
 ```rust
-assert!(scratch.join(".okf/lobby.md").is_file());
-let lobby = std::fs::read_to_string(scratch.join(".okf/lobby.md")).unwrap();
+assert!(scratch.join(".brief-map/lobby.md").is_file());
+let lobby = std::fs::read_to_string(scratch.join(".brief-map/lobby.md")).unwrap();
 assert!(lobby.contains("Lobby"));
 assert!(lobby.lines().count() <= 45);
 ```
 
-Ensure test fixture creates enough `src/` files that index runs; if `.okf/` missing before index, `write_lobby` must create `.okf/` **or** tests call init first. Spec allows lobby on index even without full init — create parent `.okf` when writing.
+Ensure test fixture creates enough `src/` files that index runs; if `.brief-map/` missing before index, `write_lobby` must create `.brief-map/` **or** tests call init first. Spec allows lobby on index even without full init — create parent `.brief-map` when writing.
 
-Extend `lifecycle_cli.rs` init test: assert `.okf/lobby.md` exists after `init`.
+Extend `lifecycle_cli.rs` init test: assert `.brief-map/lobby.md` exists after `init`.
 
 - [ ] **Step 5: Run tests**
 
@@ -304,7 +304,7 @@ Expected: PASS
 ```bash
 git add crates/okf-application/src/lifecycle.rs crates/okf-adapter-fs/src/lifecycle.rs crates/okf-cli/src/commands/index.rs crates/okf-application/tests/lifecycle.rs crates/okf-cli/tests/index_cli.rs crates/okf-cli/tests/lifecycle_cli.rs
 git commit -m "$(cat <<'EOF'
-feat: write .okf/lobby.md after index, init, and update
+feat: write .brief-map/lobby.md after index, init, and update
 
 EOF
 )"
@@ -330,7 +330,7 @@ Replace `PROTOCOL` with lobby-first wording (keep short):
 ```text
 ## OKF Repository Protocol
 
-Before planning or editing, run `repo-brief index .` when the index is absent, then read `.okf/lobby.md` if present. Use live search (grep/glob) for exact symbols. Read curated `.okf/` pages only for boundaries, invariants, or recorded decisions. After you change curated OKF content or boundaries, run `repo-brief update . --changed-files <paths>`. Before completion, run `repo-brief validate .` when `.okf/` was modified. Preserve curated content outside OKF-generated blocks.
+Before planning or editing, run `repo-brief index .` when the index is absent, then read `.brief-map/lobby.md` if present. Use live search (grep/glob) for exact symbols. Read curated `.brief-map/` pages only for boundaries, invariants, or recorded decisions. After you change curated OKF content or boundaries, run `repo-brief update . --changed-files <paths>`. Before completion, run `repo-brief validate .` when `.brief-map/` was modified. Preserve curated content outside OKF-generated blocks.
 ```
 
 Update `CODEX_SKILL_CONTENT` to the same flow (lobby first; do not mandate update/validate on every navigation-only turn).
@@ -376,7 +376,7 @@ EOF
 **Files:**
 - Modify: `crates/okf-adapter-fs/src/lifecycle.rs` (`validate_files`)
 - Modify: tests covering validate warnings
-- Modify: `crates/okf-adapter-fs/src/docs.rs` — in wiki `index.md` page list, link `lobby` if present under `.okf/` **or** add one line in `repository.md` / site index: prefer reading `.okf/lobby.md` over `code-map.md` for agents (keep `code-map.md` generation for humans/deep dump; do not delete in this task)
+- Modify: `crates/okf-adapter-fs/src/docs.rs` — in wiki `index.md` page list, link `lobby` if present under `.brief-map/` **or** add one line in `repository.md` / site index: prefer reading `.brief-map/lobby.md` over `code-map.md` for agents (keep `code-map.md` generation for humans/deep dump; do not delete in this task)
 - Modify: `README.md` — 5–10 lines under intro or Commands pointing at lobby + link `docs/superpowers/plans/2026-12-05-before-after-stories.md`
 
 - [ ] **Step 1: Failing validate test**
@@ -422,7 +422,7 @@ repo-brief index .
 # assert lobby topic sessions present
 ```
 
-Expected: `.okf/lobby.md` contains `sessions/cookies` and `src/flask/app.py`; line count ≤45.
+Expected: `.brief-map/lobby.md` contains `sessions/cookies` and `src/flask/app.py`; line count ≤45.
 
 Repeat quick check on `gitingest` (`__main__.py`) and this repo (gate/web/instructions topics).
 
@@ -456,7 +456,7 @@ EOF
 |---|---|
 | Generate ≤45-line lobby on init/index/update | 1–2 |
 | Noise filters + topic hints + hubs/entries | 1 |
-| Machine-owned `.okf/lobby.md` | 2 |
+| Machine-owned `.brief-map/lobby.md` | 2 |
 | Agent protocol lobby-first; softer update/validate | 3 |
 | Fresh init useful without curated fill | 2–3 |
 | Warn empty curated placeholders | 4 |

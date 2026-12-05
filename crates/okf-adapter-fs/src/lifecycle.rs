@@ -1,4 +1,4 @@
-use std::{
+﻿use std::{
     fs,
     path::{Path, PathBuf},
 };
@@ -56,7 +56,7 @@ impl LifecycleFs for FsLifecycle {
     }
 
     fn write_lobby(&self, root: &Path, markdown: &str) -> Result<(), Diagnostic> {
-        write(root, ".okf/lobby.md", markdown)
+        write(root, ".brief-map/lobby.md", markdown)
     }
 
     fn install_adapters(
@@ -77,9 +77,9 @@ impl LifecycleFs for FsLifecycle {
         root: &Path,
         facts: &okf_application::repository_index::DetectedFacts,
     ) -> Result<bool, Diagnostic> {
-        let overview = fs::read_to_string(root.join(".okf/application/overview.md"))
+        let overview = fs::read_to_string(root.join(".brief-map/application/overview.md"))
             .map_err(|e| Diagnostic::new(ErrorKind::Io, e.to_string()))?;
-        let architecture = fs::read_to_string(root.join(".okf/architecture/index.md"))
+        let architecture = fs::read_to_string(root.join(".brief-map/architecture/index.md"))
             .map_err(|e| Diagnostic::new(ErrorKind::Io, e.to_string()))?;
         let value = |items: &[String], empty: &str| {
             if items.is_empty() {
@@ -114,13 +114,13 @@ impl LifecycleFs for FsLifecycle {
             ..Default::default()
         };
         for (relative, _) in crate::templates::REQUIRED_FILES {
-            if !root.join(".okf").join(relative).is_file() {
+            if !root.join(".brief-map").join(relative).is_file() {
                 report
                     .errors
-                    .push(format!("Missing required knowledge file: .okf/{relative}"));
+                    .push(format!("Missing required knowledge file: .brief-map/{relative}"));
             }
         }
-        let manifest = root.join(".okf/manifest.yaml");
+        let manifest = root.join(".brief-map/manifest.yaml");
         if manifest.is_file() {
             let text = fs::read_to_string(&manifest).unwrap_or_default();
             let versions = text
@@ -138,18 +138,18 @@ impl LifecycleFs for FsLifecycle {
                 );
             }
         }
-        let architecture = root.join(".okf/architecture/index.md");
+        let architecture = root.join(".brief-map/architecture/index.md");
         if architecture.is_file()
             && fs::read_to_string(&architecture)
                 .unwrap_or_default()
                 .contains("Record architectural constraints here.")
         {
             report.warnings.push(
-                ".okf/architecture/index.md curated constraints are unset; replace the placeholder"
+                ".brief-map/architecture/index.md curated constraints are unset; replace the placeholder"
                     .to_owned(),
             );
         }
-        let config = root.join(".okf/workflows/config.json");
+        let config = root.join(".brief-map/workflows/config.json");
         if config.exists() {
             match crate::load_workflow_policy(&root) {
                 Err(error) => report.errors.push(error.to_string()),
@@ -166,18 +166,18 @@ impl LifecycleFs for FsLifecycle {
                         }
                     }
                     for relative in expected {
-                        let target = root.join(".okf/workflows").join(&relative);
+                        let target = root.join(".brief-map/workflows").join(&relative);
                         if !target.is_file()
                             || fs::symlink_metadata(&target)
                                 .is_ok_and(|m| m.file_type().is_symlink())
                         {
-                            report.errors.push(format!("Workflow policy references missing or unsafe file: .okf/workflows/{relative}"));
+                            report.errors.push(format!("Workflow policy references missing or unsafe file: .brief-map/workflows/{relative}"));
                         }
                     }
                 }
             }
         }
-        let bundle = root.join(".okf");
+        let bundle = root.join(".brief-map");
         if bundle.is_dir() {
             for entry in WalkDir::new(&bundle).follow_links(false) {
                 let entry = entry.map_err(|e| Diagnostic::new(ErrorKind::Io, e.to_string()))?;
@@ -209,13 +209,13 @@ impl LifecycleFs for FsLifecycle {
         &self,
         root: &Path,
     ) -> Result<Vec<okf_domain::gate::BoundaryRule>, Diagnostic> {
-        let boundaries_yaml = root.join(".okf/boundaries.yaml");
-        let manifest_yaml = root.join(".okf/manifest.yaml");
+        let boundaries_yaml = root.join(".brief-map/boundaries.yaml");
+        let manifest_yaml = root.join(".brief-map/manifest.yaml");
         let mut rules = Vec::new();
 
         if boundaries_yaml.is_file() {
             let text = fs::read_to_string(&boundaries_yaml).map_err(|e| {
-                Diagnostic::new(ErrorKind::Io, e.to_string()).at_path(".okf/boundaries.yaml")
+                Diagnostic::new(ErrorKind::Io, e.to_string()).at_path(".brief-map/boundaries.yaml")
             })?;
             if let Ok(config) = serde_saphyr::from_str::<okf_domain::gate::BoundariesConfig>(&text)
             {
@@ -224,7 +224,7 @@ impl LifecycleFs for FsLifecycle {
         }
         if manifest_yaml.is_file() {
             let text = fs::read_to_string(&manifest_yaml).map_err(|e| {
-                Diagnostic::new(ErrorKind::Io, e.to_string()).at_path(".okf/manifest.yaml")
+                Diagnostic::new(ErrorKind::Io, e.to_string()).at_path(".brief-map/manifest.yaml")
             })?;
             if let Ok(config) = serde_saphyr::from_str::<okf_domain::gate::BoundariesConfig>(&text)
             {
@@ -238,13 +238,13 @@ impl LifecycleFs for FsLifecycle {
         &self,
         root: &Path,
     ) -> Result<Vec<okf_domain::gate::DocMapping>, Diagnostic> {
-        let boundaries_yaml = root.join(".okf/boundaries.yaml");
-        let manifest_yaml = root.join(".okf/manifest.yaml");
+        let boundaries_yaml = root.join(".brief-map/boundaries.yaml");
+        let manifest_yaml = root.join(".brief-map/manifest.yaml");
         let mut mappings = Vec::new();
 
         if boundaries_yaml.is_file() {
             let text = fs::read_to_string(&boundaries_yaml).map_err(|e| {
-                Diagnostic::new(ErrorKind::Io, e.to_string()).at_path(".okf/boundaries.yaml")
+                Diagnostic::new(ErrorKind::Io, e.to_string()).at_path(".brief-map/boundaries.yaml")
             })?;
             if let Ok(config) = serde_saphyr::from_str::<okf_domain::gate::BoundariesConfig>(&text)
             {
@@ -253,7 +253,7 @@ impl LifecycleFs for FsLifecycle {
         }
         if manifest_yaml.is_file() {
             let text = fs::read_to_string(&manifest_yaml).map_err(|e| {
-                Diagnostic::new(ErrorKind::Io, e.to_string()).at_path(".okf/manifest.yaml")
+                Diagnostic::new(ErrorKind::Io, e.to_string()).at_path(".brief-map/manifest.yaml")
             })?;
             if let Ok(config) = serde_saphyr::from_str::<okf_domain::gate::BoundariesConfig>(&text)
             {
@@ -274,7 +274,7 @@ impl LifecycleFs for FsLifecycle {
             fs::canonicalize(root).map_err(|e| Diagnostic::new(ErrorKind::Io, e.to_string()))?;
         let slug = slug(title);
         let timestamp = utc_stamp(std::time::SystemTime::now());
-        let relative = format!(".okf/decisions/{timestamp}-{slug}.md");
+        let relative = format!(".brief-map/decisions/{timestamp}-{slug}.md");
         let refs = if sources.is_empty() {
             "- None recorded".to_owned()
         } else {
@@ -467,7 +467,7 @@ mod tests {
             .write_lobby(&root, "# New lobby\n\nfresh content\n")
             .unwrap();
 
-        let lobby = fs::read_to_string(root.join(".okf/lobby.md")).unwrap();
+        let lobby = fs::read_to_string(root.join(".brief-map/lobby.md")).unwrap();
         assert_eq!(lobby, "# New lobby\n\nfresh content\n");
         assert!(!lobby.contains("Old lobby"));
         assert!(!lobby.contains("stale content"));

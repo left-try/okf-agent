@@ -41,7 +41,7 @@ fn run_no_launch_prepares_repository_and_returns_context() {
         root.canonicalize().unwrap().to_string_lossy().as_ref()
     );
     assert!(json["context"]["matches"].is_array());
-    assert!(root.join(".okf-index/site/manifest.json").is_file());
+    assert!(root.join(".brief-map-index/site/manifest.json").is_file());
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -85,11 +85,11 @@ fn run_keeps_fresh_index_and_wiki_unchanged_on_second_prepare() {
             String::from_utf8_lossy(&output.stderr)
         );
     }
-    let index_time = fs::metadata(root.join(".okf-index/knowledge.sqlite3"))
+    let index_time = fs::metadata(root.join(".brief-map-index/knowledge.sqlite3"))
         .unwrap()
         .modified()
         .unwrap();
-    let wiki_time = fs::metadata(root.join(".okf-index/site/manifest.json"))
+    let wiki_time = fs::metadata(root.join(".brief-map-index/site/manifest.json"))
         .unwrap()
         .modified()
         .unwrap();
@@ -100,14 +100,14 @@ fn run_keeps_fresh_index_and_wiki_unchanged_on_second_prepare() {
         .unwrap();
     assert!(output.status.success());
     assert_eq!(
-        fs::metadata(root.join(".okf-index/knowledge.sqlite3"))
+        fs::metadata(root.join(".brief-map-index/knowledge.sqlite3"))
             .unwrap()
             .modified()
             .unwrap(),
         index_time
     );
     assert_eq!(
-        fs::metadata(root.join(".okf-index/site/manifest.json"))
+        fs::metadata(root.join(".brief-map-index/site/manifest.json"))
             .unwrap()
             .modified()
             .unwrap(),
@@ -222,10 +222,10 @@ fn run_windsurf_persists_context_for_workspace_rules_and_opens_repository() {
     let repository = root.canonicalize().unwrap().display().to_string();
     assert!(invocation.starts_with(&format!("{repository}\n")));
     assert!(invocation.contains(&repository));
-    let context = fs::read_to_string(root.join(".okf-index/run-context.md")).unwrap();
+    let context = fs::read_to_string(root.join(".brief-map-index/run-context.md")).unwrap();
     assert!(context.contains("Inspect this repository and summarize its architecture."));
     assert!(context.contains("Retrieve context before edits"));
     let instructions = fs::read_to_string(root.join("AGENTS.md")).unwrap();
-    assert!(instructions.contains(".okf-index/run-context.md"));
+    assert!(instructions.contains(".brief-map-index/run-context.md"));
     fs::remove_dir_all(root).unwrap();
 }

@@ -1,13 +1,13 @@
 ﻿# repo-brief
 
-`repo-brief` orients coding agents in a repository: compact lobby first, curated `.okf/` for boundaries and decisions, live search for exact symbols, and a rebuildable local index in `.okf-index/`. Same lifecycle for Codex, Claude Code, Cursor, Gemini CLI, and any agent that follows repository instructions.
+`repo-brief` orients coding agents in a repository: compact lobby first, curated `.brief-map/` for boundaries and decisions, live search for exact symbols, and a rebuildable local index in `.brief-map-index/`. Same lifecycle for Codex, Claude Code, Cursor, Gemini CLI, and any agent that follows repository instructions.
 
-The binary was previously named `okf-agent`; that name remains as a deprecated alias. Knowledge still lives under `.okf/` until a separate path migration.
+Formerly `okf-agent` / `.okf/`: the CLI alias `okf-agent` still ships, and `init` migrates `.okf/` → `.brief-map/` (and `.okf-index/` → `.brief-map-index/`) when only the legacy paths exist.
 
 ## Start with the Lobby
 
-Agents should read `.okf/lobby.md` first for a compact orientation to the repository.
-Use curated `.okf/` pages for intent and constraints, then search code within the relevant neighborhood.
+Agents should read `.brief-map/lobby.md` first for a compact orientation to the repository.
+Use curated `.brief-map/` pages for intent and constraints, then search code within the relevant neighborhood.
 The generated `code-map.md` remains available as a deeper inventory for humans and exhaustive lookup.
 See the [before/after stories](docs/superpowers/plans/2026-12-05-before-after-stories.md) for concrete lobby-first examples.
 
@@ -39,7 +39,7 @@ cargo run --locked -- bundle index --root .\training --index-root .\training-ind
 cargo run --locked -- bundle search "lesson objectives" --root .\training --index-root .\training-index
 ```
 
-`index` only builds the disposable index and does not initialize `.okf/` or change `.gitignore`; use `init` for repository setup. The Rust index uses `.okf-index/knowledge.sqlite3` as its disposable local index. `init` creates it, builds the local wiki, and adds `.okf-index/` to `.gitignore` while preserving existing content.
+`index` only builds the disposable index and does not initialize `.brief-map/` or change `.gitignore`; use `init` for repository setup. The Rust index uses `.brief-map-index/knowledge.sqlite3` as its disposable local index. `init` creates it, builds the local wiki, and adds `.brief-map-index/` to `.gitignore` while preserving existing content.
 
 Build with `--features watcher` to have `run <agent>` refresh the index while the client runs. The MCP server is included in standard builds; install with `cargo install --git https://github.com/left-try/repo-brief.git --locked --bin repo-brief`. Repository mode defaults to `--repo .`; bundle mode requires both `--root` and `--index-root`.
 
@@ -53,7 +53,7 @@ After installing the CLI, users run this once inside each repository:
 repo-brief init .
 ```
 
-It creates `.okf/`, builds the local index and local wiki, installs Git hooks where they are safe to install, and writes native repository instructions for each supported client:
+It creates `.brief-map/`, builds the local index and local wiki, installs Git hooks where they are safe to install, and writes native repository instructions for each supported client:
 
 - `AGENTS.md` for Codex and generic agents
 - `CLAUDE.md` and `.claude/rules/okf.md` for Claude Code
@@ -62,11 +62,11 @@ It creates `.okf/`, builds the local index and local wiki, installs Git hooks wh
 
 Existing instruction files are preserved and receive one OKF protocol block. Existing non-OKF Git hooks are left untouched.
 
-Initialization adds `.okf-index/` to the repository's `.gitignore` so the rebuildable local index stays out of version control. Existing `.gitignore` content is preserved.
+Initialization adds `.brief-map-index/` to the repository's `.gitignore` so the rebuildable local index stays out of version control. Existing `.gitignore` content is preserved.
 
 The Rust `repo-brief` CLI includes the `docs` and `bundle` command groups and the `init --profiles` option documented below. Reinstall with `cargo install --git https://github.com/left-try/repo-brief.git --locked --bin repo-brief` to receive the current commands.
 
-The wiki is generated into `.okf-index/site/`, which is local and rebuildable. It has a page list, project facts, copies of `.okf/` Markdown pages, and simple text search. Start the read-only local web UI with:
+The wiki is generated into `.brief-map-index/site/`, which is local and rebuildable. It has a page list, project facts, copies of `.brief-map/` Markdown pages, and simple text search. Start the read-only local web UI with:
 
 ```powershell
 repo-brief docs serve .
@@ -79,13 +79,13 @@ repo-brief docs build .
 repo-brief docs check .
 ```
 
-`repo-brief update .` refreshes repository facts and the SQLite index. Its JSON response reports changed files from the working tree, staging area, and untracked files, or the paths supplied with `--changed-files`. Task-specific lists are not written to `.okf/changes/current.md`, so parallel branches do not conflict on generated change lists. Committed branch changes are not included unless passed explicitly. If the local wiki has already been created, `update` rebuilds it too. `repo-brief validate .` checks for stale wiki output, and the generated pre-push hook runs validation. A stale or corrupted generated site makes validation fail; rebuild it with `repo-brief docs build .`.
+`repo-brief update .` refreshes repository facts and the SQLite index. Its JSON response reports changed files from the working tree, staging area, and untracked files, or the paths supplied with `--changed-files`. Task-specific lists are not written to `.brief-map/changes/current.md`, so parallel branches do not conflict on generated change lists. Committed branch changes are not included unless passed explicitly. If the local wiki has already been created, `update` rebuilds it too. `repo-brief validate .` checks for stale wiki output, and the generated pre-push hook runs validation. A stale or corrupted generated site makes validation fail; rebuild it with `repo-brief docs build .`.
 
-The generated site is not published or pushed to GitHub. `.okf/` remains the source of truth. The site includes deterministic project facts and mirrors curated Markdown pages; it does not invent architectural explanations.
+The generated site is not published or pushed to GitHub. `.brief-map/` remains the source of truth. The site includes deterministic project facts and mirrors curated Markdown pages; it does not invent architectural explanations.
 
 ## Standalone OKF Markdown Bundles
 
-The `bundle` profile indexes an arbitrary Markdown corpus without requiring Git. It keeps source files read-only and stores its SQLite/FTS index only in the explicitly supplied index directory. It does not create `.okf/`, repository instructions, workflow policy, or hooks.
+The `bundle` profile indexes an arbitrary Markdown corpus without requiring Git. It keeps source files read-only and stores its SQLite/FTS index only in the explicitly supplied index directory. It does not create `.brief-map/`, repository instructions, workflow policy, or hooks.
 
 Run `bundle index` before searching: the repository index built by `repo-brief index` contains source code and is separate from the Markdown bundle index. New bundle indexes use `bundle.sqlite3` in the chosen index directory, so the two profiles can share a directory. Existing bundle indexes remain usable.
 
@@ -122,7 +122,7 @@ Workflow profiles are optional. Install the starter SDD, TDD, and GTDD policy wh
 repo-brief init . --profiles sdd,tdd,gtdd
 ~~~
 
-Initialization preserves existing curated workflow files. Without the profiles option, existing initialization behavior is unchanged and no workflow configuration is installed. The optional configuration lives in .okf/workflows/config.json; .okf/workflows/active.md explains how agents select only relevant profile and role guidance.
+Initialization preserves existing curated workflow files. Without the profiles option, existing initialization behavior is unchanged and no workflow configuration is installed. The optional configuration lives in .brief-map/workflows/config.json; .brief-map/workflows/active.md explains how agents select only relevant profile and role guidance.
 
 Classify changes by intent as feature, bugfix, hotfix, docs, tests, refactor, or maintenance. Assess rigor independently as light, standard, or strict, based on ambiguity, affected components, statefulness, security/data impact, reversibility, production exposure, and test confidence. Use --high-impact to force strict rigor for security, data, money, or production risk. Typical starting points are SDD + TDD for features, regression-first TDD for bug fixes, and light factual/link checks for prose-only docs. Strict work adds an explicit behavior contract and broader verification. Urgency never waives critical checks.
 
@@ -155,7 +155,7 @@ Users can paste this into any terminal-capable coding agent after replacing the 
 Install OKF Repository Brain with Cargo, then run `repo-brief init .` in this repository. Do not overwrite existing agent instruction files or existing non-OKF Git hooks. After setup, run `repo-brief validate .` and report the generated adapter files.
 ```
 
-Once initialized, the repository carries its own setup; collaborators only need the `repo-brief` CLI installed. `.okf/` is committed, while `.okf-index/` is local and can be deleted and rebuilt.
+Once initialized, the repository carries its own setup; collaborators only need the `repo-brief` CLI installed. `.brief-map/` is committed, while `.brief-map-index/` is local and can be deleted and rebuilt.
 
 ## Generate Human-Facing Documentation
 
@@ -166,9 +166,9 @@ repo-brief docs build . --output docs/reference
 repo-brief docs check . --output docs/reference
 ```
 
-`docs build` refreshes the SQLite index and writes a wiki with a page list, repository facts, curated `.okf/` pages, and `code-map.md`. The code map lists indexed source files, symbols, and import edges. `docs check` verifies source and generated-page hashes and exits nonzero when output is stale or changed.
+`docs build` refreshes the SQLite index and writes a wiki with a page list, repository facts, curated `.brief-map/` pages, and `code-map.md`. The code map lists indexed source files, symbols, and import edges. `docs check` verifies source and generated-page hashes and exits nonzero when output is stale or changed.
 
-The generated pages show which files and symbols exist; they do not infer product behavior or architectural meaning. Add those explanations to `.okf/` or other curated Markdown pages. The default output remains local under `.okf-index/`; choose a different output path only when you want to keep the generated reference alongside the repository documentation.
+The generated pages show which files and symbols exist; they do not infer product behavior or architectural meaning. Add those explanations to `.brief-map/` or other curated Markdown pages. The default output remains local under `.brief-map-index/`; choose a different output path only when you want to keep the generated reference alongside the repository documentation.
 
 ## Rust Indexing Performance
 

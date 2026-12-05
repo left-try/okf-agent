@@ -1,4 +1,4 @@
-# Lobby-first OKF — Design
+﻿# Lobby-first OKF — Design
 
 Date: 2026-12-05  
 Status: draft for review  
@@ -31,8 +31,8 @@ Make the default OKF surface a **lobby-first** pack that helps an agent (and a h
 
 | Approach | Idea | Pros | Cons |
 |---|---|---|---|
-| **A. Protocol-lite** | Keep `.okf` + index; only soften AGENTS rules | Small diff | Cold start still empty; code-map dump remains |
-| **B. Lobby-first (recommended)** | On `init`/`index`, write short `.okf/lobby.md`; stop injecting facts/stubs into agent path; keep curated for humans | Matches eval wins; tiny context; still compatible | Needs ranking heuristics; must not pretend lobby is complete |
+| **A. Protocol-lite** | Keep `.brief-map` + index; only soften AGENTS rules | Small diff | Cold start still empty; code-map dump remains |
+| **B. Lobby-first (recommended)** | On `init`/`index`, write short `.brief-map/lobby.md`; stop injecting facts/stubs into agent path; keep curated for humans | Matches eval wins; tiny context; still compatible | Needs ranking heuristics; must not pretend lobby is complete |
 | **C. Full repo-map product** | Aider-style PageRank map as primary UI + MCP | Strong for huge repos | Larger build; overlaps agent tools; slower path to user value |
 
 **Recommendation: B.** Ship the proven slice first; leave C as a later enhancement to lobby ranking if measured gaps remain.
@@ -43,11 +43,11 @@ Make the default OKF surface a **lobby-first** pack that helps an agent (and a h
 
 | Path | Owner | Role |
 |---|---|---|
-| `.okf/lobby.md` | **generated** (OKF-owned, rebuildable) | ≤45 lines orientation |
-| `.okf/architecture/index.md` | curated (+ optional tiny generated block) | Durable constraints; no empty “Record here” as the only content shown to agents |
-| `.okf/boundaries.yaml` | curated | Machine-checkable rules when present |
-| `.okf/decisions/` | curated | Optional lessons; omit from default agent context if empty |
-| `.okf-index/` | local disposable | SQLite symbols/edges used to build lobby; not the agent’s primary reading |
+| `.brief-map/lobby.md` | **generated** (OKF-owned, rebuildable) | ≤45 lines orientation |
+| `.brief-map/architecture/index.md` | curated (+ optional tiny generated block) | Durable constraints; no empty “Record here” as the only content shown to agents |
+| `.brief-map/boundaries.yaml` | curated | Machine-checkable rules when present |
+| `.brief-map/decisions/` | curated | Optional lessons; omit from default agent context if empty |
+| `.brief-map-index/` | local disposable | SQLite symbols/edges used to build lobby; not the agent’s primary reading |
 
 **Remove from default agent-facing context:**
 
@@ -56,7 +56,7 @@ Make the default OKF surface a **lobby-first** pack that helps an agent (and a h
 
 ### 2. Lobby contents (normative)
 
-Generated `.okf/lobby.md` must include, in order:
+Generated `.brief-map/lobby.md` must include, in order:
 
 1. Title + one-line purpose (“short orientation; prefer live grep for exact symbols”)  
 2. **Start here** — ≤8 entrypoints (`__main__`, `main`, `cli`, `create_app` in `src/` / `crates/` only; exclude `tests/`, `examples/`, `.worktrees/`, `benches/`, `docs/`)  
@@ -76,10 +76,10 @@ Hard limits:
 
 Replace “read the knowledge wiki / full code map” guidance with:
 
-1. If `.okf/lobby.md` exists, read it first  
+1. If `.brief-map/lobby.md` exists, read it first  
 2. Use live search (grep/glob) for exact symbols  
-3. Read curated `.okf` pages only when the task needs invariants, boundaries, or recorded decisions  
-4. `update` / `validate` remain available; **do not require** them every turn for navigation-only work — require update when curated content or boundaries were intentionally changed, and validate before completion when `.okf` was modified
+3. Read curated `.brief-map` pages only when the task needs invariants, boundaries, or recorded decisions  
+4. `update` / `validate` remain available; **do not require** them every turn for navigation-only work — require update when curated content or boundaries were intentionally changed, and validate before completion when `.brief-map` was modified
 
 Exact instruction text updates: `AGENTS.md` template, `.cursor/rules/okf.mdc`, Claude/Gemini OKF blocks, Codex skill.
 
@@ -88,7 +88,7 @@ Exact instruction text updates: `AGENTS.md` template, `.cursor/rules/okf.mdc`, C
 On fresh `init`:
 
 - Always generate lobby from the new index  
-- Curated templates may still create architecture/overview files, but **agent-facing index** (`.okf/index.md`) lists lobby first and does not present empty stubs as useful context  
+- Curated templates may still create architecture/overview files, but **agent-facing index** (`.brief-map/index.md`) lists lobby first and does not present empty stubs as useful context  
 - If curated body is still the placeholder sentence, `doctor` / `validate` may **warn** (not fail) that curated constraints are unset
 
 ### 5. Data flow
@@ -112,7 +112,7 @@ sources → index (SQLite symbols/edges)
 - Unit: lobby builder filters noise paths; respects limits; deterministic  
 - Fixture repos: tiny Python + tiny Rust trees assert entry + hub + topic lines  
 - Golden: lobby line count ≤45; does not include `.worktrees/` or `tests/` hubs  
-- Regression: `init` creates `.okf/lobby.md`; instruction templates mention lobby  
+- Regression: `init` creates `.brief-map/lobby.md`; instruction templates mention lobby  
 - Eval smoke: regenerating lobby on flask fixture still contains `sessions` topic hint when `sessions.py` is indexed
 
 ### 8. Rollout

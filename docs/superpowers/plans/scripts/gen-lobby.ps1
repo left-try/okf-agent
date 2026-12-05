@@ -9,12 +9,12 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path $RepoRoot).Path
-$db = Join-Path $RepoRoot ".okf-index\knowledge.sqlite3"
+$db = Join-Path $RepoRoot ".brief-map-index\knowledge.sqlite3"
 if (-not (Test-Path $db)) {
     throw "Missing index: $db (run repo-brief index . first)"
 }
 if (-not $OutFile) {
-    $OutFile = Join-Path $RepoRoot ".okf\lobby.md"
+    $OutFile = Join-Path $RepoRoot ".brief-map\lobby.md"
 }
 
 function Invoke-Sql([string]$sql) {

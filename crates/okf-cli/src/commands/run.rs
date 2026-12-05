@@ -88,7 +88,7 @@ fn write_context_file(
     root: &std::path::Path,
     context: &serde_json::Value,
 ) -> Result<(), okf_domain::diagnostics::Diagnostic> {
-    let relative = std::path::Path::new(".okf-index/run-context.md");
+    let relative = std::path::Path::new(".brief-map-index/run-context.md");
     let safe_path = okf_adapter_fs::paths::RepoPath::new(root, relative)?;
     let target = root.join(safe_path.as_path());
     if std::fs::symlink_metadata(&target).is_ok_and(|metadata| metadata.file_type().is_symlink()) {

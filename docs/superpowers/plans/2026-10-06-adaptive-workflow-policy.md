@@ -1,4 +1,4 @@
-# Adaptive Workflow Policy Implementation Plan
+﻿# Adaptive Workflow Policy Implementation Plan
 
 > **For agentic workers:** Implement natively in the requested worktree. Use a test-first cycle for each task and preserve unrelated user changes.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Keep runtime dependencies empty and `.okf/manifest.yaml` schema version 1.
+- Keep runtime dependencies empty and `.brief-map/manifest.yaml` schema version 1.
 - Workflow profiles remain opt-in; repositories without them still initialize and validate.
 - Preserve curated files, adapter text, and non-OKF hooks.
 - CLI and MCP use the same resolver; task semantics are explicitly assessed, not inferred from arbitrary prose.
@@ -82,7 +82,7 @@
 
 ### Task 6: Validation, Wiki Freshness, and Documentation
 
-**Files:** Modify `okf_agent/validation.py`, `okf_agent/docs.py`, `README.md`, `.okf/operations/development.md`; test `tests/test_lifecycle.py`, `tests/test_docs.py`, `tests/test_web.py`.
+**Files:** Modify `okf_agent/validation.py`, `okf_agent/docs.py`, `README.md`, `.brief-map/operations/development.md`; test `tests/test_lifecycle.py`, `tests/test_docs.py`, `tests/test_web.py`.
 
 - [x] Test optional config/reference validation, old repo compatibility, workflow Markdown pages, config-only stale detection, and docs rebuild recovery.
 - [x] Confirmed missing profile reference and config-only freshness tests failed before their fixes.

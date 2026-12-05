@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicUsize, Ordering};
+﻿use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{fs, path::PathBuf};
 
 use okf_adapter_sqlite::bundle::SqliteBundleStore;
@@ -131,7 +131,7 @@ fn bundle_and_repository_indexes_can_share_an_index_directory() {
         )
         .unwrap();
     let bundle = SqliteBundleStore;
-    let index = scratch.0.join(".okf-index");
+    let index = scratch.0.join(".brief-map-index");
     bundle
         .rebuild(&index, "/bundle", &prepared("curriculum material"))
         .unwrap();

@@ -1,4 +1,4 @@
-use std::{
+﻿use std::{
     cmp::Ordering,
     collections::HashSet,
     path::{Path, PathBuf},
@@ -699,7 +699,7 @@ impl IndexStore for SqliteIndexStore {
                 ErrorKind::NotFound,
                 "OKF index not found; run `repo-brief index` first",
             )
-            .at_path(".okf-index/knowledge.sqlite3"));
+            .at_path(".brief-map-index/knowledge.sqlite3"));
         }
         let db = Connection::open(&path).map_err(|error| db_error(&path, error))?;
         let documents = db
@@ -751,7 +751,7 @@ impl IndexStore for SqliteIndexStore {
 }
 
 fn db_path(root: &Path) -> Result<PathBuf, Diagnostic> {
-    let relative = RepoPath::new(root, Path::new(".okf-index/knowledge.sqlite3"))?;
+    let relative = RepoPath::new(root, Path::new(".brief-map-index/knowledge.sqlite3"))?;
     Ok(root.join(relative.as_path()))
 }
 fn limit_as_i64(limit: usize) -> i64 {

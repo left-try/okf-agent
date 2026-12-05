@@ -286,17 +286,17 @@ fn refresh_generated(
     };
     fs.replace_generated(
         root,
-        ".okf/application/overview.md",
+        ".brief-map/application/overview.md",
         &format!("## Generated facts\n- Languages: {languages}\n- Framework hints: {frameworks}"),
     )?;
     fs.replace_generated(
         root,
-        ".okf/architecture/index.md",
+        ".brief-map/architecture/index.md",
         &format!("## Generated facts\n- Manifests: {manifests}"),
     )?;
     fs.replace_generated(
         root,
-        ".okf/changes/current.md",
+        ".brief-map/changes/current.md",
         "Current changed files are reported by `repo-brief update`.",
     )?;
     Ok(())
@@ -304,7 +304,7 @@ fn refresh_generated(
 
 fn is_excluded_from_changes(root: &Path, relative: &str) -> bool {
     let normalized = relative.replace('\\', "/");
-    if normalized == ".okf/changes/current.md" {
+    if normalized == ".brief-map/changes/current.md" {
         return true;
     }
     let rel_path = Path::new(&normalized);

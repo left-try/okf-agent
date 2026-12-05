@@ -1,4 +1,4 @@
-# Task 4 Report
+﻿# Task 4 Report
 
 Status: Implemented the empty curated-constraints warning and lobby-first documentation guidance.
 
@@ -7,7 +7,7 @@ Commit: `feat: warn on empty curated stubs; document lobby-first default`
 Changes:
 - Added a non-fatal validation warning containing `curated constraints are unset` when the architecture placeholder remains.
 - Added regression coverage confirming validation stays successful and reports the warning.
-- Made the generated wiki direct agents to `.okf/lobby.md` while retaining the code map.
+- Made the generated wiki direct agents to `.brief-map/lobby.md` while retaining the code map.
 - Added a short README lobby-first note and linked the before/after stories.
 
 Verification:

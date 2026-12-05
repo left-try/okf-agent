@@ -1,15 +1,15 @@
-//! Pure helpers for upgrading installed OKF agent protocol text.
+﻿//! Pure helpers for upgrading installed agent protocol text.
 
-const PROTOCOL_HEADING: &str = "## OKF Repository Protocol";
+const LEGACY_PROTOCOL_HEADINGS: &[&str] = &["## OKF Repository Protocol", "## repo-brief Protocol"];
 
 /// Upgrade document content to the current protocol section.
 ///
-/// - If a `## OKF Repository Protocol` section exists and differs, replace it.
-/// - If the heading is absent, append the protocol.
+/// - If a known protocol heading exists and differs, replace that section.
+/// - If no heading is present, append the protocol.
 /// - Returns `None` when content is already up to date.
 pub fn upgrade_protocol_document(content: &str, protocol: &str) -> Option<String> {
     let protocol = normalize_section(protocol);
-    if content.contains(PROTOCOL_HEADING) {
+    if find_protocol_heading(content).is_some() {
         replace_protocol_section(content, &protocol)
     } else {
         let updated = format!("{}\n\n{protocol}\n", content.trim_end());
@@ -20,8 +20,8 @@ pub fn upgrade_protocol_document(content: &str, protocol: &str) -> Option<String
 /// Replace an existing protocol section. Returns `None` when missing or unchanged.
 pub fn replace_protocol_section(content: &str, protocol: &str) -> Option<String> {
     let protocol = normalize_section(protocol);
-    let start = content.find(PROTOCOL_HEADING)?;
-    let after_heading = start + PROTOCOL_HEADING.len();
+    let (start, heading_len) = find_protocol_heading(content)?;
+    let after_heading = start + heading_len;
     let section_end = content[after_heading..]
         .find("\n## ")
         .map(|rel| after_heading + rel + 1)
@@ -49,7 +49,14 @@ pub fn replace_protocol_section(content: &str, protocol: &str) -> Option<String>
 /// True when the document's protocol section text differs from `protocol`.
 pub fn protocol_section_differs(content: &str, protocol: &str) -> bool {
     replace_protocol_section(content, protocol).is_some()
-        || !content.contains(PROTOCOL_HEADING)
+        || find_protocol_heading(content).is_none()
+}
+
+fn find_protocol_heading(content: &str) -> Option<(usize, usize)> {
+    LEGACY_PROTOCOL_HEADINGS
+        .iter()
+        .filter_map(|heading| content.find(heading).map(|start| (start, heading.len())))
+        .min_by_key(|(start, _)| *start)
 }
 
 fn normalize_section(section: &str) -> String {
@@ -69,8 +76,10 @@ fn ensure_trailing_newline(content: &str) -> String {
 mod tests {
     use super::*;
 
-    const NEW_PROTOCOL: &str = "## OKF Repository Protocol\n\nRead `.okf/lobby.md` if present.\n";
-    const OLD_PROTOCOL: &str = "## OKF Repository Protocol\n\nThen retrieve repository context.\n";
+    const NEW_PROTOCOL: &str =
+        "## repo-brief Protocol\n\nRead `.brief-map/lobby.md` if present.\n";
+    const OLD_PROTOCOL: &str =
+        "## OKF Repository Protocol\n\nThen retrieve repository context.\n";
 
     #[test]
     fn replaces_stale_protocol_section_preserving_prefix() {
@@ -78,7 +87,9 @@ mod tests {
         let updated = upgrade_protocol_document(&current, NEW_PROTOCOL).expect("changed");
         assert!(updated.contains("Keep me."));
         assert!(updated.contains("lobby.md"));
+        assert!(updated.contains("## repo-brief Protocol"));
         assert!(!updated.contains("retrieve repository context"));
+        assert!(!updated.contains("## OKF Repository Protocol"));
     }
 
     #[test]

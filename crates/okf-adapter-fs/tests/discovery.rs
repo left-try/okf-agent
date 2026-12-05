@@ -1,4 +1,4 @@
-use std::{
+﻿use std::{
     fs,
     path::PathBuf,
     sync::atomic::{AtomicUsize, Ordering},
@@ -38,8 +38,8 @@ fn discovers_rust_and_manifests_in_sorted_order_and_skips_generated_directories(
     fs::write(scratch.0.join("a.py"), "def alpha(): pass").unwrap();
     for dir in [
         ".git",
-        ".okf",
-        ".okf-index",
+        ".brief-map",
+        ".brief-map-index",
         "node_modules",
         ".venv",
         "venv",

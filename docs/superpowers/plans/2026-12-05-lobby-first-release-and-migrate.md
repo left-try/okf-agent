@@ -12,7 +12,7 @@
    ```powershell
    cargo install --git https://github.com/left-try/repo-brief.git --locked --bin repo-brief
    repo-brief index .
-   Test-Path .okf/lobby.md
+   Test-Path .brief-map/lobby.md
    Select-String -Path AGENTS.md -Pattern "lobby.md"
    ```
 
@@ -30,7 +30,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/migrate-lobby-first.
 **Manual equivalent:**
 
 ```powershell
-repo-brief index .          # rebuilds index + writes .okf/lobby.md (new CLI)
+repo-brief index .          # rebuilds index + writes .brief-map/lobby.md (new CLI)
 repo-brief init .           # idempotent; upgrades PROTOCOL in AGENTS/CLAUDE/Cursor/Gemini
 repo-brief validate .
 ```
@@ -39,26 +39,26 @@ What changes in the repo:
 
 | Artifact | Action |
 |---|---|
-| `.okf/lobby.md` | Created/overwritten (machine-owned) |
+| `.brief-map/lobby.md` | Created/overwritten (machine-owned) |
 | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/okf.mdc`, `.claude/rules/okf.md` | Protocol section replaced with lobby-first text |
-| `.okf/index.md` | Points at `lobby.md` on fresh templates; existing index may need the script’s index rewrite |
-| Curated `.okf/architecture/*`, decisions, `boundaries.yaml` | **Kept** |
-| Flat wiki `code-map.md` under `.okf-index/site/` | Still generated if you `docs build`; agents should prefer lobby |
+| `.brief-map/index.md` | Points at `lobby.md` on fresh templates; existing index may need the script’s index rewrite |
+| Curated `.brief-map/architecture/*`, decisions, `boundaries.yaml` | **Kept** |
+| Flat wiki `code-map.md` under `.brief-map-index/site/` | Still generated if you `docs build`; agents should prefer lobby |
 
 What we do **not** delete by default:
 
 - Curated Markdown and decisions (human-owned)
-- `.okf-index/` (rebuildable; optional wipe in script with `-PurgeIndex`)
+- `.brief-map-index/` (rebuildable; optional wipe in script with `-PurgeIndex`)
 
 ### 3. Optional purge flags
 
 `scripts/migrate-lobby-first.ps1` supports:
 
-- `-PurgeIndex` — delete `.okf-index/` then re-index (cleanest local cache)
-- `-PurgeGeneratedSite` — remove `.okf-index/site/` only
+- `-PurgeIndex` — delete `.brief-map-index/` then re-index (cleanest local cache)
+- `-PurgeGeneratedSite` — remove `.brief-map-index/site/` only
 - `-DryRun` — print actions only
 
-Do **not** auto-delete curated `.okf/**` unless the user later asks for a rename migration that relocates the whole knowledge root.
+Do **not** auto-delete curated `.brief-map/**` unless the user later asks for a rename migration that relocates the whole knowledge root.
 
 ### 4. Product rename status (`repo-brief`)
 
@@ -68,19 +68,22 @@ Done in this milestone:
 - Deprecated alias binary: `okf-agent` (ships in the same release archive)
 - GitHub repository: `left-try/repo-brief` (old `okf-agent` URL redirects)
 
-Still deferred (separate path migration):
+Done for knowledge path:
 
-- Knowledge root stays `.okf/`
+- `.okf/` → `.brief-map/`
+- `.okf-index/` → `.brief-map-index/`
+- Auto-migrate on `init` when only legacy dirs exist; migrate script also renames them
+
+Still deferred:
+
 - Crates stay `okf-*`
 - Bundle profile contract id stays `okf-agent.bundle`
 - MCP tool names stay `okf.*` until clients are migrated
-
-Later: optional migrate that relocates `.okf` → a new root and rewrites instruction/hook paths in one breaking release.
 
 ## Quick checklist for maintainers
 
 - [ ] PR merged
 - [ ] Version bump + tag
-- [ ] Release notes mention: lobby.md, protocol upgrade, migrate script, `repo-brief` rename + `okf-agent` alias
+- [ ] Release notes mention: lobby.md, protocol upgrade, migrate script, `repo-brief` + `.brief-map`, `okf-agent` alias
 - [ ] Run migrate script on dogfood repos
-- [ ] Track `.okf/` path migration as a separate issue/milestone
+- [ ] Track crate/MCP `okf.*` rename as a separate issue/milestone

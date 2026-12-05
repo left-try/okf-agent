@@ -118,7 +118,7 @@ fn bundle_commands_index_search_traverse_export_and_keep_source_read_only() {
         fs::read_to_string(root.join("lesson one.md")).unwrap(),
         source
     );
-    assert!(!root.join(".okf").exists());
+    assert!(!root.join(".brief-map").exists());
     assert!(!root.join("AGENTS.md").exists());
 }
 
@@ -148,7 +148,7 @@ fn repository_index_is_not_mistaken_for_a_bundle_index() {
     fs::write(scratch.0.join("source.rs"), "struct Needle;").unwrap();
     let root = scratch.0.to_str().unwrap();
     assert!(run(&["index", root]).status.success());
-    let index = scratch.0.join(".okf-index");
+    let index = scratch.0.join(".brief-map-index");
     let output = run(&[
         "bundle",
         "search",

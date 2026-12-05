@@ -1,4 +1,4 @@
-use okf_adapter_mcp::{
+﻿use okf_adapter_mcp::{
     bundle::{BundleServer, GraphArgs, IndexArgs, SearchArgs as BundleSearchArgs},
     repository::{RepositoryServer, SearchArgs, read_concept},
 };
@@ -62,8 +62,8 @@ fn argument_defaults_match_python_tool_contract() {
 fn concept_reads_reject_paths_outside_the_knowledge_bundle() {
     let root = std::env::temp_dir().join(format!("okf-mcp-concept-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
-    std::fs::create_dir_all(root.join(".okf")).unwrap();
-    std::fs::write(root.join(".okf/topic.md"), "# Topic").unwrap();
+    std::fs::create_dir_all(root.join(".brief-map")).unwrap();
+    std::fs::write(root.join(".brief-map/topic.md"), "# Topic").unwrap();
     std::fs::write(root.join("secret.md"), "secret").unwrap();
     assert_eq!(read_concept(&root, "topic.md").unwrap(), "# Topic");
     assert!(read_concept(&root, "../../secret.md").is_err());

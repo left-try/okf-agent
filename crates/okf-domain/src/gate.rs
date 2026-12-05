@@ -1,4 +1,4 @@
-use serde::{Deserialize, Serialize};
+﻿use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 pub struct BoundaryRule {
@@ -201,7 +201,9 @@ pub fn check_boundaries(rules: &[BoundaryRule], edges: &[(String, String)]) -> V
 
 pub fn is_ignored_for_diff_loc(path: &str) -> bool {
     let p = path.to_lowercase().replace('\\', "/");
-    p.starts_with(".okf/")
+    p.starts_with(".brief-map/")
+        || p.contains("/.brief-map/")
+        || p.starts_with(".okf/")
         || p.contains("/.okf/")
         || p.starts_with("docs/")
         || p.contains("/docs/")
@@ -213,7 +215,11 @@ pub fn is_ignored_for_diff_loc(path: &str) -> bool {
         || p.ends_with("yarn.lock")
         || p.ends_with("go.sum")
         || p.ends_with("poetry.lock")
-        || (p.ends_with(".json") && (p.starts_with(".okf/") || p.contains("/.okf/")))
+        || (p.ends_with(".json")
+            && (p.starts_with(".brief-map/")
+                || p.contains("/.brief-map/")
+                || p.starts_with(".okf/")
+                || p.contains("/.okf/")))
 }
 
 pub fn is_test_file(path: &str) -> bool {

@@ -19,7 +19,7 @@ struct Fs {
 }
 impl LifecycleFs for Fs {
     fn initialize_files(&self, _: &Path, _: &[String]) -> Result<Vec<String>, Diagnostic> {
-        Ok(vec![".okf/manifest.yaml".into()])
+        Ok(vec![".brief-map/manifest.yaml".into()])
     }
     fn replace_generated(&self, _: &Path, path: &str, body: &str) -> Result<(), Diagnostic> {
         self.writes.lock().unwrap().push((path.into(), body.into()));
@@ -32,7 +32,7 @@ impl LifecycleFs for Fs {
         self.writes
             .lock()
             .unwrap()
-            .push((".okf/lobby.md".into(), markdown.into()));
+            .push((".brief-map/lobby.md".into(), markdown.into()));
         Ok(())
     }
     fn install_adapters(
@@ -59,7 +59,7 @@ impl LifecycleFs for Fs {
         _: &str,
         _: &[String],
     ) -> Result<String, Diagnostic> {
-        Ok(".okf/decisions/example.md".into())
+        Ok(".brief-map/decisions/example.md".into())
     }
     fn install_codex_skill(&self, _: Option<&Path>) -> Result<String, Diagnostic> {
         Ok("skills/okf-repository-brain".into())
@@ -115,7 +115,7 @@ fn initialize_and_update_refresh_generated_facts_and_index_through_ports() {
     let fs = Fs::default();
     let root = Path::new(".");
     let initialized = lifecycle::initialize(root, &[], &fs, &Git, &Catalog, &Store).unwrap();
-    assert_eq!(initialized.created, vec![".okf/manifest.yaml"]);
+    assert_eq!(initialized.created, vec![".brief-map/manifest.yaml"]);
     assert_eq!(initialized.index.files, 1);
     assert_eq!(initialized.adapter_conflicts, Vec::<String>::new());
     let update = lifecycle::update(
@@ -135,7 +135,7 @@ fn initialize_and_update_refresh_generated_facts_and_index_through_ports() {
             .lock()
             .unwrap()
             .iter()
-            .filter(|(path, body)| path == ".okf/lobby.md" && body.contains("Lobby"))
+            .filter(|(path, body)| path == ".brief-map/lobby.md" && body.contains("Lobby"))
             .count(),
         2
     );
@@ -144,7 +144,7 @@ fn initialize_and_update_refresh_generated_facts_and_index_through_ports() {
             .lock()
             .unwrap()
             .iter()
-            .any(|(path, body)| path == ".okf/changes/current.md"
+            .any(|(path, body)| path == ".brief-map/changes/current.md"
                 && body.contains("repo-brief update")
                 && !body.contains("README.md"))
     );
@@ -202,10 +202,10 @@ fn update_excludes_current_md_and_generated_docs_from_changed_files() {
 
     let input_changes = vec![
         "src/lib.rs".to_string(),
-        ".okf/changes/current.md".to_string(),
+        ".brief-map/changes/current.md".to_string(),
         "docs/reference/code-map.md".to_string(),
         "docs/reference/manifest.json".to_string(),
-        "docs/reference/source/.okf/changes/current.md".to_string(),
+        "docs/reference/source/.brief-map/changes/current.md".to_string(),
     ];
 
     let update =
@@ -217,7 +217,7 @@ fn update_excludes_current_md_and_generated_docs_from_changed_files() {
             .lock()
             .unwrap()
             .iter()
-            .any(|(path, body)| path == ".okf/changes/current.md"
+            .any(|(path, body)| path == ".brief-map/changes/current.md"
                 && !body.contains("src/lib.rs")
                 && !body.contains("docs/reference"))
     );

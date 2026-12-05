@@ -1,4 +1,4 @@
-use okf_domain::{
+﻿use okf_domain::{
     diagnostics::{Diagnostic, ErrorKind},
     paths::RepoPath,
     workflow::{WorkflowAssessment, WorkflowCapabilities},
@@ -25,12 +25,12 @@ fn output(value: Value) -> Json<Value> {
 }
 
 pub fn read_concept(root: &Path, path: &str) -> Result<String, Diagnostic> {
-    let relative = Path::new(".okf").join(path);
+    let relative = Path::new(".brief-map").join(path);
     let safe = RepoPath::new(root, &relative)?;
-    if !safe.as_str().starts_with(".okf/") || !safe.as_str().ends_with(".md") {
+    if !safe.as_str().starts_with(".brief-map/") || !safe.as_str().ends_with(".md") {
         return Err(Diagnostic::new(
             ErrorKind::InvalidPath,
-            "Concept path must be a Markdown file inside .okf/",
+            "Concept path must be a Markdown file inside .brief-map/",
         ));
     }
     fs::read_to_string(root.join(safe.as_path()))
@@ -168,7 +168,7 @@ impl RepositoryServer {
     }
     #[tool(
         name = "okf.get_concept",
-        description = "Read a Markdown concept from .okf"
+        description = "Read a Markdown concept from .brief-map"
     )]
     async fn get_concept(
         &self,
@@ -199,11 +199,11 @@ impl RepositoryServer {
         {
             value["update_notice"] = notice.clone();
         }
-        if self.root.join(".okf/workflows/config.json").is_file()
-            && self.root.join(".okf/workflows/active.md").is_file()
+        if self.root.join(".brief-map/workflows/config.json").is_file()
+            && self.root.join(".brief-map/workflows/active.md").is_file()
         {
             value["workflow_routing"] = json!(
-                "Read .okf/workflows/active.md, classify the task and assess risk, then load only selected profiles and assigned roles."
+                "Read .brief-map/workflows/active.md, classify the task and assess risk, then load only selected profiles and assigned roles."
             );
         }
         Ok(output(value))
@@ -313,7 +313,7 @@ impl ServerHandler for RepositoryServer {
 fn concept_paths(root: &Path, request: &str) -> Vec<String> {
     let mut found = Vec::new();
     let request = request.to_lowercase();
-    for entry in walkdir::WalkDir::new(root.join(".okf")).follow_links(false) {
+    for entry in walkdir::WalkDir::new(root.join(".brief-map")).follow_links(false) {
         let Ok(entry) = entry else { continue };
         if entry.file_type().is_file()
             && entry.path().extension().is_some_and(|ext| ext == "md")

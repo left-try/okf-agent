@@ -1,4 +1,4 @@
-#![deny(warnings)]
+﻿#![deny(warnings)]
 //! Filesystem, template, and serialization adapters.
 
 pub mod bundle;
@@ -22,7 +22,7 @@ use okf_domain::paths::RepoPath;
 use okf_domain::workflow::WorkflowPolicy;
 
 pub fn load_workflow_policy(root: &Path) -> Result<WorkflowPolicy, Diagnostic> {
-    let relative = PathBuf::from(".okf/workflows/config.json");
+    let relative = PathBuf::from(".brief-map/workflows/config.json");
     let path = RepoPath::new(root, &relative)?;
     let absolute = root.join(path.as_path());
     let source = match fs::read_to_string(&absolute) {

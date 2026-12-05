@@ -68,7 +68,7 @@ Agent picks the server transport path in one glance, then greps inside that neig
 ### After (lobby + thin curated truth)
 
 - Lobby points at `gate.rs` and “quality/boundary gates”.
-- Curated `.okf/architecture/index.md` + `.okf/boundaries.yaml` state: domain stays pure; adapters don’t depend on CLI; application doesn’t import adapters.
+- Curated `.brief-map/architecture/index.md` + `.brief-map/boundaries.yaml` state: domain stays pure; adapters don’t depend on CLI; application doesn’t import adapters.
 
 Agent writes the crate in the right layer **first**.
 

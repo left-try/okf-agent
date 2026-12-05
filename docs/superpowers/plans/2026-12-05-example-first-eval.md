@@ -19,7 +19,7 @@ External clones: `C:\Users\Ivan\Documents\ChatGPT\okf-eval-repos\`.
 |---|---|
 | **A** | Live grep/glob + README only |
 | **B** | Current OKF after `init`: empty curated stubs + generated facts + flat `code-map.md` + protocol |
-| **C** | Auto lobby from index (`gen-lobby.ps1` → `.okf/lobby.md`, ~35–47 lines) + optional durable lessons |
+| **C** | Auto lobby from index (`gen-lobby.ps1` → `.brief-map/lobby.md`, ~35–47 lines) + optional durable lessons |
 
 Lobby generator: `docs/superpowers/plans/scripts/gen-lobby.ps1`
 
@@ -37,7 +37,7 @@ Lobby generator: `docs/superpowers/plans/scripts/gen-lobby.ps1`
 |---|---|---|---|
 | O1 | Where is `okf.get_change_context` implemented? | `crates/okf-adapter-mcp/src/repository.rs` | keyword |
 | O2 | Where is repository FTS5/BM25 schema created? | `crates/okf-adapter-sqlite/src/repository.rs` | keyword |
-| O3 | Where are crate boundary rules defined/checked? | `.okf/boundaries.yaml` + gate.rs | mixed |
+| O3 | Where are crate boundary rules defined/checked? | `.brief-map/boundaries.yaml` + gate.rs | mixed |
 | O4 | Where is the local docs/wiki HTTP server? | `crates/okf-adapter-fs/src/web.rs` | fuzzy |
 | O5 | Where are agent instruction files written on init? | `crates/okf-adapter-fs/src/instructions.rs` | fuzzy |
 | O6 | New adapter crate: which deps allowed? | curated architecture + boundaries | durable |
@@ -79,9 +79,9 @@ Lobby generator: `docs/superpowers/plans/scripts/gen-lobby.ps1`
 
 | Repo | Path | Lines | Notable |
 |---|---|---|---|
-| gitingest | `../okf-eval-repos/gitingest/.okf/lobby.md` | 35 | CLI + server hubs |
-| flask | `../okf-eval-repos/flask/.okf/lobby.md` | 43 | topic: sessions/config; hub `app.py` |
-| python-sdk | `../okf-eval-repos/python-sdk/.okf/lobby.md` | 47 | transports + session hubs |
+| gitingest | `../okf-eval-repos/gitingest/.brief-map/lobby.md` | 35 | CLI + server hubs |
+| flask | `../okf-eval-repos/flask/.brief-map/lobby.md` | 43 | topic: sessions/config; hub `app.py` |
+| python-sdk | `../okf-eval-repos/python-sdk/.brief-map/lobby.md` | 47 | transports + session hubs |
 | repo-brief | `docs/superpowers/plans/2026-12-05-lobby-repo-brief.md` | 35 | web/instructions/gate hints |
 
 ## Keep / kill (evidence-backed)
@@ -100,7 +100,7 @@ Lobby generator: `docs/superpowers/plans/scripts/gen-lobby.ps1`
 
 ## Prototype note
 
-`gen-lobby.ps1` is eval-only. Product next step: generate `.okf/lobby.md` (or replace `code-map.md`) during `index`/`init`, exclude tests/examples/worktrees, keep ≤45 lines, add filename topic hints.
+`gen-lobby.ps1` is eval-only. Product next step: generate `.brief-map/lobby.md` (or replace `code-map.md`) during `index`/`init`, exclude tests/examples/worktrees, keep ≤45 lines, add filename topic hints.
 
 ## Next (after this eval)
 

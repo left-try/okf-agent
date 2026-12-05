@@ -1,4 +1,4 @@
-use crate::repository_index::{self, IndexStore, IndexedContent, SourceCatalog};
+﻿use crate::repository_index::{self, IndexStore, IndexedContent, SourceCatalog};
 use okf_domain::diagnostics::Diagnostic;
 use std::path::{Path, PathBuf};
 
@@ -45,7 +45,7 @@ pub fn check(
 }
 
 pub fn default_output(root: &Path) -> PathBuf {
-    root.join(".okf-index/site")
+    root.join(".brief-map-index/site")
 }
 
 pub fn initialize_with_docs(

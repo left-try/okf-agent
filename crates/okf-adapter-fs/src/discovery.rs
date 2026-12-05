@@ -1,4 +1,4 @@
-use std::path::Path;
+﻿use std::path::Path;
 
 use ignore::{DirEntry, WalkBuilder};
 use okf_application::repository_index::{DetectedFacts, SourceCatalog, SourceDocument};
@@ -6,8 +6,8 @@ use okf_domain::diagnostics::{Diagnostic, ErrorKind};
 
 const SKIP: &[&str] = &[
     ".git",
-    ".okf",
-    ".okf-index",
+    ".brief-map",
+    ".brief-map-index",
     "node_modules",
     ".venv",
     "venv",

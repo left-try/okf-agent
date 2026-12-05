@@ -1,4 +1,4 @@
-# Adaptive Workflow Policy Design
+﻿# Adaptive Workflow Policy Design
 
 ## Goal
 
@@ -9,7 +9,7 @@ This design covers the first usable release (policy, optional initialization, ad
 ## Existing Constraints
 
 - Python 3.11+ with no mandatory runtime dependencies.
-- `.okf/manifest.yaml` remains schema version 1.
+- `.brief-map/manifest.yaml` remains schema version 1.
 - Workflow profiles remain optional; old repositories without them continue to initialize and validate.
 - Existing curated files and non-OKF Git hooks must be preserved.
 - Native adapters must stay concise and must not claim that computed context is injected into launched clients.
@@ -43,7 +43,7 @@ With no per-task risk supplied, configured `default_rigor` applies to behavioral
 
 ## Configuration Contract
 
-Store policy in optional `.okf/workflows/config.json`, parsed with the standard library. Version 1 contains `schema_version`, `enabled_profiles`, `selection`, `default_rigor`, `defaults`, and GTDD `execution`/`fallback` settings. Reject unknown keys, unsupported schema versions, invalid enums, malformed references, and incompatible settings with actionable errors. Keep `manifest.yaml` unchanged.
+Store policy in optional `.brief-map/workflows/config.json`, parsed with the standard library. Version 1 contains `schema_version`, `enabled_profiles`, `selection`, `default_rigor`, `defaults`, and GTDD `execution`/`fallback` settings. Reject unknown keys, unsupported schema versions, invalid enums, malformed references, and incompatible settings with actionable errors. Keep `manifest.yaml` unchanged.
 
 The initial configuration enables the `sdd`, `tdd`, and `gtdd` profiles, uses adaptive selection and standard default rigor, and sets GTDD to `recommend-only` with `sequential-adversarial-review` fallback. Installed profiles do not imply available execution capabilities.
 
@@ -52,16 +52,16 @@ The initial configuration enables the `sdd`, `tdd`, and `gtdd` profiles, uses ad
 Optional repository-owned files:
 
 ```text
-.okf/workflows/config.json
-.okf/workflows/active.md
-.okf/workflows/classification.md
-.okf/workflows/profiles/{sdd,tdd,gtdd}.md
-.okf/workflows/roles/{coder,tester,auditor}.md
+.brief-map/workflows/config.json
+.brief-map/workflows/active.md
+.brief-map/workflows/classification.md
+.brief-map/workflows/profiles/{sdd,tdd,gtdd}.md
+.brief-map/workflows/roles/{coder,tester,auditor}.md
 ```
 
 Package starter templates as package data. Existing `okf-agent init .` remains compatible and does not implicitly reset an installed policy. An explicit `--profiles sdd,tdd,gtdd` opts into initialization. Installing the selected policy happens before index and wiki generation. Repeated initialization is idempotent; curated existing profile files are retained and conflicts are reported. Existing repositories without profiles continue to validate.
 
-`.okf/workflows/active.md` is stable policy routing, not a record of the latest task. Transient run logs and concurrent task state are out of scope. Do not make `.okf/changes/current.md` authoritative for task classification.
+`.brief-map/workflows/active.md` is stable policy routing, not a record of the latest task. Transient run logs and concurrent task state are out of scope. Do not make `.brief-map/changes/current.md` authoritative for task classification.
 
 ## Interfaces
 

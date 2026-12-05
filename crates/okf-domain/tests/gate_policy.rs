@@ -1,4 +1,4 @@
-use okf_domain::gate::{BoundaryRule, check_boundaries, evaluate_diff};
+﻿use okf_domain::gate::{BoundaryRule, check_boundaries, evaluate_diff};
 
 #[test]
 fn test_weakening_is_flagged_when_assertions_decrease_in_test_files() {
@@ -83,11 +83,11 @@ fn doc_drift_is_detected_when_mapped_code_changes_without_docs() {
     let mappings = vec![
         DocMapping {
             code: "crates/okf-application/**".into(),
-            doc: ".okf/application/overview.md".into(),
+            doc: ".brief-map/application/overview.md".into(),
         },
         DocMapping {
             code: "crates/okf-domain/src/gate.rs".into(),
-            doc: ".okf/architecture/index.md".into(),
+            doc: ".brief-map/architecture/index.md".into(),
         },
     ];
 
@@ -102,7 +102,7 @@ fn doc_drift_is_detected_when_mapped_code_changes_without_docs() {
 
     let changed_with_docs = vec![
         "crates/okf-application/src/gate.rs".to_string(),
-        ".okf/application/overview.md".to_string(),
+        ".brief-map/application/overview.md".to_string(),
     ];
     let warnings_ok = check_doc_drift(&mappings, &changed_with_docs);
     assert!(warnings_ok.is_empty());
@@ -111,7 +111,7 @@ fn doc_drift_is_detected_when_mapped_code_changes_without_docs() {
 #[test]
 fn ignored_files_do_not_count_towards_loc_budget() {
     let mut diff = String::from(
-        "diff --git a/.okf/domains/data-models.md b/.okf/domains/data-models.md\n--- a/.okf/domains/data-models.md\n+++ b/.okf/domains/data-models.md\n@@ -0,0 +1,500 @@\n",
+        "diff --git a/.brief-map/domains/data-models.md b/.brief-map/domains/data-models.md\n--- a/.brief-map/domains/data-models.md\n+++ b/.brief-map/domains/data-models.md\n@@ -0,0 +1,500 @@\n",
     );
     for i in 0..500 {
         diff.push_str(&format!("+# Model {i}\n"));

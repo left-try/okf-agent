@@ -1,5 +1,5 @@
 ﻿# Repository Instructions
 
-## OKF Repository Protocol
+## repo-brief Protocol
 
-Before planning or editing, run `repo-brief index .` when the index is absent, then read `.okf/lobby.md` if present. Use live search (grep/glob) for exact symbols. Read curated `.okf/` pages only for boundaries, invariants, or recorded decisions. After you change curated OKF content or boundaries, run `repo-brief update . --changed-files <paths>`. Before completion, run `repo-brief validate .` when `.okf/` was modified. Preserve curated content outside OKF-generated blocks.
+Before planning or editing, run `repo-brief index .` when the index is absent, then read `.brief-map/lobby.md` if present. Use live search (grep/glob) for exact symbols. Read curated `.brief-map/` pages only for boundaries, invariants, or recorded decisions. If `.brief-map-index/run-context.md` exists, read it as the context prepared by `repo-brief run`, and refresh it when stale. After you change curated brief-map content or boundaries, run `repo-brief update . --changed-files <paths>`. Before completion, run `repo-brief validate .` when `.brief-map/` was modified. Preserve curated content outside generated blocks.

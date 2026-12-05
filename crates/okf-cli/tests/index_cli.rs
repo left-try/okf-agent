@@ -35,8 +35,8 @@ fn index_command_builds_a_local_sqlite_index_and_reports_counts() {
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["files"], 1);
     assert_eq!(report["symbols"], 1);
-    assert!(root.join(".okf-index/knowledge.sqlite3").is_file());
-    let lobby = fs::read_to_string(root.join(".okf/lobby.md")).unwrap();
+    assert!(root.join(".brief-map-index/knowledge.sqlite3").is_file());
+    let lobby = fs::read_to_string(root.join(".brief-map/lobby.md")).unwrap();
     assert!(lobby.contains("Lobby"));
     assert!(lobby.lines().count() <= 45);
     assert!(!root.join(".gitignore").exists());
@@ -75,12 +75,12 @@ fn index_from_a_nested_directory_uses_the_git_repository_root() {
         "{}",
         String::from_utf8_lossy(&output.stdout)
     );
-    assert!(root.join(".okf-index/knowledge.sqlite3").is_file());
-    let lobby = fs::read_to_string(root.join(".okf/lobby.md")).unwrap();
+    assert!(root.join(".brief-map-index/knowledge.sqlite3").is_file());
+    let lobby = fs::read_to_string(root.join(".brief-map/lobby.md")).unwrap();
     assert!(lobby.contains("Lobby"));
     assert!(lobby.lines().count() <= 45);
     assert!(!root.join(".gitignore").exists());
-    assert!(!nested.join(".okf-index").exists());
+    assert!(!nested.join(".brief-map-index").exists());
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -98,7 +98,7 @@ fn index_refuses_to_follow_an_escaping_index_directory_symlink() {
     let outside = root.with_extension("outside");
     fs::create_dir_all(&root).unwrap();
     fs::create_dir_all(&outside).unwrap();
-    let link = root.join(".okf-index");
+    let link = root.join(".brief-map-index");
     #[cfg(windows)]
     let linked = std::os::windows::fs::symlink_dir(&outside, &link);
     #[cfg(unix)]
@@ -120,7 +120,7 @@ fn index_refuses_to_follow_an_escaping_index_directory_symlink() {
 
     assert_eq!(output.status.code(), Some(2));
     assert!(!outside.join("knowledge.sqlite3").exists());
-    assert!(!root.join(".okf/manifest.yaml").exists());
+    assert!(!root.join(".brief-map/manifest.yaml").exists());
     #[cfg(windows)]
     fs::remove_dir(link).unwrap();
     #[cfg(unix)]

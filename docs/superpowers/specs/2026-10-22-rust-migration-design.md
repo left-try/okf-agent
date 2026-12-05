@@ -1,4 +1,4 @@
-# OKF Agent Rust Migration Design
+﻿# OKF Agent Rust Migration Design
 
 ## Goal
 
@@ -16,7 +16,7 @@ The current package is a Python CLI (`okf_agent`) with these capability areas:
 - Optional repository and bundle MCP servers.
 - A Python package entry point installed as `okf-agent`.
 
-The repository treats `.okf/` as curated source material and `.okf-index/` as disposable generated data. The SQLite tables and MCP/CLI JSON responses are consumed outside individual modules and should be treated as compatibility contracts. Current repository tests provide a behavioral inventory, but this design does not authorize changing or running them.
+The repository treats `.brief-map/` as curated source material and `.brief-map-index/` as disposable generated data. The SQLite tables and MCP/CLI JSON responses are consumed outside individual modules and should be treated as compatibility contracts. Current repository tests provide a behavioral inventory, but this design does not authorize changing or running them.
 
 ## Reference From MAE
 
@@ -51,8 +51,8 @@ The domain crate must not depend on filesystem, SQLite, MCP, or command-line lib
 
 ## Data and Compatibility Contracts
 
-- Preserve `.okf/` directory layout, frontmatter/manifest semantics, curated text, and generated-marker ownership rules.
-- Keep `.okf-index/` disposable and rebuildable. Preserve the current SQLite schema and FTS behavior initially. Any schema change must be versioned, provide a safe rebuild path, and avoid corrupting an index after interruption.
+- Preserve `.brief-map/` directory layout, frontmatter/manifest semantics, curated text, and generated-marker ownership rules.
+- Keep `.brief-map-index/` disposable and rebuildable. Preserve the current SQLite schema and FTS behavior initially. Any schema change must be versioned, provide a safe rebuild path, and avoid corrupting an index after interruption.
 - Keep CLI command names, flags, defaults, JSON field names, and exit-code meanings stable unless a change is explicitly approved.
 - Keep MCP tool names, argument names/defaults, and result shapes stable. MCP remains optional and must not become a dependency of the core CLI.
 - Keep bundle indexing read-only with respect to source Markdown; its explicit index directory remains the only generated bundle output.
@@ -70,7 +70,7 @@ Any incremental index must detect file additions, deletions, renames, and conten
 - Return structured diagnostics from application use cases; let CLI/MCP adapters render them appropriately.
 - Keep malformed user configuration distinguishable from I/O, index, and internal errors.
 - Resolve repository-relative paths and enforce repository/output boundaries before writes.
-- Preserve curated sections in `.okf/` and agent instruction files; only replace explicitly machine-owned generated regions.
+- Preserve curated sections in `.brief-map/` and agent instruction files; only replace explicitly machine-owned generated regions.
 - Do not overwrite non-OKF Git hooks or follow symlinks outside approved roots when writing generated output.
 - Keep `docs check` and bundle validation read-only with respect to source and persistent generated state.
 
@@ -79,7 +79,7 @@ Any incremental index must detect file additions, deletions, renames, and conten
 - All listed capability areas have Rust implementations behind MAE-style boundaries.
 - The Python package and existing CLI remain usable through the transition, with command behavior and external contracts preserved.
 - Rust CLI and MCP adapters, when present, call the same application use cases rather than duplicating business logic.
-- `.okf/` curated content, SQLite rebuildability, and source bundle immutability remain intact.
+- `.brief-map/` curated content, SQLite rebuildability, and source bundle immutability remain intact.
 - Performance work is supported by repeatable before/after measurements, and any incremental path can fall back to a clean rebuild.
 - Python deprecation or removal is explicitly out of scope for this migration design.
 

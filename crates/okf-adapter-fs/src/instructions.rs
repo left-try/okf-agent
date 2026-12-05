@@ -6,11 +6,11 @@ use okf_domain::{
     paths::RepoPath,
 };
 
-pub const PROTOCOL: &str = "## OKF Repository Protocol\n\nBefore planning or editing, run `repo-brief index .` when the index is absent, then read `.okf/lobby.md` if present. Use live search (grep/glob) for exact symbols. Read curated `.okf/` pages only for boundaries, invariants, or recorded decisions. If `.okf-index/run-context.md` exists, read it as the context prepared by `repo-brief run`, and refresh it when stale. After you change curated OKF content or boundaries, run `repo-brief update . --changed-files <paths>`. Before completion, run `repo-brief validate .` when `.okf/` was modified. Preserve curated content outside OKF-generated blocks.\n";
-const CURSOR_RULE: &str = "---\ndescription: Maintain OKF repository knowledge before and after every coding task.\nalwaysApply: true\n---\n\n";
+pub const PROTOCOL: &str = "## repo-brief Protocol\n\nBefore planning or editing, run `repo-brief index .` when the index is absent, then read `.brief-map/lobby.md` if present. Use live search (grep/glob) for exact symbols. Read curated `.brief-map/` pages only for boundaries, invariants, or recorded decisions. If `.brief-map-index/run-context.md` exists, read it as the context prepared by `repo-brief run`, and refresh it when stale. After you change curated brief-map content or boundaries, run `repo-brief update . --changed-files <paths>`. Before completion, run `repo-brief validate .` when `.brief-map/` was modified. Preserve curated content outside generated blocks.\n";
+const CURSOR_RULE: &str = "---\ndescription: Maintain repo-brief knowledge before and after every coding task.\nalwaysApply: true\n---\n\n";
 const WORKFLOW_START: &str = "<!-- okf:workflow:start -->";
 const WORKFLOW_END: &str = "<!-- okf:workflow:end -->";
-const WORKFLOW_ROUTING: &str = "<!-- okf:workflow:start -->\n## OKF Workflow Routing\n\nRead `.okf/workflows/active.md` when present. Classify the task and assess risk, then load only the selected workflow profile and assigned role instructions. Follow strict workflow requirements: SDD contracts with ADR, interfaces, Mermaid diagrams, and Call Trace; TDD Red-Green verification; and cognitive debt gates (`repo-brief gate`). Use independent GTDD only when separate role contexts and controlled handoffs are available; otherwise report a single-agent adversarial review.\n<!-- okf:workflow:end -->";
+const WORKFLOW_ROUTING: &str = "<!-- okf:workflow:start -->\n## Workflow Routing\n\nRead `.brief-map/workflows/active.md` when present. Classify the task and assess risk, then load only the selected workflow profile and assigned role instructions. Follow strict workflow requirements: SDD contracts with ADR, interfaces, Mermaid diagrams, and Call Trace; TDD Red-Green verification; and cognitive debt gates (`repo-brief gate`). Use independent GTDD only when separate role contexts and controlled handoffs are available; otherwise report a single-agent adversarial review.\n<!-- okf:workflow:end -->";
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct InstallReport {
@@ -129,7 +129,7 @@ fn refresh_cursor_rule(root: &Path, relative: &str) -> Result<bool, Diagnostic> 
         return Ok(true);
     }
     let current = fs::read_to_string(&target).map_err(|e| io_error(relative, e))?;
-    if !protocol_section_differs(&current, PROTOCOL) && current.contains(".okf/lobby.md") {
+    if !protocol_section_differs(&current, PROTOCOL) && current.contains(".brief-map/lobby.md") {
         return Ok(false);
     }
     write_repo(root, relative, &desired)?;

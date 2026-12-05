@@ -1,4 +1,4 @@
-# Final Fix Report — Lobby-first Important findings
+﻿# Final Fix Report — Lobby-first Important findings
 
 Date: 2026-12-05
 
@@ -9,7 +9,7 @@ Date: 2026-12-05
    - Existing `.cursor/rules/okf.mdc` is rewritten to `CURSOR_RULE+PROTOCOL` when the protocol differs.
    - Pure helper tests: `cargo test -p okf-application --lib protocol_upgrade` (4/4).
    - Adapter integration test added for stale upgrade (blocked here by missing `dlltool` when linking `okf-adapter-fs`).
-   - Dogfood: refreshed `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` / `.cursor/rules/okf.mdc` / `.claude/rules/okf.md`; `.okf/index.md` points at lobby; `.okf/lobby.md` written via fixed `gen-lobby.ps1` (product CLI rebuild blocked).
+   - Dogfood: refreshed `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` / `.cursor/rules/okf.mdc` / `.claude/rules/okf.md`; `.brief-map/index.md` points at lobby; `.brief-map/lobby.md` written via fixed `gen-lobby.ps1` (product CLI rebuild blocked).
 
 2. **Basename entry flooding**
    - Interesting basename files admit interesting symbols only, or at most one synthetic basename entry when none exist.
@@ -33,5 +33,5 @@ Date: 2026-12-05
 ## Concerns
 
 - Product `okf-cli` lobby write path still unverified on this host (toolchain).
-- Dogfood `.okf/lobby.md` came from prototype script, not Rust `write_lobby_from_index`.
+- Dogfood `.brief-map/lobby.md` came from prototype script, not Rust `write_lobby_from_index`.
 - Aikido MCP unavailable for post-change SAST scan.

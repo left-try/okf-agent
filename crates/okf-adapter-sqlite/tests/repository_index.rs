@@ -1,4 +1,4 @@
-use std::{
+﻿use std::{
     fs,
     path::PathBuf,
     sync::atomic::{AtomicUsize, Ordering},
@@ -82,7 +82,7 @@ fn rebuilding_a_smaller_index_reclaims_unused_database_pages() {
         })
         .collect();
     store.rebuild(&scratch.0, &docs).unwrap();
-    let path = scratch.0.join(".okf-index/knowledge.sqlite3");
+    let path = scratch.0.join(".brief-map-index/knowledge.sqlite3");
     let before = fs::metadata(&path).unwrap().len();
     store
         .rebuild(
@@ -177,7 +177,7 @@ fn search_ranks_stronger_full_text_matches_before_path_order() {
 fn rebuild_rejects_an_index_directory_symlink_that_escapes_the_repository() {
     let scratch = Scratch::new();
     let outside = Scratch::new();
-    let link = scratch.0.join(".okf-index");
+    let link = scratch.0.join(".brief-map-index");
     #[cfg(windows)]
     let linked = std::os::windows::fs::symlink_dir(&outside.0, &link);
     #[cfg(unix)]
