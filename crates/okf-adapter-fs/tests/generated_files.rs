@@ -134,19 +134,36 @@ fn adapter_install_keeps_curated_instructions_and_non_okf_hooks() {
 }
 
 #[test]
-fn adapter_install_adds_prepared_context_guidance_to_existing_protocol() {
+fn adapter_install_upgrades_stale_protocol_and_cursor_rule() {
     let scratch = Scratch::new();
+    let stale = "## OKF Repository Protocol\n\nBefore planning or editing, run `okf-agent index .` when the index is absent, then retrieve repository context. After source changes, run `okf-agent update . --changed-files <changed paths>`. Before completion, run `okf-agent validate .`. Preserve curated content outside OKF-generated blocks.\n";
     fs::write(
         scratch.0.join("AGENTS.md"),
-        "# Project Instructions\n\n## OKF Repository Protocol\n\nRetrieve context before edits.\n",
+        format!("# OKF Agent Protocol\n\nKeep curated preface.\n\n{stale}"),
+    )
+    .unwrap();
+    fs::create_dir_all(scratch.0.join(".cursor/rules")).unwrap();
+    fs::write(
+        scratch.0.join(".cursor/rules/okf.mdc"),
+        format!("---\ndescription: old\nalwaysApply: true\n---\n\n{stale}"),
     )
     .unwrap();
 
-    instructions::install(&scratch.0, None, false).unwrap();
-
+    let report = instructions::install(&scratch.0, None, false).unwrap();
     let agents = fs::read_to_string(scratch.0.join("AGENTS.md")).unwrap();
-    assert!(agents.contains("Retrieve context before edits."));
+    let cursor = fs::read_to_string(scratch.0.join(".cursor/rules/okf.mdc")).unwrap();
+
+    assert!(agents.contains("Keep curated preface."));
+    assert!(agents.contains(".okf/lobby.md"));
     assert!(agents.contains(".okf-index/run-context.md"));
+    assert!(!agents.contains("retrieve repository context"));
+    assert!(cursor.contains(".okf/lobby.md"));
+    assert!(cursor.contains("Maintain OKF repository knowledge"));
+    assert!(!cursor.contains("retrieve repository context"));
+    assert!(report.installed.contains(&"AGENTS.md".to_owned()));
+    assert!(report
+        .installed
+        .contains(&".cursor/rules/okf.mdc".to_owned()));
 }
 
 #[test]

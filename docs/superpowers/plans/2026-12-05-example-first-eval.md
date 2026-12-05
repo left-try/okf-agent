@@ -111,9 +111,6 @@ Lobby generator: `docs/superpowers/plans/scripts/gen-lobby.ps1`
 
 ## Post-implementation smoke (2026-12-05)
 
-- **PASS — renderer and persistence:** `cargo test -p okf-application --test lobby_render` passed all 6 tests, including the ≤45-line lobby contract and persisted rendering behavior.
-- **PASS — Flask:** regenerated from its existing `.okf-index`; 44 lines with `sessions/cookies` and `src/flask/app.py` hints.
-- **PASS — gitingest:** regenerated from its existing `.okf-index`; 36 lines with a `__main__.py` entrypoint hint.
-- **PASS — MCP python-sdk:** regenerated from its existing `.okf-index`; 48 lines with session and transport hints.
-- **PASS — dogfood (this worktree):** regenerated lobby includes topic hints for `instructions.rs`, `web.rs`, and `gate.rs` (application + domain).
-- **DEFERRED — product CLI smoke:** rebuilding `okf-cli` is blocked in this environment because neither the GNU C tools (`gcc`/`dlltool`) nor MSVC `link.exe` are available. Product CLI execution awaits a working C toolchain; renderer and persistence behavior are covered by the passing unit tests above.
+- **PASS — Rust product path:** `cargo test -p okf-application --test lobby_render` verifies `lobby::render` (≤45 lines, ranking, noise filters). Persistence is covered by `okf-application` lifecycle tests (`write_lobby_from_index`).
+- **Prototype-script smoke (`gen-lobby.ps1` only — not product CLI):** Flask (~44 lines; sessions/`app.py`), gitingest (~36; `__main__.py`), MCP python-sdk (hard-capped ≤45 after script trim; previously mislabeled PASS at 48), dogfood worktree (topic hints for `instructions.rs` / `web.rs` / `gate.rs`).
+- **DEFERRED — product CLI smoke:** rebuilding/running `okf-cli` index→lobby awaits a working C toolchain (`gcc`/`dlltool` or MSVC `link.exe`). Do not treat prototype-script output as product verification.

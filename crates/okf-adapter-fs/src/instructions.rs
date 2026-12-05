@@ -1,5 +1,6 @@
 use std::{fs, path::Path};
 
+use okf_application::protocol_upgrade::{protocol_section_differs, upgrade_protocol_document};
 use okf_domain::{
     diagnostics::{Diagnostic, ErrorKind},
     paths::RepoPath,
@@ -59,8 +60,7 @@ pub fn install(
         report
             .conflicts
             .push(format!("{cursor}: unsafe symlink preserved"));
-    } else if !root.join(cursor).exists() {
-        write_repo(&root, cursor, &format!("{CURSOR_RULE}{PROTOCOL}"))?;
+    } else if refresh_cursor_rule(&root, cursor)? {
         report.installed.push(cursor.to_owned());
         safe.push(cursor.to_owned());
     } else {
@@ -107,23 +107,10 @@ fn append_protocol(root: &Path, relative: &str) -> Result<bool, Diagnostic> {
     let target = root.join(relative);
     if target.exists() {
         let current = fs::read_to_string(&target).map_err(|e| io_error(relative, e))?;
-        if current.contains("## OKF Repository Protocol") {
-            let context_guidance = "## Prepared OKF Run Context\n\nWhen `.okf-index/run-context.md` exists, read it as the context prepared by `okf-agent run`, and refresh it when stale.\n";
-            if current.contains(".okf-index/run-context.md") {
-                return Ok(false);
-            }
-            write_repo(
-                root,
-                relative,
-                &format!("{}\n\n{context_guidance}", current.trim_end()),
-            )?;
-            return Ok(true);
-        }
-        write_repo(
-            root,
-            relative,
-            &format!("{}\n\n{PROTOCOL}", current.trim_end()),
-        )?;
+        let Some(updated) = upgrade_protocol_document(&current, PROTOCOL) else {
+            return Ok(false);
+        };
+        write_repo(root, relative, &updated)?;
     } else {
         write_repo(
             root,
@@ -131,6 +118,21 @@ fn append_protocol(root: &Path, relative: &str) -> Result<bool, Diagnostic> {
             &format!("# Repository Instructions\n\n{PROTOCOL}"),
         )?;
     }
+    Ok(true)
+}
+
+fn refresh_cursor_rule(root: &Path, relative: &str) -> Result<bool, Diagnostic> {
+    let desired = format!("{CURSOR_RULE}{PROTOCOL}");
+    let target = root.join(relative);
+    if !target.exists() {
+        write_repo(root, relative, &desired)?;
+        return Ok(true);
+    }
+    let current = fs::read_to_string(&target).map_err(|e| io_error(relative, e))?;
+    if !protocol_section_differs(&current, PROTOCOL) && current.contains(".okf/lobby.md") {
+        return Ok(false);
+    }
+    write_repo(root, relative, &desired)?;
     Ok(true)
 }
 fn install_hooks(

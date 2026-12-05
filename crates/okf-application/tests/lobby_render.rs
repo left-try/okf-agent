@@ -150,3 +150,83 @@ fn entry_ranking_preserves_semantic_order_within_preferred_roots() {
     let run = text.find("src/a/run.rs").expect("run entry");
     assert!(create_app < run, "{text}");
 }
+
+#[test]
+fn interesting_basename_admits_at_most_one_synthetic_entry() {
+    let indexed = IndexedContent {
+        symbols: vec![
+            IndexedSymbol {
+                name: "helper".into(),
+                path: "src/flask/cli.py".into(),
+            },
+            IndexedSymbol {
+                name: "parse_args".into(),
+                path: "src/flask/cli.py".into(),
+            },
+            IndexedSymbol {
+                name: "load_config".into(),
+                path: "src/flask/cli.py".into(),
+            },
+            IndexedSymbol {
+                name: "boot".into(),
+                path: "crates/okf-cli/src/main.rs".into(),
+            },
+            IndexedSymbol {
+                name: "util".into(),
+                path: "crates/okf-cli/src/main.rs".into(),
+            },
+            IndexedSymbol {
+                name: "create_app".into(),
+                path: "src/flask/app.py".into(),
+            },
+        ],
+        ..IndexedContent::default()
+    };
+
+    let text = render(&indexed);
+    assert_eq!(
+        text.lines()
+            .filter(|line| line.contains("src/flask/cli.py"))
+            .count(),
+        1,
+        "{text}"
+    );
+    assert_eq!(
+        text.lines()
+            .filter(|line| line.contains("crates/okf-cli/src/main.rs"))
+            .count(),
+        1,
+        "{text}"
+    );
+    assert!(text.contains("`cli.py` in `src/flask/cli.py`"), "{text}");
+    assert!(
+        text.contains("`main.rs` in `crates/okf-cli/src/main.rs`"),
+        "{text}"
+    );
+    assert!(text.contains("`create_app` in `src/flask/app.py`"), "{text}");
+    assert!(!text.contains("`helper`"), "{text}");
+    assert!(!text.contains("`parse_args`"), "{text}");
+    assert!(!text.contains("`load_config`"), "{text}");
+}
+
+#[test]
+fn interesting_symbol_suppresses_synthetic_basename_entry() {
+    let indexed = IndexedContent {
+        symbols: vec![
+            IndexedSymbol {
+                name: "main".into(),
+                path: "src/flask/cli.py".into(),
+            },
+            IndexedSymbol {
+                name: "helper".into(),
+                path: "src/flask/cli.py".into(),
+            },
+        ],
+        ..IndexedContent::default()
+    };
+
+    let text = render(&indexed);
+    assert!(text.contains("`main` in `src/flask/cli.py`"), "{text}");
+    assert!(!text.contains("`helper`"), "{text}");
+    assert!(!text.contains("`cli.py` in"), "{text}");
+}

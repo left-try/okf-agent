@@ -7,6 +7,7 @@ pub mod docs;
 pub mod gate;
 pub mod lifecycle;
 pub mod lobby;
+pub mod protocol_upgrade;
 pub mod repository_index;
 pub mod run_agent;
 pub mod workflow;
