@@ -15,6 +15,7 @@ use okf_domain::diagnostics::{Diagnostic, ErrorKind};
 #[derive(Default)]
 struct Fs {
     writes: Mutex<Vec<(String, String)>>,
+    fail_lobby_write: bool,
 }
 impl LifecycleFs for Fs {
     fn initialize_files(&self, _: &Path, _: &[String]) -> Result<Vec<String>, Diagnostic> {
@@ -25,6 +26,9 @@ impl LifecycleFs for Fs {
         Ok(())
     }
     fn write_lobby(&self, _: &Path, markdown: &str) -> Result<(), Diagnostic> {
+        if self.fail_lobby_write {
+            return Err(Diagnostic::new(ErrorKind::Io, "lobby write failed"));
+        }
         self.writes
             .lock()
             .unwrap()
@@ -144,6 +148,18 @@ fn initialize_and_update_refresh_generated_facts_and_index_through_ports() {
                 && body.contains("okf-agent update")
                 && !body.contains("README.md"))
     );
+}
+
+#[test]
+fn write_lobby_from_index_propagates_write_failure() {
+    let fs = Fs {
+        fail_lobby_write: true,
+        ..Default::default()
+    };
+
+    let error = lifecycle::write_lobby_from_index(Path::new("."), &fs, &Store).unwrap_err();
+
+    assert_eq!(error, Diagnostic::new(ErrorKind::Io, "lobby write failed"));
 }
 
 #[test]
