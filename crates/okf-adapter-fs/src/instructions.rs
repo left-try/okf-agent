@@ -5,7 +5,7 @@ use okf_domain::{
     paths::RepoPath,
 };
 
-pub const PROTOCOL: &str = "## OKF Repository Protocol\n\nBefore planning or editing, run `okf-agent index .` when the index is absent, then retrieve repository context. If `.okf-index/run-context.md` exists, read it as the context prepared by `okf-agent run`, and refresh it when stale. After source changes, run `okf-agent update . --changed-files <changed paths>`. Before completion, run `okf-agent validate .` and `okf-agent gate .`. Preserve curated content outside OKF-generated blocks.\n";
+pub const PROTOCOL: &str = "## OKF Repository Protocol\n\nBefore planning or editing, run `okf-agent index .` when the index is absent, then read `.okf/lobby.md` if present. Use live search (grep/glob) for exact symbols. Read curated `.okf/` pages only for boundaries, invariants, or recorded decisions. If `.okf-index/run-context.md` exists, read it as the context prepared by `okf-agent run`, and refresh it when stale. After you change curated OKF content or boundaries, run `okf-agent update . --changed-files <paths>`. Before completion, run `okf-agent validate .` when `.okf/` was modified. Preserve curated content outside OKF-generated blocks.\n";
 const CURSOR_RULE: &str = "---\ndescription: Maintain OKF repository knowledge before and after every coding task.\nalwaysApply: true\n---\n\n";
 const WORKFLOW_START: &str = "<!-- okf:workflow:start -->";
 const WORKFLOW_END: &str = "<!-- okf:workflow:end -->";

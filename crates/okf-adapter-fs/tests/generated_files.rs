@@ -70,6 +70,10 @@ fn initialization_preserves_partial_curated_files_and_installs_selected_profiles
     );
     assert!(scratch.0.join(".okf/workflows/profiles/sdd.md").is_file());
     assert!(scratch.0.join(".okf-index").is_dir());
+    assert_eq!(
+        fs::read_to_string(scratch.0.join(".okf/index.md")).unwrap(),
+        "# Repository Knowledge\n\nRead [lobby.md](lobby.md) first for orientation.\n\n<!-- okf:generated:start -->\n<!-- okf:generated:end -->\n"
+    );
 }
 
 #[test]
@@ -105,8 +109,17 @@ fn adapter_install_keeps_curated_instructions_and_non_okf_hooks() {
     .unwrap();
     let report = instructions::install(&scratch.0, Some(&git), false).unwrap();
     let agents = fs::read_to_string(scratch.0.join("AGENTS.md")).unwrap();
+    let cursor = fs::read_to_string(scratch.0.join(".cursor/rules/okf.mdc")).unwrap();
     assert!(agents.contains("Keep this text."));
     assert!(agents.contains("OKF Repository Protocol"));
+    for installed in [&agents, &cursor] {
+        assert!(installed.contains(".okf/lobby.md"));
+        assert!(!installed.contains("retrieve repository context"));
+        assert!(!installed.contains("After source changes"));
+    }
+    assert!(templates::CODEX_SKILL_CONTENT.contains(".okf/lobby.md"));
+    assert!(!templates::CODEX_SKILL_CONTENT.contains("retrieve OKF context"));
+    assert!(!templates::CODEX_SKILL_CONTENT.contains("After source changes"));
     assert!(
         fs::read_to_string(hooks.join("pre-commit"))
             .unwrap()
