@@ -15,7 +15,15 @@ pub fn run(args: IndexArgs) -> i32 {
         &root,
         &okf_adapter_fs::discovery::FsSourceCatalog,
         &okf_adapter_sqlite::repository::SqliteIndexStore,
-    );
+    )
+    .and_then(|report| {
+        okf_application::lifecycle::write_lobby_from_index(
+            &root,
+            &okf_adapter_fs::lifecycle::FsLifecycle,
+            &okf_adapter_sqlite::repository::SqliteIndexStore,
+        )?;
+        Ok(report)
+    });
     match result {
         Ok(report) => print_json(&report, 0),
         Err(error) => print_json(&serde_json::json!({"error": error}), 2),

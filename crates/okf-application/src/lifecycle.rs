@@ -68,6 +68,7 @@ pub trait LifecycleFs {
     fn initialize_files(&self, root: &Path, profiles: &[String])
     -> Result<Vec<String>, Diagnostic>;
     fn replace_generated(&self, root: &Path, relative: &str, body: &str) -> Result<(), Diagnostic>;
+    fn write_lobby(&self, root: &Path, markdown: &str) -> Result<(), Diagnostic>;
     fn install_adapters(
         &self,
         root: &Path,
@@ -110,6 +111,7 @@ pub fn initialize(
 ) -> Result<InitReport, Diagnostic> {
     let created = fs.initialize_files(root, profiles)?;
     let index_report = repository_index::build(root, catalog, index)?;
+    write_lobby_from_index(root, fs, index)?;
     let facts = catalog.detect(root)?;
     refresh_generated(root, &facts, fs)?;
     let git_dir = git.git_dir(root);
@@ -154,11 +156,12 @@ pub fn update(
     changed_files.retain(|path| !is_excluded_from_changes(root, path));
     let facts = catalog.detect(root)?;
     refresh_generated(root, &facts, fs)?;
-    let index = repository_index::build(root, catalog, index)?;
+    let index_report = repository_index::build(root, catalog, index)?;
+    write_lobby_from_index(root, fs, index)?;
     Ok(UpdateReport {
         changed_files,
         facts,
-        index,
+        index: index_report,
         docs: None,
     })
 }
@@ -250,6 +253,15 @@ pub fn install_codex_skill(
     fs: &impl LifecycleFs,
 ) -> Result<String, Diagnostic> {
     fs.install_codex_skill(skills_dir)
+}
+
+pub fn write_lobby_from_index(
+    root: &Path,
+    fs: &impl LifecycleFs,
+    index: &impl IndexStore,
+) -> Result<(), Diagnostic> {
+    let indexed = repository_index::indexed_content(root, index)?;
+    fs.write_lobby(root, &crate::lobby::render(&indexed))
 }
 
 fn refresh_generated(

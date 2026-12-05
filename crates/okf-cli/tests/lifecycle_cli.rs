@@ -145,6 +145,7 @@ fn update_then_validate_refreshes_repository_files_and_index() {
     assert_eq!(result["changed_files"][0], "main.rs");
     assert_eq!(result["facts"]["languages"][0], "Rust");
     assert!(scratch.0.join(".okf/changes/current.md").is_file());
+    assert!(scratch.0.join(".okf/lobby.md").is_file());
     let current = scratch.0.join(".okf/changes/current.md");
     let first = fs::read_to_string(&current).unwrap();
     fs::write(&current, format!("{first}\nCurated note.\n")).unwrap();
@@ -188,6 +189,7 @@ fn init_builds_knowledge_index_docs_and_optional_profiles() {
     assert!(result["docs"]["pages"].as_u64().unwrap() > 2);
     assert!(result["artifacts"].is_array());
     assert!(scratch.0.join(".okf/workflows/config.json").is_file());
+    assert!(scratch.0.join(".okf/lobby.md").is_file());
     assert!(scratch.0.join(".okf-index/site/manifest.json").is_file());
     assert!(
         fs::read_to_string(scratch.0.join(".gitignore"))
