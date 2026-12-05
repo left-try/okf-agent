@@ -981,7 +981,6 @@ dependencies = [
  "repo-brief-domain",
  "serde",
  "serde_json",
- "thiserror",
 ]
 
 [[package]]
