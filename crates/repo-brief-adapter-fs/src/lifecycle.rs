@@ -64,8 +64,9 @@ impl LifecycleFs for FsLifecycle {
         root: &Path,
         git_dir: Option<&Path>,
         workflow_profiles: bool,
+        with_hooks: bool,
     ) -> Result<InstallReport, Diagnostic> {
-        let report = crate::instructions::install(root, git_dir, workflow_profiles)?;
+        let report = crate::instructions::install(root, git_dir, workflow_profiles, with_hooks)?;
         Ok(InstallReport {
             installed: report.installed,
             conflicts: report.conflicts,

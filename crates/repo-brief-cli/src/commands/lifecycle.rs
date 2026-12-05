@@ -8,6 +8,9 @@ pub struct InitArgs {
     pub path: PathBuf,
     #[arg(long)]
     pub profiles: Option<String>,
+    /// Install git hooks (off by default; also enabled by REPO_BRIEF_INSTALL_HOOKS=1).
+    #[arg(long)]
+    pub with_hooks: bool,
 }
 #[derive(Debug, Args)]
 pub struct UpdateArgs {
@@ -29,9 +32,10 @@ pub fn initialize(args: InitArgs) -> i32 {
                 .collect::<Vec<_>>()
         })
         .unwrap_or_default();
-    match repo_brief_application::docs::initialize_with_docs(
+    match repo_brief_application::docs::initialize_with_docs_options(
         &root,
         &profiles,
+        args.with_hooks,
         &repo_brief_adapter_fs::lifecycle::FsLifecycle,
         &repo_brief_adapter_git::Git,
         &repo_brief_adapter_fs::discovery::FsSourceCatalog,

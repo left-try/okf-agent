@@ -6,7 +6,7 @@ use repo_brief_domain::{
     paths::RepoPath,
 };
 
-pub const PROTOCOL: &str = "## repo-brief Protocol\n\nBefore planning or editing, run `repo-brief index .` when the index is absent, then read `.brief-map/lobby.md` if present (including any Lessons section). Use live search (grep/glob) for exact symbols. Read curated `.brief-map/decisions/` lessons and boundaries before repeating known mistakes. Failed `validate`/`gate` may auto-write a lesson under `.brief-map/decisions/auto-*.md` (opt out with `REPO_BRIEF_DISABLE_AUTO_LESSONS`). If `.brief-map-index/run-context.md` exists, read it as the context prepared by `repo-brief run`, and refresh it when stale. After you change curated brief-map content or boundaries, run `repo-brief update . --changed-files <paths>`. Before completion, run `repo-brief validate .` when `.brief-map/` was modified. Preserve curated content outside generated blocks.\n";
+pub const PROTOCOL: &str = "## repo-brief Protocol\n\nBefore planning or editing, run `repo-brief index .` when the index is absent, then read `.brief-map/lobby.md` if present (Decisions / Recent failures). Use live search (grep/glob) for exact symbols. Read curated `.brief-map/decisions/` and boundaries before repeating known mistakes. Failed `validate`/`gate` may auto-write `.brief-map/decisions/auto-*.md` (opt out with `REPO_BRIEF_DISABLE_AUTO_LESSONS`). Git hooks are opt-in via `repo-brief init --with-hooks` or `REPO_BRIEF_INSTALL_HOOKS=1`. If `.brief-map-index/run-context.md` exists, read it as the context prepared by `repo-brief run`, and refresh it when stale. After you change curated brief-map content or boundaries, run `repo-brief update . --changed-files <paths>`. Before completion, run `repo-brief validate .` when `.brief-map/` was modified. Preserve curated content outside generated blocks.\n";
 const CURSOR_RULE: &str = "---\ndescription: Maintain repo-brief knowledge before and after every coding task.\nalwaysApply: true\n---\n\n";
 const WORKFLOW_START: &str = "<!-- brief:workflow:start -->";
 const WORKFLOW_END: &str = "<!-- brief:workflow:end -->";
@@ -22,6 +22,7 @@ pub fn install(
     root: &Path,
     git_dir: Option<&Path>,
     workflow_profiles: bool,
+    with_hooks: bool,
 ) -> Result<InstallReport, Diagnostic> {
     let root = fs::canonicalize(root).map_err(|e| Diagnostic::new(ErrorKind::Io, e.to_string()))?;
     let mut report = InstallReport::default();
@@ -96,7 +97,9 @@ pub fn install(
             }
         }
     }
-    if let Some(git_dir) = git_dir {
+    if with_hooks
+        && let Some(git_dir) = git_dir
+    {
         install_hooks(&root, git_dir, &mut report)?;
     }
     report.installed.sort();

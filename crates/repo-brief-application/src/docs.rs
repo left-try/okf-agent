@@ -57,7 +57,22 @@ pub fn initialize_with_docs(
     index: &impl IndexStore,
     docs_port: &impl DocsPort,
 ) -> Result<crate::lifecycle::InitReport, Diagnostic> {
-    let mut report = crate::lifecycle::initialize(root, profiles, fs, git, catalog, index)?;
+    initialize_with_docs_options(root, profiles, false, fs, git, catalog, index, docs_port)
+}
+
+pub fn initialize_with_docs_options(
+    root: &Path,
+    profiles: &[String],
+    with_hooks: bool,
+    fs: &impl crate::lifecycle::LifecycleFs,
+    git: &impl crate::lifecycle::GitPort,
+    catalog: &impl SourceCatalog,
+    index: &impl IndexStore,
+    docs_port: &impl DocsPort,
+) -> Result<crate::lifecycle::InitReport, Diagnostic> {
+    let mut report = crate::lifecycle::initialize_with_options(
+        root, profiles, with_hooks, fs, git, catalog, index,
+    )?;
     report.docs = Some(
         serde_json::to_value(build(root, None, catalog, index, docs_port)?).map_err(|error| {
             Diagnostic::new(

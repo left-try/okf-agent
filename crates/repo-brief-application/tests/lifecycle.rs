@@ -40,6 +40,7 @@ impl LifecycleFs for Fs {
         _: &Path,
         _: Option<&Path>,
         _: bool,
+        _: bool,
     ) -> Result<InstallReport, Diagnostic> {
         Ok(InstallReport {
             installed: vec!["AGENTS.md".into()],
@@ -179,6 +180,7 @@ fn validate_auto_records_lesson_on_errors() {
             &self,
             _: &Path,
             _: Option<&Path>,
+            _: bool,
             _: bool,
         ) -> Result<InstallReport, Diagnostic> {
             unreachable!()

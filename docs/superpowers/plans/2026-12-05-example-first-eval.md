@@ -109,6 +109,11 @@ Lobby generator: `docs/superpowers/plans/scripts/gen-lobby.ps1`
 3. After spec approval: implementation plan, then code.
 4. Rename / shrink workflows only after lobby-first ships.
 
+## Remeasure (after lobby/hooks/lessons improvements)
+
+See `2026-12-05-usefulness-remeasure.md` (proxy A vs C via `scripts/eval-usefulness.ps1`).
+Headline: Mode C **10/10 hits**, **10/10 strong** (incl. O1/O2 topic hints + O6 boundaries).
+
 ## Post-implementation smoke (2026-12-05)
 
 - **PASS — Rust product path:** `cargo test -p repo-brief-application --test lobby_render` verifies `lobby::render` (≤45 lines, ranking, noise filters). Persistence is covered by `repo-brief-application` lifecycle tests (`write_lobby_from_index`).

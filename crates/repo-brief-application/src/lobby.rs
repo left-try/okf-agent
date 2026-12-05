@@ -3,11 +3,18 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::repository_index::IndexedContent;
 
 const MAX_LINES: usize = 45;
-const MAX_ENTRIES: usize = 8;
-const MAX_HUBS: usize = 8;
-const MAX_TOPICS: usize = 6;
-const MAX_IMPORTS: usize = 8;
-const MAX_LESSONS: usize = 5;
+const MAX_ENTRIES: usize = 5;
+const MAX_HUBS: usize = 6;
+const MAX_TOPICS: usize = 8;
+const MAX_IMPORTS: usize = 6;
+const MAX_DECISIONS: usize = 4;
+const MAX_FAILURES: usize = 3;
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct LessonBuckets {
+    pub decisions: Vec<String>,
+    pub failures: Vec<String>,
+}
 
 pub fn is_noise_path(path: &str) -> bool {
     let path = path.replace('\\', "/").to_ascii_lowercase();
@@ -20,33 +27,70 @@ pub fn is_noise_path(path: &str) -> bool {
 }
 
 pub fn render(indexed: &IndexedContent) -> String {
-    render_with_lessons(indexed, &[])
+    render_with_lesson_buckets(indexed, &LessonBuckets::default())
 }
 
 /// `lessons` are short bullets like `- title → \`.brief-map/decisions/foo.md\``.
 pub fn render_with_lessons(indexed: &IndexedContent, lessons: &[String]) -> String {
+    render_with_lesson_buckets(
+        indexed,
+        &LessonBuckets {
+            decisions: lessons.to_vec(),
+            failures: Vec::new(),
+        },
+    )
+}
+
+pub fn render_with_lesson_buckets(indexed: &IndexedContent, lessons: &LessonBuckets) -> String {
     let mut entries = entry_lines(indexed);
     let mut hubs = hub_lines(indexed);
     let topics = topic_lines(indexed);
     let mut imports = import_lines(indexed);
-    let mut lesson_lines = lessons.iter().cloned().take(MAX_LESSONS).collect::<Vec<_>>();
+    let mut decisions = lessons
+        .decisions
+        .iter()
+        .cloned()
+        .take(MAX_DECISIONS)
+        .collect::<Vec<_>>();
+    let mut failures = lessons
+        .failures
+        .iter()
+        .cloned()
+        .take(MAX_FAILURES)
+        .collect::<Vec<_>>();
 
-    let mut lines = assemble(&entries, &hubs, &topics, &imports, &lesson_lines);
+    let mut lines = assemble(
+        &entries, &hubs, &topics, &imports, &decisions, &failures,
+    );
     if lines.len() > MAX_LINES {
         imports.clear();
-        lines = assemble(&entries, &hubs, &topics, &imports, &lesson_lines);
+        lines = assemble(
+            &entries, &hubs, &topics, &imports, &decisions, &failures,
+        );
     }
     while lines.len() > MAX_LINES && !entries.is_empty() {
         entries.pop();
-        lines = assemble(&entries, &hubs, &topics, &imports, &lesson_lines);
+        lines = assemble(
+            &entries, &hubs, &topics, &imports, &decisions, &failures,
+        );
     }
     while lines.len() > MAX_LINES && !hubs.is_empty() {
         hubs.pop();
-        lines = assemble(&entries, &hubs, &topics, &imports, &lesson_lines);
+        lines = assemble(
+            &entries, &hubs, &topics, &imports, &decisions, &failures,
+        );
     }
-    while lines.len() > MAX_LINES && lesson_lines.len() > 1 {
-        lesson_lines.pop();
-        lines = assemble(&entries, &hubs, &topics, &imports, &lesson_lines);
+    while lines.len() > MAX_LINES && failures.len() > 1 {
+        failures.pop();
+        lines = assemble(
+            &entries, &hubs, &topics, &imports, &decisions, &failures,
+        );
+    }
+    while lines.len() > MAX_LINES && decisions.len() > 1 {
+        decisions.pop();
+        lines = assemble(
+            &entries, &hubs, &topics, &imports, &decisions, &failures,
+        );
     }
 
     format!("{}\n", lines.join("\n"))
@@ -55,7 +99,7 @@ pub fn render_with_lessons(indexed: &IndexedContent, lessons: &[String]) -> Stri
 fn entry_lines(indexed: &IndexedContent) -> Vec<String> {
     let mut entries = Vec::new();
     let mut paths_with_interesting_symbol = BTreeSet::new();
-    let mut synthetic_by_path = BTreeMap::<String, (usize, usize, String)>::new();
+    let mut synthetic_by_path = BTreeMap::<String, (usize, usize, usize, String)>::new();
 
     for symbol in &indexed.symbols {
         if is_noise_path(&symbol.path) {
@@ -73,6 +117,8 @@ fn entry_lines(indexed: &IndexedContent) -> Vec<String> {
         );
         let preferred_root =
             usize::from(!path.starts_with("src/") && !path.starts_with("crates/"));
+        let commands_penalty =
+            usize::from(path.contains("/commands/") && symbol.name == "run");
 
         if interesting_symbol {
             let semantic_rank = if file_name == "__main__.py" {
@@ -85,30 +131,77 @@ fn entry_lines(indexed: &IndexedContent) -> Vec<String> {
                 3
             };
             paths_with_interesting_symbol.insert(path.clone());
-            entries.push((semantic_rank, preferred_root, path, symbol.name.clone()));
+            entries.push((
+                semantic_rank,
+                commands_penalty,
+                preferred_root,
+                path,
+                symbol.name.clone(),
+            ));
         } else if interesting_file {
             let semantic_rank = if file_name == "__main__.py" { 0 } else { 4 };
             synthetic_by_path.entry(path).or_insert((
                 semantic_rank,
+                0,
                 preferred_root,
                 file_name,
             ));
         }
     }
 
-    for (path, (semantic_rank, preferred_root, file_name)) in synthetic_by_path {
+    for (path, (semantic_rank, commands_penalty, preferred_root, file_name)) in synthetic_by_path {
         if !paths_with_interesting_symbol.contains(&path) {
-            entries.push((semantic_rank, preferred_root, path, file_name));
+            entries.push((
+                semantic_rank,
+                commands_penalty,
+                preferred_root,
+                path,
+                file_name,
+            ));
         }
     }
 
     entries.sort();
     entries.dedup();
-    entries
+    diversify_entries(entries)
         .into_iter()
-        .take(MAX_ENTRIES)
-        .map(|(_, _, path, symbol)| format!("- `{symbol}` in `{path}`"))
+        .map(|(_, _, _, path, symbol)| format!("- `{symbol}` in `{path}`"))
         .collect()
+}
+
+fn diversify_entries(
+    entries: Vec<(usize, usize, usize, String, String)>,
+) -> Vec<(usize, usize, usize, String, String)> {
+    let mut kept = Vec::new();
+    let mut seen_parents = BTreeSet::new();
+    let mut seen_run_roots = BTreeSet::new();
+
+    for entry in entries {
+        let path = &entry.3;
+        let symbol = &entry.4;
+        let parent = path.rsplit_once('/').map(|(p, _)| p).unwrap_or(path);
+        let root = path
+            .split('/')
+            .take(2)
+            .collect::<Vec<_>>()
+            .join("/");
+
+        // Only dedupe the CLI `run` flood; keep distinct entrypoints in the same package.
+        if symbol == "run" {
+            if !seen_run_roots.insert(root) {
+                continue;
+            }
+            if !seen_parents.insert(parent.to_owned()) {
+                continue;
+            }
+        }
+
+        kept.push(entry);
+        if kept.len() >= MAX_ENTRIES {
+            break;
+        }
+    }
+    kept
 }
 
 fn hub_lines(indexed: &IndexedContent) -> Vec<String> {
@@ -148,37 +241,50 @@ fn topic_lines(indexed: &IndexedContent) -> Vec<String> {
         .map(normalize_path)
         .collect::<BTreeSet<_>>();
 
-    let mut topics = Vec::new();
-    let mut seen_topics = BTreeSet::new();
+    let mut ranked = Vec::new();
+    let mut seen_labels = BTreeSet::new();
     for path in paths {
         let base = basename(&path).to_ascii_lowercase();
-        let label = if matches!(base.as_str(), "session.py" | "sessions.py") {
-            Some("sessions/cookies")
+        let lower_path = path.to_ascii_lowercase();
+        let (priority, label) = if lower_path.contains("adapter-mcp") && base == "repository.rs" {
+            (0, "MCP get_change_context / tools")
+        } else if lower_path.contains("adapter-sqlite") && base == "repository.rs" {
+            (1, "FTS5/BM25 repository index")
+        } else if base == "boundaries.yaml" || lower_path.ends_with("/boundaries.yaml") {
+            (2, "crate boundary rules")
+        } else if matches!(base.as_str(), "session.py" | "sessions.py") {
+            (3, "sessions/cookies")
         } else if base == "config.py" {
-            Some("config")
+            (4, "config")
         } else if base == "stdio.py" {
-            Some("stdio transport")
+            (5, "stdio transport")
         } else if base == "sse.py" {
-            Some("SSE transport")
+            (6, "SSE transport")
         } else if base.starts_with("streamable_http") && base.ends_with(".py") {
-            Some("HTTP transport")
+            (7, "HTTP transport")
         } else if base == "instructions.rs" {
-            Some("agent instruction writers")
+            (8, "agent instruction writers")
         } else if base == "web.rs" {
-            Some("local docs/wiki server")
+            (9, "local docs/wiki server")
         } else if base == "gate.rs" {
-            Some("quality/boundary gates")
+            (10, "quality/boundary gates")
+        } else if base == "ingestion.py" {
+            (11, "ingestion pipeline")
+        } else if base == "notebook.py" {
+            (12, "notebook conversion")
         } else {
-            None
+            continue;
         };
-        if let Some(label) = label {
-            let topic = format!("- {label} → `{path}`");
-            if seen_topics.insert(topic.clone()) {
-                topics.push(topic);
-            }
+        if seen_labels.insert(label) {
+            ranked.push((priority, format!("- {label} → `{path}`")));
         }
     }
-    topics.into_iter().take(MAX_TOPICS).collect()
+    ranked.sort_by_key(|(priority, _)| *priority);
+    ranked
+        .into_iter()
+        .take(MAX_TOPICS)
+        .map(|(_, line)| line)
+        .collect()
 }
 
 fn import_lines(indexed: &IndexedContent) -> Vec<String> {
@@ -225,7 +331,7 @@ fn is_stdlib_like(target: &str) -> bool {
 
 fn is_project_like(target: &str) -> bool {
     target.starts_with('.')
-        || ["flask", "gitingest", "mcp", "okf", "server", "werkzeug"]
+        || ["flask", "gitingest", "mcp", "okf", "repo_brief", "server", "werkzeug"]
             .iter()
             .any(|prefix| {
                 target == *prefix
@@ -240,7 +346,8 @@ fn assemble(
     hubs: &[String],
     topics: &[String],
     imports: &[String],
-    lessons: &[String],
+    decisions: &[String],
+    failures: &[String],
 ) -> Vec<String> {
     let mut lines = vec![
         "# Lobby".to_owned(),
@@ -273,10 +380,15 @@ fn assemble(
         lines.push("## Frequently imported names".to_owned());
         lines.extend_from_slice(imports);
     }
-    if !lessons.is_empty() {
+    if !decisions.is_empty() {
         lines.push(String::new());
-        lines.push("## Lessons (read if relevant)".to_owned());
-        lines.extend_from_slice(lessons);
+        lines.push("## Decisions (read if relevant)".to_owned());
+        lines.extend_from_slice(decisions);
+    }
+    if !failures.is_empty() {
+        lines.push(String::new());
+        lines.push("## Recent failures (auto)".to_owned());
+        lines.extend_from_slice(failures);
     }
 
     lines.push(String::new());
@@ -284,7 +396,7 @@ fn assemble(
     lines.push("1. Grep for the exact symbol or config key.".to_owned());
     lines.push("2. Open one hub file from above before broad exploration.".to_owned());
     lines.push(
-        "3. Skim `.brief-map/decisions/` lessons before repeating a known mistake.".to_owned(),
+        "3. Skim Decisions / Recent failures before repeating a known mistake.".to_owned(),
     );
     lines
 }

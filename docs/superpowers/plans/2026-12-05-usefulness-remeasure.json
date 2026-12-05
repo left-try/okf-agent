@@ -1,0 +1,289 @@
+﻿{
+    "generated_at":  "2026-12-05T13:20:26.9471674+06:00",
+    "cli":  "C:\\Users\\Ivan\\AppData\\Local\\Temp\\cursor-sandbox-cache\\f6b31d141f9399a257d2220fd6ff9019\\cargo-target\\release\\repo-brief.exe",
+    "metrics":  {
+                    "mode_a_hits":  8,
+                    "mode_c_hits":  10,
+                    "mode_c_strong":  10,
+                    "tasks":  10
+                },
+    "product_checks":  {
+                           "lobby_line_budget":  true,
+                           "decisions_section":  true,
+                           "failures_section_or_absent":  true,
+                           "topic_mcp":  true,
+                           "topic_fts":  true,
+                           "topic_boundaries":  true,
+                           "start_here_not_run_flood":  true
+                       },
+    "results":  [
+                    {
+                        "id":  "O1",
+                        "repo":  "repo-brief",
+                        "type":  "keyword",
+                        "prompt":  "Where is repo_brief.get_change_context implemented?",
+                        "mode_a":  {
+                                       "strength":  "hit",
+                                       "hit":  true,
+                                       "noise":  12,
+                                       "files":  [
+                                                     "crates/repo-brief-adapter-mcp/src/repository.rs"
+                                                 ],
+                                       "steps":  1
+                                   },
+                        "mode_c":  {
+                                       "strength":  "strong",
+                                       "files":  [
+                                                     "crates/repo-brief-adapter-mcp/src/repository.rs"
+                                                 ],
+                                       "noise":  0,
+                                       "hit":  true,
+                                       "lobby_lines":  35,
+                                       "steps":  1
+                                   },
+                        "winner":  "C"
+                    },
+                    {
+                        "id":  "O2",
+                        "repo":  "repo-brief",
+                        "type":  "keyword",
+                        "prompt":  "Where is repository FTS5/BM25 schema created?",
+                        "mode_a":  {
+                                       "strength":  "hit",
+                                       "hit":  true,
+                                       "noise":  14,
+                                       "files":  [
+                                                     "crates/repo-brief-adapter-sqlite/src/repository.rs"
+                                                 ],
+                                       "steps":  2
+                                   },
+                        "mode_c":  {
+                                       "strength":  "strong",
+                                       "files":  [
+                                                     "crates/repo-brief-adapter-sqlite/src/repository.rs"
+                                                 ],
+                                       "noise":  0,
+                                       "hit":  true,
+                                       "lobby_lines":  35,
+                                       "steps":  1
+                                   },
+                        "winner":  "C"
+                    },
+                    {
+                        "id":  "O3",
+                        "repo":  "repo-brief",
+                        "type":  "mixed",
+                        "prompt":  "Where are crate boundary rules defined/checked?",
+                        "mode_a":  {
+                                       "strength":  "hit",
+                                       "hit":  true,
+                                       "noise":  16,
+                                       "files":  [
+                                                     "crates/repo-brief-domain/src/gate.rs",
+                                                     "crates/repo-brief-application/src/gate.rs"
+                                                 ],
+                                       "steps":  2
+                                   },
+                        "mode_c":  {
+                                       "strength":  "strong",
+                                       "files":  [
+                                                     ".brief-map/boundaries.yaml",
+                                                     "crates/repo-brief-domain/src/gate.rs",
+                                                     "crates/repo-brief-application/src/gate.rs"
+                                                 ],
+                                       "noise":  0,
+                                       "hit":  true,
+                                       "lobby_lines":  35,
+                                       "steps":  1
+                                   },
+                        "winner":  "C"
+                    },
+                    {
+                        "id":  "O4",
+                        "repo":  "repo-brief",
+                        "type":  "fuzzy",
+                        "prompt":  "Where is the local docs/wiki HTTP server?",
+                        "mode_a":  {
+                                       "strength":  "miss",
+                                       "hit":  false,
+                                       "noise":  16,
+                                       "files":  [
+
+                                                 ],
+                                       "steps":  3
+                                   },
+                        "mode_c":  {
+                                       "strength":  "strong",
+                                       "files":  [
+                                                     "crates/repo-brief-adapter-fs/src/web.rs"
+                                                 ],
+                                       "noise":  0,
+                                       "hit":  true,
+                                       "lobby_lines":  35,
+                                       "steps":  1
+                                   },
+                        "winner":  "C"
+                    },
+                    {
+                        "id":  "O5",
+                        "repo":  "repo-brief",
+                        "type":  "fuzzy",
+                        "prompt":  "Where are agent instruction files written on init?",
+                        "mode_a":  {
+                                       "strength":  "hit",
+                                       "hit":  true,
+                                       "noise":  13,
+                                       "files":  [
+                                                     "crates/repo-brief-adapter-fs/src/instructions.rs"
+                                                 ],
+                                       "steps":  1
+                                   },
+                        "mode_c":  {
+                                       "strength":  "strong",
+                                       "files":  [
+                                                     "crates/repo-brief-adapter-fs/src/instructions.rs"
+                                                 ],
+                                       "noise":  0,
+                                       "hit":  true,
+                                       "lobby_lines":  35,
+                                       "steps":  1
+                                   },
+                        "winner":  "C"
+                    },
+                    {
+                        "id":  "O6",
+                        "repo":  "repo-brief",
+                        "type":  "durable",
+                        "prompt":  "New adapter crate: which deps allowed?",
+                        "mode_a":  {
+                                       "strength":  "miss",
+                                       "hit":  false,
+                                       "noise":  11,
+                                       "files":  [
+
+                                                 ],
+                                       "steps":  2
+                                   },
+                        "mode_c":  {
+                                       "strength":  "strong-policy",
+                                       "files":  [
+                                                     ".brief-map/boundaries.yaml"
+                                                 ],
+                                       "noise":  0,
+                                       "hit":  true,
+                                       "lobby_lines":  35,
+                                       "steps":  1
+                                   },
+                        "winner":  "C+policy"
+                    },
+                    {
+                        "id":  "E1",
+                        "repo":  "gitingest",
+                        "type":  "orientation",
+                        "prompt":  "CLI entrypoint?",
+                        "mode_a":  {
+                                       "strength":  "hit",
+                                       "hit":  true,
+                                       "noise":  3,
+                                       "files":  [
+                                                     "src/gitingest/__main__.py",
+                                                     "src/server/__main__.py"
+                                                 ],
+                                       "steps":  1
+                                   },
+                        "mode_c":  {
+                                       "strength":  "strong",
+                                       "files":  [
+                                                     "src/gitingest/__main__.py",
+                                                     "__main__.py"
+                                                 ],
+                                       "noise":  0,
+                                       "hit":  true,
+                                       "lobby_lines":  34,
+                                       "steps":  1
+                                   },
+                        "winner":  "C"
+                    },
+                    {
+                        "id":  "E2",
+                        "repo":  "flask",
+                        "type":  "keyword",
+                        "prompt":  "Where are URL routes registered?",
+                        "mode_a":  {
+                                       "strength":  "hit",
+                                       "hit":  true,
+                                       "noise":  20,
+                                       "files":  [
+                                                     "src/flask/app.py"
+                                                 ],
+                                       "steps":  1
+                                   },
+                        "mode_c":  {
+                                       "strength":  "strong",
+                                       "files":  [
+                                                     "src/flask/app.py"
+                                                 ],
+                                       "noise":  0,
+                                       "hit":  true,
+                                       "lobby_lines":  34,
+                                       "steps":  1
+                                   },
+                        "winner":  "C"
+                    },
+                    {
+                        "id":  "E3",
+                        "repo":  "flask",
+                        "type":  "fuzzy",
+                        "prompt":  "Where change session cookie defaults?",
+                        "mode_a":  {
+                                       "strength":  "hit",
+                                       "hit":  true,
+                                       "noise":  5,
+                                       "files":  [
+                                                     "src/flask/sessions.py"
+                                                 ],
+                                       "steps":  1
+                                   },
+                        "mode_c":  {
+                                       "strength":  "strong",
+                                       "files":  [
+                                                     "src/flask/sessions.py",
+                                                     "src/flask/config.py"
+                                                 ],
+                                       "noise":  0,
+                                       "hit":  true,
+                                       "lobby_lines":  34,
+                                       "steps":  1
+                                   },
+                        "winner":  "C"
+                    },
+                    {
+                        "id":  "E4",
+                        "repo":  "python-sdk",
+                        "type":  "orientation",
+                        "prompt":  "Server session / transport wiring?",
+                        "mode_a":  {
+                                       "strength":  "hit",
+                                       "hit":  true,
+                                       "noise":  23,
+                                       "files":  [
+                                                     "src/mcp/server/session.py"
+                                                 ],
+                                       "steps":  1
+                                   },
+                        "mode_c":  {
+                                       "strength":  "strong",
+                                       "files":  [
+                                                     "src/mcp/server/session.py",
+                                                     "src/mcp/server/stdio.py",
+                                                     "src/mcp/server/sse.py"
+                                                 ],
+                                       "noise":  0,
+                                       "hit":  true,
+                                       "lobby_lines":  38,
+                                       "steps":  1
+                                   },
+                        "winner":  "C"
+                    }
+                ]
+}

@@ -76,6 +76,7 @@ pub trait LifecycleFs {
         root: &Path,
         git_dir: Option<&Path>,
         workflow_profiles: bool,
+        with_hooks: bool,
     ) -> Result<InstallReport, Diagnostic>;
     fn validate_files(&self, root: &Path) -> Result<ValidationReport, Diagnostic>;
     fn facts_are_current(&self, _root: &Path, _facts: &DetectedFacts) -> Result<bool, Diagnostic> {
@@ -111,13 +112,27 @@ pub fn initialize(
     catalog: &impl SourceCatalog,
     index: &impl IndexStore,
 ) -> Result<InitReport, Diagnostic> {
+    initialize_with_options(root, profiles, false, fs, git, catalog, index)
+}
+
+pub fn initialize_with_options(
+    root: &Path,
+    profiles: &[String],
+    with_hooks: bool,
+    fs: &impl LifecycleFs,
+    git: &impl GitPort,
+    catalog: &impl SourceCatalog,
+    index: &impl IndexStore,
+) -> Result<InitReport, Diagnostic> {
     let created = fs.initialize_files(root, profiles)?;
     let index_report = repository_index::build(root, catalog, index)?;
     write_lobby_from_index(root, fs, index)?;
     let facts = catalog.detect(root)?;
     refresh_generated(root, &facts, fs)?;
     let git_dir = git.git_dir(root);
-    let installed = fs.install_adapters(root, git_dir.as_deref(), !profiles.is_empty())?;
+    let with_hooks = with_hooks || hooks_env_enabled();
+    let installed =
+        fs.install_adapters(root, git_dir.as_deref(), !profiles.is_empty(), with_hooks)?;
     Ok(InitReport {
         created,
         artifacts: installed.installed,
@@ -125,6 +140,13 @@ pub fn initialize(
         adapter_conflicts: installed.conflicts,
         docs: None,
     })
+}
+
+fn hooks_env_enabled() -> bool {
+    matches!(
+        std::env::var("REPO_BRIEF_INSTALL_HOOKS").as_deref(),
+        Ok("1") | Ok("true") | Ok("TRUE") | Ok("yes") | Ok("YES")
+    )
 }
 
 pub fn ensure_initialized(
@@ -139,7 +161,7 @@ pub fn ensure_initialized(
         refresh_generated(root, &facts, fs)?;
     }
     let git_dir = git.git_dir(root);
-    fs.install_adapters(root, git_dir.as_deref(), false)?;
+    fs.install_adapters(root, git_dir.as_deref(), false, false)?;
     Ok(())
 }
 
@@ -251,7 +273,18 @@ pub fn install(
     workflow_profiles: bool,
     fs: &impl LifecycleFs,
 ) -> Result<InstallReport, Diagnostic> {
-    fs.install_adapters(root, git_dir, workflow_profiles)
+    install_with_options(root, git_dir, workflow_profiles, false, fs)
+}
+
+pub fn install_with_options(
+    root: &Path,
+    git_dir: Option<&Path>,
+    workflow_profiles: bool,
+    with_hooks: bool,
+    fs: &impl LifecycleFs,
+) -> Result<InstallReport, Diagnostic> {
+    let with_hooks = with_hooks || hooks_env_enabled();
+    fs.install_adapters(root, git_dir, workflow_profiles, with_hooks)
 }
 
 pub fn install_codex_skill(
@@ -266,40 +299,61 @@ pub fn write_lobby_from_index(
     fs: &impl LifecycleFs,
     index: &impl IndexStore,
 ) -> Result<(), Diagnostic> {
-    let indexed = repository_index::indexed_content(root, index)?;
-    let lessons = load_lesson_bullets(root);
-    fs.write_lobby(root, &crate::lobby::render_with_lessons(&indexed, &lessons))
+    let mut indexed = repository_index::indexed_content(root, index)?;
+    // Curated policy files may not be in the source index; surface them as topics.
+    let boundaries = ".brief-map/boundaries.yaml";
+    if root.join(boundaries).is_file()
+        && !indexed
+            .documents
+            .iter()
+            .any(|doc| doc.path.replace('\\', "/") == boundaries)
+    {
+        indexed.documents.push(crate::repository_index::IndexedDocument {
+            path: boundaries.to_owned(),
+            content: String::new(),
+        });
+    }
+    crate::lessons::prune_auto_lessons(root, 12);
+    let lessons = load_lesson_buckets(root);
+    fs.write_lobby(
+        root,
+        &crate::lobby::render_with_lesson_buckets(&indexed, &lessons),
+    )
 }
 
-fn load_lesson_bullets(root: &Path) -> Vec<String> {
+fn load_lesson_buckets(root: &Path) -> crate::lobby::LessonBuckets {
     let dir = root.join(".brief-map/decisions");
     let Ok(entries) = std::fs::read_dir(&dir) else {
-        return Vec::new();
+        return crate::lobby::LessonBuckets::default();
     };
-    let mut files = entries
-        .flatten()
-        .filter_map(|entry| {
-            let name = entry.file_name().to_string_lossy().to_string();
-            if !name.ends_with(".md") {
-                return None;
-            }
-            let path = entry.path();
-            let title = std::fs::read_to_string(&path)
-                .ok()
-                .and_then(|body| {
-                    body.lines()
-                        .find_map(|line| line.strip_prefix("# ").map(str::to_owned))
-                })
-                .unwrap_or_else(|| name.trim_end_matches(".md").replace('-', " "));
-            Some((name, title))
-        })
-        .collect::<Vec<_>>();
-    files.sort_by(|left, right| right.0.cmp(&left.0));
-    files
-        .into_iter()
-        .take(5)
-        .map(|(name, title)| format!("- {title} → `.brief-map/decisions/{name}`"))
-        .collect()
+    let mut decisions = Vec::new();
+    let mut failures = Vec::new();
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if !name.ends_with(".md") {
+            continue;
+        }
+        let path = entry.path();
+        let title = std::fs::read_to_string(&path)
+            .ok()
+            .and_then(|body| {
+                body.lines()
+                    .find_map(|line| line.strip_prefix("# ").map(str::to_owned))
+            })
+            .unwrap_or_else(|| name.trim_end_matches(".md").replace('-', " "));
+        let bullet = format!("- {title} → `.brief-map/decisions/{name}`");
+        if name.starts_with("auto-") {
+            failures.push((name, bullet));
+        } else {
+            decisions.push((name, bullet));
+        }
+    }
+    decisions.sort_by(|left, right| right.0.cmp(&left.0));
+    failures.sort_by(|left, right| right.0.cmp(&left.0));
+    crate::lobby::LessonBuckets {
+        decisions: decisions.into_iter().map(|(_, bullet)| bullet).collect(),
+        failures: failures.into_iter().map(|(_, bullet)| bullet).collect(),
+    }
 }
 
 fn refresh_generated(

@@ -47,7 +47,38 @@ pub fn maybe_record_failure_lesson(
     if std::fs::write(&target, content).is_err() {
         return None;
     }
+    prune_auto_lessons(root, 12);
     Some(relative)
+}
+
+/// Keep only the newest `keep` auto-*.md failure lessons.
+pub fn prune_auto_lessons(root: &Path, keep: usize) {
+    let dir = root.join(".brief-map/decisions");
+    let Ok(entries) = std::fs::read_dir(&dir) else {
+        return;
+    };
+    let mut autos = entries
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if !name.starts_with("auto-") || !name.ends_with(".md") {
+                return None;
+            }
+            let path = entry.path();
+            let modified = entry
+                .metadata()
+                .and_then(|meta| meta.modified())
+                .ok()?;
+            Some((modified, path))
+        })
+        .collect::<Vec<_>>();
+    if autos.len() <= keep {
+        return;
+    }
+    autos.sort_by(|left, right| right.0.cmp(&left.0));
+    for (_, path) in autos.into_iter().skip(keep) {
+        let _ = std::fs::remove_file(path);
+    }
 }
 
 fn fingerprint(errors: &[String]) -> String {

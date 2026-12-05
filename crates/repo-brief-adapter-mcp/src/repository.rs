@@ -354,17 +354,27 @@ fn list_decision_lessons(root: &Path) -> Vec<Value> {
                 .lines()
                 .find_map(|line| line.strip_prefix("# ").map(str::to_owned))
                 .unwrap_or_else(|| name.trim_end_matches(".md").to_owned());
+            let kind = if name.starts_with("auto-") {
+                "failure"
+            } else {
+                "decision"
+            };
             Some(json!({
                 "path": format!(".brief-map/decisions/{name}"),
                 "title": title,
+                "kind": kind,
             }))
         })
         .collect::<Vec<_>>();
     lessons.sort_by(|left, right| {
-        right["path"]
-            .as_str()
-            .unwrap_or_default()
-            .cmp(left["path"].as_str().unwrap_or_default())
+        let left_kind = left["kind"].as_str().unwrap_or_default();
+        let right_kind = right["kind"].as_str().unwrap_or_default();
+        left_kind.cmp(right_kind).then_with(|| {
+            right["path"]
+                .as_str()
+                .unwrap_or_default()
+                .cmp(left["path"].as_str().unwrap_or_default())
+        })
     });
     lessons.truncate(8);
     lessons

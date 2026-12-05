@@ -1,4 +1,6 @@
-use repo_brief_application::lobby::{is_noise_path, render, render_with_lessons};
+use repo_brief_application::lobby::{
+    is_noise_path, render, render_with_lesson_buckets, render_with_lessons, LessonBuckets,
+};
 use repo_brief_application::repository_index::{
     ImportEdge, IndexedContent, IndexedDocument, IndexedSymbol,
 };
@@ -81,13 +83,99 @@ fn lobby_includes_lessons_section_when_provided() {
         &IndexedContent::default(),
         &["- Example lesson → `.brief-map/decisions/example.md`".into()],
     );
-    assert!(text.contains("## Lessons (read if relevant)"), "{text}");
+    assert!(text.contains("## Decisions (read if relevant)"), "{text}");
     assert!(text.contains("Example lesson"), "{text}");
     assert!(
-        text.contains("Skim `.brief-map/decisions/` lessons"),
+        text.contains("Skim Decisions / Recent failures"),
         "{text}"
     );
     assert!(text.lines().count() <= 45, "{text}");
+}
+
+#[test]
+fn lobby_splits_decisions_and_auto_failures() {
+    let text = render_with_lesson_buckets(
+        &IndexedContent::default(),
+        &LessonBuckets {
+            decisions: vec!["- Curated → `.brief-map/decisions/a.md`".into()],
+            failures: vec!["- Auto lesson: validate failed → `.brief-map/decisions/auto-validate-1.md`".into()],
+        },
+    );
+    assert!(text.contains("## Decisions (read if relevant)"), "{text}");
+    assert!(text.contains("## Recent failures (auto)"), "{text}");
+    assert!(text.contains("Curated"), "{text}");
+    assert!(text.contains("auto-validate-1.md"), "{text}");
+}
+
+#[test]
+fn lobby_topic_hints_cover_mcp_fts_and_boundaries() {
+    let indexed = IndexedContent {
+        documents: vec![
+            IndexedDocument {
+                path: ".brief-map/boundaries.yaml".into(),
+                content: String::new(),
+            },
+            IndexedDocument {
+                path: "crates/repo-brief-adapter-mcp/src/repository.rs".into(),
+                content: String::new(),
+            },
+            IndexedDocument {
+                path: "crates/repo-brief-adapter-sqlite/src/repository.rs".into(),
+                content: String::new(),
+            },
+        ],
+        symbols: vec![
+            IndexedSymbol {
+                name: "get_change_context".into(),
+                path: "crates/repo-brief-adapter-mcp/src/repository.rs".into(),
+            },
+            IndexedSymbol {
+                name: "rebuild".into(),
+                path: "crates/repo-brief-adapter-sqlite/src/repository.rs".into(),
+            },
+        ],
+        ..IndexedContent::default()
+    };
+    let text = render(&indexed);
+    assert!(text.contains("MCP get_change_context"), "{text}");
+    assert!(text.contains("FTS5/BM25"), "{text}");
+    assert!(text.contains("crate boundary rules"), "{text}");
+}
+
+#[test]
+fn lobby_dedupes_command_run_flood() {
+    let indexed = IndexedContent {
+        symbols: vec![
+            IndexedSymbol {
+                name: "main".into(),
+                path: "crates/repo-brief-cli/src/main.rs".into(),
+            },
+            IndexedSymbol {
+                name: "run".into(),
+                path: "crates/repo-brief-cli/src/commands.rs".into(),
+            },
+            IndexedSymbol {
+                name: "run".into(),
+                path: "crates/repo-brief-cli/src/commands/bundle.rs".into(),
+            },
+            IndexedSymbol {
+                name: "run".into(),
+                path: "crates/repo-brief-cli/src/commands/docs.rs".into(),
+            },
+            IndexedSymbol {
+                name: "run".into(),
+                path: "crates/repo-brief-cli/src/commands/index.rs".into(),
+            },
+        ],
+        ..IndexedContent::default()
+    };
+    let text = render(&indexed);
+    let run_lines = text
+        .lines()
+        .filter(|line| line.contains("`run` in `crates/repo-brief-cli"))
+        .count();
+    assert!(run_lines <= 1, "run flood still present:\n{text}");
+    assert!(text.contains("`main` in `crates/repo-brief-cli/src/main.rs`"), "{text}");
 }
 
 #[test]
