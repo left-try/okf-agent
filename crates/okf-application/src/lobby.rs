@@ -58,16 +58,18 @@ fn entry_lines(indexed: &IndexedContent) -> Vec<String> {
                 "__main__.py" | "main.rs" | "cli.py" | "main.py"
             );
             (interesting_symbol || interesting_file).then(|| {
-                let rank = if basename == "__main__.py" {
+                let semantic_rank = if basename == "__main__.py" {
                     0
-                } else if path.starts_with("src/") || path.starts_with("crates/") {
+                } else if symbol.name == "create_app" {
                     1
                 } else if symbol.name == "main" {
                     2
                 } else {
                     3
                 };
-                (rank, path, symbol.name.clone())
+                let preferred_root =
+                    usize::from(!path.starts_with("src/") && !path.starts_with("crates/"));
+                (semantic_rank, preferred_root, path, symbol.name.clone())
             })
         })
         .collect::<Vec<_>>();
@@ -76,7 +78,7 @@ fn entry_lines(indexed: &IndexedContent) -> Vec<String> {
     entries
         .into_iter()
         .take(MAX_ENTRIES)
-        .map(|(_, path, symbol)| format!("- `{symbol}` in `{path}`"))
+        .map(|(_, _, path, symbol)| format!("- `{symbol}` in `{path}`"))
         .collect()
 }
 

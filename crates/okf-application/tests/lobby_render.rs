@@ -128,3 +128,25 @@ fn entry_ranking_prefers_src_or_crates_for_equal_ranked_entries() {
     let other = text.find("aaa/run.rs").expect("other entry");
     assert!(preferred < other, "{text}");
 }
+
+#[test]
+fn entry_ranking_preserves_semantic_order_within_preferred_roots() {
+    let indexed = IndexedContent {
+        symbols: vec![
+            IndexedSymbol {
+                name: "run".into(),
+                path: "src/a/run.rs".into(),
+            },
+            IndexedSymbol {
+                name: "create_app".into(),
+                path: "src/b/app.py".into(),
+            },
+        ],
+        ..IndexedContent::default()
+    };
+
+    let text = render(&indexed);
+    let create_app = text.find("src/b/app.py").expect("create_app entry");
+    let run = text.find("src/a/run.rs").expect("run entry");
+    assert!(create_app < run, "{text}");
+}
