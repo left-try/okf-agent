@@ -68,7 +68,7 @@ pub fn prune_auto_lessons(root: &Path, keep: usize) {
     if autos.len() <= keep {
         return;
     }
-    autos.sort_by(|left, right| right.0.cmp(&left.0));
+    autos.sort_by_key(|left| std::cmp::Reverse(left.0));
     for (_, path) in autos.into_iter().skip(keep) {
         let _ = std::fs::remove_file(path);
     }

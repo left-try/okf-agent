@@ -87,62 +87,126 @@ pub fn render_with_options(
     let mut decisions = lessons
         .decisions
         .iter()
-        .cloned()
         .take(MAX_DECISIONS)
+        .cloned()
         .collect::<Vec<_>>();
     let mut failures = lessons
         .failures
         .iter()
-        .cloned()
         .take(MAX_FAILURES)
+        .cloned()
         .collect::<Vec<_>>();
     let active = options.active_task.clone();
     let mut symbols = symbol_lines(indexed, &hub_scores, options.map_tokens);
 
-    let mut lines = assemble(
-        &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
-    );
+    let mut lines = assemble(LobbyParts {
+        entries: &entries,
+        hubs: &hubs,
+        topics: &topics,
+        imports: &imports,
+        symbols: &symbols,
+        active: &active,
+        decisions: &decisions,
+        failures: &failures,
+        focus: &focus,
+    });
     if lines.len() > MAX_LINES {
         imports.clear();
-        lines = assemble(
-            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
-        );
+        lines = assemble(LobbyParts {
+            entries: &entries,
+            hubs: &hubs,
+            topics: &topics,
+            imports: &imports,
+            symbols: &symbols,
+            active: &active,
+            decisions: &decisions,
+            failures: &failures,
+            focus: &focus,
+        });
     }
     while lines.len() > MAX_LINES && symbols.len() > 2 {
         symbols.pop();
-        lines = assemble(
-            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
-        );
+        lines = assemble(LobbyParts {
+            entries: &entries,
+            hubs: &hubs,
+            topics: &topics,
+            imports: &imports,
+            symbols: &symbols,
+            active: &active,
+            decisions: &decisions,
+            failures: &failures,
+            focus: &focus,
+        });
     }
     while lines.len() > MAX_LINES && !entries.is_empty() {
         entries.pop();
-        lines = assemble(
-            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
-        );
+        lines = assemble(LobbyParts {
+            entries: &entries,
+            hubs: &hubs,
+            topics: &topics,
+            imports: &imports,
+            symbols: &symbols,
+            active: &active,
+            decisions: &decisions,
+            failures: &failures,
+            focus: &focus,
+        });
     }
     while lines.len() > MAX_LINES && !hubs.is_empty() {
         hubs.pop();
-        lines = assemble(
-            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
-        );
+        lines = assemble(LobbyParts {
+            entries: &entries,
+            hubs: &hubs,
+            topics: &topics,
+            imports: &imports,
+            symbols: &symbols,
+            active: &active,
+            decisions: &decisions,
+            failures: &failures,
+            focus: &focus,
+        });
     }
     while lines.len() > MAX_LINES && failures.len() > 1 {
         failures.pop();
-        lines = assemble(
-            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
-        );
+        lines = assemble(LobbyParts {
+            entries: &entries,
+            hubs: &hubs,
+            topics: &topics,
+            imports: &imports,
+            symbols: &symbols,
+            active: &active,
+            decisions: &decisions,
+            failures: &failures,
+            focus: &focus,
+        });
     }
     while lines.len() > MAX_LINES && decisions.len() > 1 {
         decisions.pop();
-        lines = assemble(
-            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
-        );
+        lines = assemble(LobbyParts {
+            entries: &entries,
+            hubs: &hubs,
+            topics: &topics,
+            imports: &imports,
+            symbols: &symbols,
+            active: &active,
+            decisions: &decisions,
+            failures: &failures,
+            focus: &focus,
+        });
     }
     while lines.len() > MAX_LINES && !symbols.is_empty() {
         symbols.pop();
-        lines = assemble(
-            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
-        );
+        lines = assemble(LobbyParts {
+            entries: &entries,
+            hubs: &hubs,
+            topics: &topics,
+            imports: &imports,
+            symbols: &symbols,
+            active: &active,
+            decisions: &decisions,
+            failures: &failures,
+            focus: &focus,
+        });
     }
 
     format!("{}\n", lines.join("\n"))
@@ -491,17 +555,30 @@ fn is_project_like(target: &str) -> bool {
         })
 }
 
-fn assemble(
-    entries: &[String],
-    hubs: &[String],
-    topics: &[String],
-    imports: &[String],
-    symbols: &[String],
-    active: &[String],
-    decisions: &[String],
-    failures: &[String],
-    focus: &[String],
-) -> Vec<String> {
+struct LobbyParts<'a> {
+    entries: &'a [String],
+    hubs: &'a [String],
+    topics: &'a [String],
+    imports: &'a [String],
+    symbols: &'a [String],
+    active: &'a [String],
+    decisions: &'a [String],
+    failures: &'a [String],
+    focus: &'a [String],
+}
+
+fn assemble(parts: LobbyParts<'_>) -> Vec<String> {
+    let LobbyParts {
+        entries,
+        hubs,
+        topics,
+        imports,
+        symbols,
+        active,
+        decisions,
+        failures,
+        focus,
+    } = parts;
     let mut lines = vec![
         "# Lobby".to_owned(),
         String::new(),
