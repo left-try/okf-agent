@@ -138,6 +138,17 @@ impl LifecycleFs for FsLifecycle {
                 );
             }
         }
+        let architecture = root.join(".okf/architecture/index.md");
+        if architecture.is_file()
+            && fs::read_to_string(&architecture)
+                .unwrap_or_default()
+                .contains("Record architectural constraints here.")
+        {
+            report.warnings.push(
+                ".okf/architecture/index.md curated constraints are unset; replace the placeholder"
+                    .to_owned(),
+            );
+        }
         let config = root.join(".okf/workflows/config.json");
         if config.exists() {
             match crate::load_workflow_policy(&root) {

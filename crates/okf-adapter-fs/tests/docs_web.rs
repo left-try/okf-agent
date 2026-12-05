@@ -39,6 +39,7 @@ fn temp() -> std::path::PathBuf {
 fn empty_index_build_is_deterministic_and_check_is_read_only() {
     let root = temp();
     fs::write(root.join(".okf/manifest.yaml"), "schema_version: 1\n").unwrap();
+    fs::write(root.join(".okf/lobby.md"), "# Repository Lobby\n").unwrap();
     let first = build(&root, None, &IndexedContent::default(), &Catalog).unwrap();
     let manifest_path = root.join(".okf-index/site/manifest.json");
     let before = fs::read(&manifest_path).unwrap();
@@ -53,6 +54,9 @@ fn empty_index_build_is_deterministic_and_check_is_read_only() {
     );
     let json: Value = serde_json::from_slice(&before).unwrap();
     assert!(json["outputs"]["index.md"].is_string());
+    let index = fs::read_to_string(root.join(".okf-index/site/index.md")).unwrap();
+    assert!(index.contains("Agents should start with [`.okf/lobby.md`]"));
+    assert!(index.contains("[Code Map](code-map.md)"));
     fs::remove_dir_all(root).unwrap();
 }
 

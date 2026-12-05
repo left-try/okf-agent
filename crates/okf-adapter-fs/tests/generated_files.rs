@@ -180,3 +180,24 @@ fn validation_reports_bad_manifest_and_links_that_escape_the_root() {
             .any(|error| error.contains("escapes repository"))
     );
 }
+
+#[test]
+fn validation_warns_when_curated_architecture_constraints_are_unset() {
+    let scratch = Scratch::new();
+    templates::initialize(&scratch.0, &[]).unwrap();
+    fs::write(scratch.0.join(".okf/lobby.md"), "# Repository Lobby\n").unwrap();
+
+    let report = okf_adapter_fs::lifecycle::FsLifecycle
+        .validate_files(&scratch.0)
+        .unwrap();
+
+    assert!(report.ok, "{:?}", report.errors);
+    assert!(
+        report
+            .warnings
+            .iter()
+            .any(|warning| warning.contains("curated constraints are unset")),
+        "{:?}",
+        report.warnings
+    );
+}

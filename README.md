@@ -2,6 +2,13 @@
 
 `okf-agent` gives coding agents a repository-owned knowledge bundle in `.okf/` and a rebuildable local index in `.okf-index/`. It makes the same lifecycle available to Codex, Claude Code, Cursor, Gemini CLI, and any agent that follows repository instructions: retrieve context before a change, update knowledge after it, and validate before completion.
 
+## Start with the Lobby
+
+Agents should read `.okf/lobby.md` first for a compact orientation to the repository.
+Use curated `.okf/` pages for intent and constraints, then search code within the relevant neighborhood.
+The generated `code-map.md` remains available as a deeper inventory for humans and exhaustive lookup.
+See the [before/after stories](docs/superpowers/plans/2026-12-05-before-after-stories.md) for concrete lobby-first examples.
+
 ## Install
 
 The supported `okf-agent` CLI is the Rust binary. Install it from the repository with a Rust toolchain:
