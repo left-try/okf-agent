@@ -1,4 +1,5 @@
-﻿# Generate a Mode C lobby (<= ~40 lines) from an OKF SQLite index.
+﻿# Generate a Mode C lobby (<= 45 lines) from an OKF SQLite index.
+# Prototype/eval smoke helper only — product path is Rust lobby::render.
 # Usage: powershell -File gen-lobby.ps1 -RepoRoot <path> [-OutFile <path>]
 
 param(
@@ -25,6 +26,10 @@ function Is-NoisePath([string]$path) {
     return $p -match '(^|/)\.worktrees/|(^|/)tests?/|(^|/)examples?/|(^|/)benches?/|(^|/)docs/'
 }
 
+function Get-Basename([string]$path) {
+    return (Split-Path $path -Leaf)
+}
+
 $name = Split-Path $RepoRoot -Leaf
 
 $fanOutRaw = @(Invoke-Sql @"
@@ -48,30 +53,38 @@ $entryRaw = @(Invoke-Sql @"
 SELECT path, name FROM symbols
 ORDER BY path, name;
 "@)
-$entryRank = @{
-    '__main__.py' = 0
-    'main.rs'     = 1
-    'cli.py'      = 2
-    'app.py'      = 3
-    'main.py'     = 4
-}
-$entries = foreach ($row in $entryRaw) {
+$interestingSymbols = New-Object System.Collections.Generic.List[object]
+$pathsWithInteresting = @{}
+$syntheticByPath = @{}
+foreach ($row in $entryRaw) {
     if (-not $row) { continue }
     $parts = $row -split "`t", 2
     if ($parts.Count -lt 2) { continue }
     $path = $parts[0]; $sym = $parts[1]
     if (Is-NoisePath $path) { continue }
-    $base = Split-Path $path -Leaf
-    $interesting =
-        $sym -in @('main', 'cli', 'app', 'create_app', 'run') -or
-        $base -in @('__main__.py', 'main.rs', 'cli.py', 'main.py')
-    if (-not $interesting) { continue }
-    $rank = 50
-    if ($entryRank.ContainsKey($base)) { $rank = $entryRank[$base] }
-    if ($sym -eq 'create_app' -and $path -match '^src/') { $rank = 2 }
-    [pscustomobject]@{ Path = $path; Sym = $sym; Rank = $rank }
+    $base = (Get-Basename $path).ToLowerInvariant()
+    $interestingSymbol = $sym -in @('main', 'cli', 'app', 'create_app', 'run')
+    $interestingFile = $base -in @('__main__.py', 'main.rs', 'cli.py', 'main.py')
+    $preferredRoot = if ($path -match '^(src|crates)/') { 0 } else { 1 }
+    if ($interestingSymbol) {
+        $rank = 3
+        if ($base -eq '__main__.py') { $rank = 0 }
+        elseif ($sym -eq 'create_app') { $rank = 1 }
+        elseif ($sym -eq 'main') { $rank = 2 }
+        $interestingSymbols.Add([pscustomobject]@{ Path = $path; Sym = $sym; Rank = $rank; Preferred = $preferredRoot })
+        $pathsWithInteresting[$path] = $true
+    }
+    elseif ($interestingFile -and -not $syntheticByPath.ContainsKey($path)) {
+        $rank = if ($base -eq '__main__.py') { 0 } else { 4 }
+        $syntheticByPath[$path] = [pscustomobject]@{ Path = $path; Sym = $base; Rank = $rank; Preferred = $preferredRoot }
+    }
 }
-$entries = @($entries | Sort-Object Rank, Path | Select-Object -First 8)
+foreach ($path in @($syntheticByPath.Keys)) {
+    if (-not $pathsWithInteresting.ContainsKey($path)) {
+        $interestingSymbols.Add($syntheticByPath[$path])
+    }
+}
+$entries = @($interestingSymbols | Sort-Object Rank, Preferred, Path, Sym | Select-Object -First 8)
 
 $internalRaw = @(Invoke-Sql @"
 SELECT target, COUNT(*) AS c
@@ -88,20 +101,18 @@ $internal = foreach ($row in $internalRaw) {
     if (-not $row) { continue }
     $parts = $row -split "`t", 2
     if ($parts.Count -lt 2) { continue }
-    # Prefer project-ish dotted names
     if ($parts[0] -match '^(flask|gitingest|mcp|okf|server|werkzeug)\b' -or $parts[0] -match '^\.') {
         [pscustomobject]@{ Name = $parts[0]; Count = [int]$parts[1] }
     }
 }
 $internal = @($internal | Select-Object -First 8)
 
-# Topic hints from filenames present in documents/symbols
 $topicFiles = @(Invoke-Sql "SELECT DISTINCT path FROM symbols ORDER BY path;")
 $topics = New-Object System.Collections.Generic.List[string]
 foreach ($path in $topicFiles) {
     if (-not $path) { continue }
     if (Is-NoisePath $path) { continue }
-    $base = (Split-Path $path -Leaf).ToLowerInvariant()
+    $base = (Get-Basename $path).ToLowerInvariant()
     $rel = $path.Replace('\', '/')
     switch -Regex ($base) {
         '^sessions?\.py$' { $topics.Add("sessions/cookies → ``$rel``") }
@@ -117,49 +128,86 @@ foreach ($path in $topicFiles) {
 }
 $topics = @($topics | Select-Object -Unique | Select-Object -First 6)
 
-$lines = New-Object System.Collections.Generic.List[string]
-$lines.Add("# Lobby — $name")
-$lines.Add("")
-$lines.Add("Short orientation map for agents. Prefer this over dumping the whole index.")
-$lines.Add("")
-$lines.Add("## Start here")
-if ($entries.Count -eq 0) {
-    $lines.Add("- (no obvious entry symbols indexed)")
-} else {
-    foreach ($e in $entries) {
-        $lines.Add("- ``$($e.Sym)`` in ``$($e.Path)``")
+function Build-LobbyLines {
+    param(
+        [AllowEmptyCollection()][object[]]$EntryList,
+        [AllowEmptyCollection()][object[]]$HubList,
+        [AllowEmptyCollection()][object[]]$TopicList,
+        [AllowEmptyCollection()][object[]]$ImportList
+    )
+    $built = New-Object System.Collections.Generic.List[string]
+    [void]$built.Add("# Lobby — $name")
+    [void]$built.Add("")
+    [void]$built.Add("Short orientation map for agents. Prefer this over dumping the whole index.")
+    [void]$built.Add("")
+    [void]$built.Add("## Start here")
+    if (@($EntryList).Count -eq 0) {
+        [void]$built.Add("- (no obvious entry symbols indexed)")
+    } else {
+        foreach ($e in $EntryList) {
+            [void]$built.Add("- ``$($e.Sym)`` in ``$($e.Path)``")
+        }
     }
-}
-$lines.Add("")
-$lines.Add("## High fan-out files (likely hubs)")
-if ($fanOut.Count -eq 0) {
-    $lines.Add("- (no src/crates hubs)")
-} else {
-    foreach ($f in $fanOut) {
-        $lines.Add("- $($f.Path) (imports $($f.Count))")
+    [void]$built.Add("")
+    [void]$built.Add("## High fan-out files (likely hubs)")
+    if (@($HubList).Count -eq 0) {
+        [void]$built.Add("- (no src/crates hubs)")
+    } else {
+        foreach ($f in $HubList) {
+            [void]$built.Add("- $($f.Path) (imports $($f.Count))")
+        }
     }
-}
-if ($topics.Count -gt 0) {
-    $lines.Add("")
-    $lines.Add("## Topic hints")
-    foreach ($t in $topics) { $lines.Add("- $t") }
-}
-if ($internal.Count -gt 0) {
-    $lines.Add("")
-    $lines.Add("## Frequently imported names")
-    foreach ($i in $internal) {
-        $lines.Add("- $($i.Name) ×$($i.Count)")
+    if (@($TopicList).Count -gt 0) {
+        [void]$built.Add("")
+        [void]$built.Add("## Topic hints")
+        foreach ($t in $TopicList) { [void]$built.Add("- $t") }
     }
+    if (@($ImportList).Count -gt 0) {
+        [void]$built.Add("")
+        [void]$built.Add("## Frequently imported names")
+        foreach ($i in $ImportList) {
+            [void]$built.Add("- $($i.Name) ×$($i.Count)")
+        }
+    }
+    [void]$built.Add("")
+    [void]$built.Add("## How to search next")
+    [void]$built.Add("1. Grep for the exact symbol or config key.")
+    [void]$built.Add("2. Open one hub file from above before broad exploration.")
+    [void]$built.Add("3. Do not trust empty curated stubs; add lessons only when durable.")
+    [void]$built.Add("")
+    return $built
 }
-$lines.Add("")
-$lines.Add("## How to search next")
-$lines.Add("1. Grep for the exact symbol or config key.")
-$lines.Add("2. Open one hub file from above before broad exploration.")
-$lines.Add("3. Do not trust empty curated stubs; add lessons only when durable.")
-$lines.Add("")
+
+$entryList = [System.Collections.Generic.List[object]]::new()
+foreach ($e in @($entries)) { [void]$entryList.Add($e) }
+$hubList = [System.Collections.Generic.List[object]]::new()
+foreach ($f in @($fanOut)) { [void]$hubList.Add($f) }
+$topicList = @($topics)
+$importList = [System.Collections.Generic.List[object]]::new()
+foreach ($i in @($internal)) { [void]$importList.Add($i) }
+
+$lines = Build-LobbyLines -EntryList $entryList.ToArray() -HubList $hubList.ToArray() -TopicList $topicList -ImportList $importList.ToArray()
+
+# Hard-cap ≤45 lines: drop Frequently imported first, then trim entries/hubs.
+if ($lines.Count -gt 45) {
+    $importList.Clear()
+    $lines = Build-LobbyLines -EntryList $entryList.ToArray() -HubList $hubList.ToArray() -TopicList $topicList -ImportList @()
+}
+while ($lines.Count -gt 45 -and $entryList.Count -gt 0) {
+    $entryList.RemoveAt($entryList.Count - 1)
+    $lines = Build-LobbyLines -EntryList $entryList.ToArray() -HubList $hubList.ToArray() -TopicList $topicList -ImportList $importList.ToArray()
+}
+while ($lines.Count -gt 45 -and $hubList.Count -gt 0) {
+    $hubList.RemoveAt($hubList.Count - 1)
+    $lines = Build-LobbyLines -EntryList $entryList.ToArray() -HubList $hubList.ToArray() -TopicList $topicList -ImportList $importList.ToArray()
+}
+
+if ($lines.Count -gt 45) {
+    throw "Lobby still exceeds 45 lines after trimming ($($lines.Count))"
+}
 
 $dir = Split-Path $OutFile -Parent
 if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
-($lines -join "`n") + "`n" | Set-Content -Path $OutFile -Encoding utf8
+($lines -join "`n") | Set-Content -Path $OutFile -Encoding utf8
 Write-Output "Wrote $OutFile ($($lines.Count) lines)"
 Get-Content $OutFile

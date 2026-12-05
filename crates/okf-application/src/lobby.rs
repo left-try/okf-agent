@@ -42,37 +42,55 @@ pub fn render(indexed: &IndexedContent) -> String {
 }
 
 fn entry_lines(indexed: &IndexedContent) -> Vec<String> {
-    let mut entries = indexed
-        .symbols
-        .iter()
-        .filter(|symbol| !is_noise_path(&symbol.path))
-        .filter_map(|symbol| {
-            let path = normalize_path(&symbol.path);
-            let basename = basename(&path).to_ascii_lowercase();
-            let interesting_symbol = matches!(
-                symbol.name.as_str(),
-                "main" | "cli" | "app" | "create_app" | "run"
-            );
-            let interesting_file = matches!(
-                basename.as_str(),
-                "__main__.py" | "main.rs" | "cli.py" | "main.py"
-            );
-            (interesting_symbol || interesting_file).then(|| {
-                let semantic_rank = if basename == "__main__.py" {
-                    0
-                } else if symbol.name == "create_app" {
-                    1
-                } else if symbol.name == "main" {
-                    2
-                } else {
-                    3
-                };
-                let preferred_root =
-                    usize::from(!path.starts_with("src/") && !path.starts_with("crates/"));
-                (semantic_rank, preferred_root, path, symbol.name.clone())
-            })
-        })
-        .collect::<Vec<_>>();
+    let mut entries = Vec::new();
+    let mut paths_with_interesting_symbol = BTreeSet::new();
+    let mut synthetic_by_path = BTreeMap::<String, (usize, usize, String)>::new();
+
+    for symbol in &indexed.symbols {
+        if is_noise_path(&symbol.path) {
+            continue;
+        }
+        let path = normalize_path(&symbol.path);
+        let file_name = basename(&path).to_ascii_lowercase();
+        let interesting_symbol = matches!(
+            symbol.name.as_str(),
+            "main" | "cli" | "app" | "create_app" | "run"
+        );
+        let interesting_file = matches!(
+            file_name.as_str(),
+            "__main__.py" | "main.rs" | "cli.py" | "main.py"
+        );
+        let preferred_root =
+            usize::from(!path.starts_with("src/") && !path.starts_with("crates/"));
+
+        if interesting_symbol {
+            let semantic_rank = if file_name == "__main__.py" {
+                0
+            } else if symbol.name == "create_app" {
+                1
+            } else if symbol.name == "main" {
+                2
+            } else {
+                3
+            };
+            paths_with_interesting_symbol.insert(path.clone());
+            entries.push((semantic_rank, preferred_root, path, symbol.name.clone()));
+        } else if interesting_file {
+            let semantic_rank = if file_name == "__main__.py" { 0 } else { 4 };
+            synthetic_by_path.entry(path).or_insert((
+                semantic_rank,
+                preferred_root,
+                file_name,
+            ));
+        }
+    }
+
+    for (path, (semantic_rank, preferred_root, file_name)) in synthetic_by_path {
+        if !paths_with_interesting_symbol.contains(&path) {
+            entries.push((semantic_rank, preferred_root, path, file_name));
+        }
+    }
+
     entries.sort();
     entries.dedup();
     entries
