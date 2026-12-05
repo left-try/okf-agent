@@ -437,3 +437,30 @@ fn utc_stamp(time: std::time::SystemTime) -> String {
     year += i64::from(month <= 2);
     format!("{year:04}{month:02}{day:02}-{hour:02}{minute:02}{second:02}")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn write_lobby_fully_overwrites_existing_content() {
+        let root = std::env::temp_dir().join(format!("okf-lobby-overwrite-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let lifecycle = FsLifecycle;
+
+        lifecycle
+            .write_lobby(&root, "# Old lobby\n\nstale content\n")
+            .unwrap();
+        lifecycle
+            .write_lobby(&root, "# New lobby\n\nfresh content\n")
+            .unwrap();
+
+        let lobby = fs::read_to_string(root.join(".okf/lobby.md")).unwrap();
+        assert_eq!(lobby, "# New lobby\n\nfresh content\n");
+        assert!(!lobby.contains("Old lobby"));
+        assert!(!lobby.contains("stale content"));
+
+        let _ = fs::remove_dir_all(root);
+    }
+}
