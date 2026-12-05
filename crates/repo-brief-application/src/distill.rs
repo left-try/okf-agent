@@ -317,7 +317,7 @@ pub fn run_context(
     summary.push('\n');
 
     if !recent_decisions.is_empty() {
-        summary.push_str("## Architecture Decision Records (ADRs)\n");
+        summary.push_str("## Lessons / decisions\n");
         for dec in &recent_decisions {
             summary.push_str(&format!("- `.brief-map/decisions/{dec}`\n"));
         }
@@ -326,11 +326,14 @@ pub fn run_context(
 
     summary.push_str("## Guidance for AI Agents\n");
     summary.push_str(
-        "1. Check `.brief-map/boundaries.yaml` and `.brief-map/domains/` before planning new features.\n",
+        "1. Read `.brief-map/lobby.md`, then skim `.brief-map/decisions/` before repeating known mistakes.\n",
     );
-    summary.push_str("2. Run `repo-brief update .` after modifying source files.\n");
     summary.push_str(
-        "3. Run `repo-brief validate .` and `repo-brief gate .` before concluding your work.\n",
+        "2. Check `.brief-map/boundaries.yaml` before planning features that cross modules.\n",
+    );
+    summary.push_str("3. Run `repo-brief update .` after modifying source files.\n");
+    summary.push_str(
+        "4. Run `repo-brief validate .` and `repo-brief gate .` before concluding your work.\n",
     );
 
     Ok(ContextCapsule {

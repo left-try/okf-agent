@@ -7,6 +7,7 @@ const MAX_ENTRIES: usize = 8;
 const MAX_HUBS: usize = 8;
 const MAX_TOPICS: usize = 6;
 const MAX_IMPORTS: usize = 8;
+const MAX_LESSONS: usize = 5;
 
 pub fn is_noise_path(path: &str) -> bool {
     let path = path.replace('\\', "/").to_ascii_lowercase();
@@ -19,23 +20,33 @@ pub fn is_noise_path(path: &str) -> bool {
 }
 
 pub fn render(indexed: &IndexedContent) -> String {
+    render_with_lessons(indexed, &[])
+}
+
+/// `lessons` are short bullets like `- title → \`.brief-map/decisions/foo.md\``.
+pub fn render_with_lessons(indexed: &IndexedContent, lessons: &[String]) -> String {
     let mut entries = entry_lines(indexed);
     let mut hubs = hub_lines(indexed);
     let topics = topic_lines(indexed);
     let mut imports = import_lines(indexed);
+    let mut lesson_lines = lessons.iter().cloned().take(MAX_LESSONS).collect::<Vec<_>>();
 
-    let mut lines = assemble(&entries, &hubs, &topics, &imports);
+    let mut lines = assemble(&entries, &hubs, &topics, &imports, &lesson_lines);
     if lines.len() > MAX_LINES {
         imports.clear();
-        lines = assemble(&entries, &hubs, &topics, &imports);
+        lines = assemble(&entries, &hubs, &topics, &imports, &lesson_lines);
     }
     while lines.len() > MAX_LINES && !entries.is_empty() {
         entries.pop();
-        lines = assemble(&entries, &hubs, &topics, &imports);
+        lines = assemble(&entries, &hubs, &topics, &imports, &lesson_lines);
     }
     while lines.len() > MAX_LINES && !hubs.is_empty() {
         hubs.pop();
-        lines = assemble(&entries, &hubs, &topics, &imports);
+        lines = assemble(&entries, &hubs, &topics, &imports, &lesson_lines);
+    }
+    while lines.len() > MAX_LINES && lesson_lines.len() > 1 {
+        lesson_lines.pop();
+        lines = assemble(&entries, &hubs, &topics, &imports, &lesson_lines);
     }
 
     format!("{}\n", lines.join("\n"))
@@ -229,6 +240,7 @@ fn assemble(
     hubs: &[String],
     topics: &[String],
     imports: &[String],
+    lessons: &[String],
 ) -> Vec<String> {
     let mut lines = vec![
         "# Lobby".to_owned(),
@@ -261,12 +273,19 @@ fn assemble(
         lines.push("## Frequently imported names".to_owned());
         lines.extend_from_slice(imports);
     }
+    if !lessons.is_empty() {
+        lines.push(String::new());
+        lines.push("## Lessons (read if relevant)".to_owned());
+        lines.extend_from_slice(lessons);
+    }
 
     lines.push(String::new());
     lines.push("## How to search next".to_owned());
     lines.push("1. Grep for the exact symbol or config key.".to_owned());
     lines.push("2. Open one hub file from above before broad exploration.".to_owned());
-    lines.push("3. Do not trust empty curated stubs; add lessons only when durable.".to_owned());
+    lines.push(
+        "3. Skim `.brief-map/decisions/` lessons before repeating a known mistake.".to_owned(),
+    );
     lines
 }
 

@@ -1,4 +1,4 @@
-use repo_brief_application::lobby::{is_noise_path, render};
+use repo_brief_application::lobby::{is_noise_path, render, render_with_lessons};
 use repo_brief_application::repository_index::{
     ImportEdge, IndexedContent, IndexedDocument, IndexedSymbol,
 };
@@ -73,6 +73,21 @@ fn lobby_includes_entrypoint_hub_and_topic_within_45_lines() {
     assert!(!text.contains("examples/tutorial"), "{text}");
     assert!(!text.contains("tests/test_basic"), "{text}");
     assert!(text.contains("How to search next"), "{text}");
+}
+
+#[test]
+fn lobby_includes_lessons_section_when_provided() {
+    let text = render_with_lessons(
+        &IndexedContent::default(),
+        &["- Example lesson → `.brief-map/decisions/example.md`".into()],
+    );
+    assert!(text.contains("## Lessons (read if relevant)"), "{text}");
+    assert!(text.contains("Example lesson"), "{text}");
+    assert!(
+        text.contains("Skim `.brief-map/decisions/` lessons"),
+        "{text}"
+    );
+    assert!(text.lines().count() <= 45, "{text}");
 }
 
 #[test]

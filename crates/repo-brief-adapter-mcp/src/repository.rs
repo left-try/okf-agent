@@ -193,7 +193,14 @@ impl RepositoryServer {
         )
         .map_err(failure)?;
         let concepts = concept_paths(&self.root, &args.request);
-        let mut value = json!({"request":args.request,"matches":matches,"concepts":concepts,"protocol":"Retrieve context before edits; update knowledge after edits; validate before completion."});
+        let lessons = list_decision_lessons(&self.root);
+        let mut value = json!({
+            "request": args.request,
+            "matches": matches,
+            "concepts": concepts,
+            "lessons": lessons,
+            "protocol": "Read .brief-map/lobby.md first; skim lessons in .brief-map/decisions/ when relevant; update knowledge after edits; validate before completion."
+        });
         if let Ok(notice) = self.update_notice.read()
             && let Some(notice) = notice.as_ref()
         {
@@ -306,7 +313,7 @@ impl RepositoryServer {
 impl ServerHandler for RepositoryServer {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
-            .with_instructions("OKF repository knowledge and source index tools")
+            .with_instructions("repo-brief lobby, lessons, and source index tools")
     }
 }
 
@@ -327,6 +334,40 @@ fn concept_paths(root: &Path, request: &str) -> Vec<String> {
     found.sort();
     found.truncate(8);
     found
+}
+
+fn list_decision_lessons(root: &Path) -> Vec<Value> {
+    let dir = root.join(".brief-map/decisions");
+    let Ok(entries) = fs::read_dir(&dir) else {
+        return Vec::new();
+    };
+    let mut lessons = entries
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if !name.ends_with(".md") {
+                return None;
+            }
+            let path = entry.path();
+            let body = fs::read_to_string(&path).ok()?;
+            let title = body
+                .lines()
+                .find_map(|line| line.strip_prefix("# ").map(str::to_owned))
+                .unwrap_or_else(|| name.trim_end_matches(".md").to_owned());
+            Some(json!({
+                "path": format!(".brief-map/decisions/{name}"),
+                "title": title,
+            }))
+        })
+        .collect::<Vec<_>>();
+    lessons.sort_by(|left, right| {
+        right["path"]
+            .as_str()
+            .unwrap_or_default()
+            .cmp(left["path"].as_str().unwrap_or_default())
+    });
+    lessons.truncate(8);
+    lessons
 }
 
 pub async fn serve(root: PathBuf) -> Result<(), String> {

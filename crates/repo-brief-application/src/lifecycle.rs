@@ -261,7 +261,39 @@ pub fn write_lobby_from_index(
     index: &impl IndexStore,
 ) -> Result<(), Diagnostic> {
     let indexed = repository_index::indexed_content(root, index)?;
-    fs.write_lobby(root, &crate::lobby::render(&indexed))
+    let lessons = load_lesson_bullets(root);
+    fs.write_lobby(root, &crate::lobby::render_with_lessons(&indexed, &lessons))
+}
+
+fn load_lesson_bullets(root: &Path) -> Vec<String> {
+    let dir = root.join(".brief-map/decisions");
+    let Ok(entries) = std::fs::read_dir(&dir) else {
+        return Vec::new();
+    };
+    let mut files = entries
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if !name.ends_with(".md") {
+                return None;
+            }
+            let path = entry.path();
+            let title = std::fs::read_to_string(&path)
+                .ok()
+                .and_then(|body| {
+                    body.lines()
+                        .find_map(|line| line.strip_prefix("# ").map(str::to_owned))
+                })
+                .unwrap_or_else(|| name.trim_end_matches(".md").replace('-', " "));
+            Some((name, title))
+        })
+        .collect::<Vec<_>>();
+    files.sort_by(|left, right| right.0.cmp(&left.0));
+    files
+        .into_iter()
+        .take(5)
+        .map(|(name, title)| format!("- {title} → `.brief-map/decisions/{name}`"))
+        .collect()
 }
 
 fn refresh_generated(

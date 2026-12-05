@@ -6,7 +6,7 @@ use repo_brief_domain::{
     paths::RepoPath,
 };
 
-pub const PROTOCOL: &str = "## repo-brief Protocol\n\nBefore planning or editing, run `repo-brief index .` when the index is absent, then read `.brief-map/lobby.md` if present. Use live search (grep/glob) for exact symbols. Read curated `.brief-map/` pages only for boundaries, invariants, or recorded decisions. If `.brief-map-index/run-context.md` exists, read it as the context prepared by `repo-brief run`, and refresh it when stale. After you change curated brief-map content or boundaries, run `repo-brief update . --changed-files <paths>`. Before completion, run `repo-brief validate .` when `.brief-map/` was modified. Preserve curated content outside generated blocks.\n";
+pub const PROTOCOL: &str = "## repo-brief Protocol\n\nBefore planning or editing, run `repo-brief index .` when the index is absent, then read `.brief-map/lobby.md` if present (including any Lessons section). Use live search (grep/glob) for exact symbols. Read curated `.brief-map/decisions/` lessons and boundaries before repeating known mistakes. If `.brief-map-index/run-context.md` exists, read it as the context prepared by `repo-brief run`, and refresh it when stale. After you change curated brief-map content or boundaries, run `repo-brief update . --changed-files <paths>`. Before completion, run `repo-brief validate .` when `.brief-map/` was modified. Preserve curated content outside generated blocks.\n";
 const CURSOR_RULE: &str = "---\ndescription: Maintain repo-brief knowledge before and after every coding task.\nalwaysApply: true\n---\n\n";
 const WORKFLOW_START: &str = "<!-- brief:workflow:start -->";
 const WORKFLOW_END: &str = "<!-- brief:workflow:end -->";

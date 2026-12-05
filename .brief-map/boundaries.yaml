@@ -14,7 +14,16 @@ rules:
       - "repo_brief_adapter_mcp"
       - "repo_brief_adapter_sqlite"
       - "repo_brief_cli"
-  - from: "crates/okf-adapter"
+  - from: "crates/repo-brief-adapter-fs"
+    disallow:
+      - "repo_brief_cli"
+  - from: "crates/repo-brief-adapter-git"
+    disallow:
+      - "repo_brief_cli"
+  - from: "crates/repo-brief-adapter-mcp"
+    disallow:
+      - "repo_brief_cli"
+  - from: "crates/repo-brief-adapter-sqlite"
     disallow:
       - "repo_brief_cli"
 
