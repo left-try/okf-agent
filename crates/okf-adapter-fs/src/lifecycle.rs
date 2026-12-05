@@ -55,6 +55,10 @@ impl LifecycleFs for FsLifecycle {
         Ok(())
     }
 
+    fn write_lobby(&self, root: &Path, markdown: &str) -> Result<(), Diagnostic> {
+        write(root, ".okf/lobby.md", markdown)
+    }
+
     fn install_adapters(
         &self,
         root: &Path,

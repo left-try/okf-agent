@@ -24,6 +24,13 @@ impl LifecycleFs for Fs {
         self.writes.lock().unwrap().push((path.into(), body.into()));
         Ok(())
     }
+    fn write_lobby(&self, _: &Path, markdown: &str) -> Result<(), Diagnostic> {
+        self.writes
+            .lock()
+            .unwrap()
+            .push((".okf/lobby.md".into(), markdown.into()));
+        Ok(())
+    }
     fn install_adapters(
         &self,
         _: &Path,
@@ -91,7 +98,11 @@ impl IndexStore for Store {
         Ok(vec![])
     }
     fn indexed_content(&self, _: &Path) -> Result<IndexedContent, Diagnostic> {
-        Err(Diagnostic::new(ErrorKind::NotFound, "no index"))
+        Ok(IndexedContent {
+            documents: vec![],
+            symbols: vec![],
+            edges: vec![],
+        })
     }
 }
 
@@ -115,6 +126,15 @@ fn initialize_and_update_refresh_generated_facts_and_index_through_ports() {
     assert_eq!(update.changed_files, vec!["README.md"]);
     assert_eq!(update.facts.languages, vec!["Rust"]);
     assert_eq!(update.index.files, 1);
+    assert_eq!(
+        fs.writes
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(path, body)| path == ".okf/lobby.md" && body.contains("Lobby"))
+            .count(),
+        2
+    );
     assert!(
         fs.writes
             .lock()
@@ -128,7 +148,20 @@ fn initialize_and_update_refresh_generated_facts_and_index_through_ports() {
 
 #[test]
 fn validate_keeps_missing_index_as_a_warning() {
-    let report = lifecycle::validate(Path::new("."), &Fs::default(), &Catalog, &Store).unwrap();
+    struct MissingStore;
+    impl IndexStore for MissingStore {
+        fn rebuild(&self, _: &Path, _: &[SourceDocument]) -> Result<IndexReport, Diagnostic> {
+            unreachable!()
+        }
+        fn search(&self, _: &Path, _: &str, _: usize) -> Result<Vec<SearchHit>, Diagnostic> {
+            unreachable!()
+        }
+        fn indexed_content(&self, _: &Path) -> Result<IndexedContent, Diagnostic> {
+            Err(Diagnostic::new(ErrorKind::NotFound, "no index"))
+        }
+    }
+    let report =
+        lifecycle::validate(Path::new("."), &Fs::default(), &Catalog, &MissingStore).unwrap();
     assert!(report.ok);
     assert!(
         report
