@@ -45,6 +45,8 @@ pub struct GateReport {
     pub risk_level: String,
     pub errors: Vec<String>,
     pub warnings: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auto_lesson: Option<String>,
 }
 
 pub fn evaluate_diff(

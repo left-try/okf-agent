@@ -766,97 +766,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "repo-brief-adapter-fs"
-version = "0.4.1"
-dependencies = [
- "ignore",
- "repo-brief-application",
- "repo-brief-domain",
- "pulldown-cmark",
- "regex",
- "serde",
- "serde-saphyr",
- "serde_json",
- "sha2",
- "walkdir",
-]
-
-[[package]]
-name = "repo-brief-adapter-git"
-version = "0.4.1"
-dependencies = [
- "repo-brief-application",
- "repo-brief-domain",
-]
-
-[[package]]
-name = "repo-brief-adapter-mcp"
-version = "0.4.1"
-dependencies = [
- "repo-brief-adapter-fs",
- "repo-brief-adapter-git",
- "repo-brief-adapter-sqlite",
- "repo-brief-application",
- "repo-brief-domain",
- "rmcp",
- "serde",
- "serde_json",
- "tokio",
- "walkdir",
-]
-
-[[package]]
-name = "repo-brief-adapter-sqlite"
-version = "0.4.1"
-dependencies = [
- "repo-brief-application",
- "repo-brief-domain",
- "regex",
- "rusqlite",
- "serde",
- "serde_json",
- "tree-sitter",
- "tree-sitter-rust",
-]
-
-[[package]]
-name = "repo-brief-application"
-version = "0.4.1"
-dependencies = [
- "repo-brief-domain",
- "regex",
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
-name = "repo-brief-cli"
-version = "0.4.1"
-dependencies = [
- "clap",
- "notify",
- "repo-brief-adapter-fs",
- "repo-brief-adapter-git",
- "repo-brief-adapter-mcp",
- "repo-brief-adapter-sqlite",
- "repo-brief-application",
- "repo-brief-domain",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "repo-brief-domain"
-version = "0.4.1"
-dependencies = [
- "petgraph",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1009,6 +918,97 @@ name = "regex-syntax"
 version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+
+[[package]]
+name = "repo-brief-adapter-fs"
+version = "0.4.1"
+dependencies = [
+ "ignore",
+ "pulldown-cmark",
+ "regex",
+ "repo-brief-application",
+ "repo-brief-domain",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
+ "sha2",
+ "walkdir",
+]
+
+[[package]]
+name = "repo-brief-adapter-git"
+version = "0.4.1"
+dependencies = [
+ "repo-brief-application",
+ "repo-brief-domain",
+]
+
+[[package]]
+name = "repo-brief-adapter-mcp"
+version = "0.4.1"
+dependencies = [
+ "repo-brief-adapter-fs",
+ "repo-brief-adapter-git",
+ "repo-brief-adapter-sqlite",
+ "repo-brief-application",
+ "repo-brief-domain",
+ "rmcp",
+ "serde",
+ "serde_json",
+ "tokio",
+ "walkdir",
+]
+
+[[package]]
+name = "repo-brief-adapter-sqlite"
+version = "0.4.1"
+dependencies = [
+ "regex",
+ "repo-brief-application",
+ "repo-brief-domain",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tree-sitter",
+ "tree-sitter-rust",
+]
+
+[[package]]
+name = "repo-brief-application"
+version = "0.4.1"
+dependencies = [
+ "regex",
+ "repo-brief-domain",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "repo-brief-cli"
+version = "0.4.1"
+dependencies = [
+ "clap",
+ "notify",
+ "repo-brief-adapter-fs",
+ "repo-brief-adapter-git",
+ "repo-brief-adapter-mcp",
+ "repo-brief-adapter-sqlite",
+ "repo-brief-application",
+ "repo-brief-domain",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "repo-brief-domain"
+version = "0.4.1"
+dependencies = [
+ "petgraph",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "rmcp"

@@ -10,6 +10,8 @@ pub struct ValidationReport {
     pub ok: bool,
     pub errors: Vec<String>,
     pub warnings: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auto_lesson: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
@@ -226,6 +228,10 @@ pub fn validate(
         }
     }
     report.ok = report.errors.is_empty();
+    if !report.ok {
+        report.auto_lesson =
+            crate::lessons::maybe_record_failure_lesson(root, "validate", &report.errors);
+    }
     Ok(report)
 }
 

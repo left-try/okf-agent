@@ -163,6 +163,76 @@ fn write_lobby_from_index_propagates_write_failure() {
 }
 
 #[test]
+fn validate_auto_records_lesson_on_errors() {
+    struct FailFs;
+    impl LifecycleFs for FailFs {
+        fn initialize_files(&self, _: &Path, _: &[String]) -> Result<Vec<String>, Diagnostic> {
+            unreachable!()
+        }
+        fn replace_generated(&self, _: &Path, _: &str, _: &str) -> Result<(), Diagnostic> {
+            unreachable!()
+        }
+        fn write_lobby(&self, _: &Path, _: &str) -> Result<(), Diagnostic> {
+            unreachable!()
+        }
+        fn install_adapters(
+            &self,
+            _: &Path,
+            _: Option<&Path>,
+            _: bool,
+        ) -> Result<InstallReport, Diagnostic> {
+            unreachable!()
+        }
+        fn validate_files(&self, _: &Path) -> Result<ValidationReport, Diagnostic> {
+            Ok(ValidationReport {
+                ok: false,
+                errors: vec!["Missing required knowledge file: .brief-map/manifest.yaml".into()],
+                ..Default::default()
+            })
+        }
+        fn record_decision(
+            &self,
+            _: &Path,
+            _: &str,
+            _: &str,
+            _: &[String],
+        ) -> Result<String, Diagnostic> {
+            unreachable!()
+        }
+        fn install_codex_skill(&self, _: Option<&Path>) -> Result<String, Diagnostic> {
+            unreachable!()
+        }
+    }
+    struct MissingStore;
+    impl IndexStore for MissingStore {
+        fn rebuild(&self, _: &Path, _: &[SourceDocument]) -> Result<IndexReport, Diagnostic> {
+            unreachable!()
+        }
+        fn search(&self, _: &Path, _: &str, _: usize) -> Result<Vec<SearchHit>, Diagnostic> {
+            unreachable!()
+        }
+        fn indexed_content(&self, _: &Path) -> Result<IndexedContent, Diagnostic> {
+            Err(Diagnostic::new(ErrorKind::NotFound, "no index"))
+        }
+    }
+
+    let root = std::env::temp_dir().join(format!(
+        "repo-brief-validate-auto-lesson-{}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+
+    let report = lifecycle::validate(&root, &FailFs, &Catalog, &MissingStore).unwrap();
+    assert!(!report.ok);
+    let lesson = report.auto_lesson.expect("auto lesson path");
+    assert!(lesson.contains("auto-validate-"));
+    assert!(root.join(&lesson).is_file());
+
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
 fn validate_keeps_missing_index_as_a_warning() {
     struct MissingStore;
     impl IndexStore for MissingStore {

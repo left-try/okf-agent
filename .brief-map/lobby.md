@@ -15,7 +15,7 @@ Short orientation map for agents. Prefer this over dumping the whole index.
 ## High fan-out files (likely hubs)
 - crates/repo-brief-adapter-fs/src/lib.rs (imports 17)
 - crates/repo-brief-cli/src/commands.rs (imports 12)
-- crates/repo-brief-application/src/lib.rs (imports 10)
+- crates/repo-brief-application/src/lib.rs (imports 11)
 - crates/repo-brief-application/src/distill.rs (imports 7)
 - crates/repo-brief-adapter-fs/src/bundle.rs (imports 6)
 - crates/repo-brief-adapter-fs/src/docs.rs (imports 6)
@@ -33,6 +33,7 @@ Short orientation map for agents. Prefer this over dumping the whole index.
 - Lesson: lobby finds neighborhood, not policy → `.brief-map/decisions/2026-12-05-lobby-finds-neighborhood-not-policy.md`
 - Lesson: `.okf` is migrate input only → `.brief-map/decisions/2026-12-05-legacy-okf-is-migrate-input-only.md`
 - Lesson: repo-brief hooks poison third-party clones → `.brief-map/decisions/2026-12-05-hooks-poison-third-party-clones.md`
+- Auto-record lessons after validate/gate failures → `.brief-map/decisions/2026-12-05-auto-lessons-on-validate-gate-fail.md`
 
 ## How to search next
 1. Grep for the exact symbol or config key.

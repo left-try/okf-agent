@@ -5,6 +5,7 @@ pub mod bundle;
 pub mod distill;
 pub mod docs;
 pub mod gate;
+pub mod lessons;
 pub mod lifecycle;
 pub mod lobby;
 pub mod protocol_upgrade;

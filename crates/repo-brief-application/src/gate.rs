@@ -79,6 +79,11 @@ pub fn run_gate(
     };
 
     let ok = errors.is_empty();
+    let auto_lesson = if ok {
+        None
+    } else {
+        crate::lessons::maybe_record_failure_lesson(root, "gate", &errors)
+    };
     Ok(GateReport {
         ok,
         diff_loc,
@@ -90,5 +95,6 @@ pub fn run_gate(
         risk_level,
         errors,
         warnings,
+        auto_lesson,
     })
 }
