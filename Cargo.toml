@@ -1,18 +1,18 @@
 [workspace]
 members = [
-    "crates/okf-domain",
-    "crates/okf-application",
-    "crates/okf-adapter-fs",
-    "crates/okf-adapter-sqlite",
-    "crates/okf-adapter-git",
-    "crates/okf-adapter-mcp",
-    "crates/okf-cli",
+    "crates/repo-brief-domain",
+    "crates/repo-brief-application",
+    "crates/repo-brief-adapter-fs",
+    "crates/repo-brief-adapter-sqlite",
+    "crates/repo-brief-adapter-git",
+    "crates/repo-brief-adapter-mcp",
+    "crates/repo-brief-cli",
 ]
-default-members = ["crates/okf-cli"]
+default-members = ["crates/repo-brief-cli"]
 resolver = "3"
 
 [workspace.package]
-version = "0.4.1"
+version = "0.6.0"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT OR Apache-2.0"

@@ -1,6 +1,8 @@
-.okf-index/
+.brief-map-index/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 *.egg-info/
 target/
+
+.worktrees/

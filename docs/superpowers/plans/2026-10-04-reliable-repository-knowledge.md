@@ -4,7 +4,7 @@
 
 **Goal:** Make OKF knowledge updates dependable and provide a local, searchable wiki view whose pages can be checked for freshness against repository changes.
 
-**Architecture:** Keep Markdown in `.okf/` as the human-reviewable source of truth. Fix update, indexing, validation, and hooks first; then add deterministic documentation generation and a lightweight local web UI. AI-generated explanations and external publication are outside this plan.
+**Architecture:** Keep Markdown in `.brief-map/` as the human-reviewable source of truth. Fix update, indexing, validation, and hooks first; then add deterministic documentation generation and a lightweight local web UI. AI-generated explanations and external publication are outside this plan.
 
 **Tech Stack:** Python 3.11+, current standard-library CLI and SQLite FTS index; add no required runtime dependencies for the first iteration.
 
@@ -16,14 +16,14 @@
 - Repository Markdown is authoritative; generated pages must link to the source files they describe.
 - Deterministic extraction may generate facts and navigation. Explanatory or architectural claims remain curated Markdown unless a human reviews them.
 - The local wiki must run without a hosted service and must not expose repository files outside its documentation surface.
-- `okf-agent docs check` must return a nonzero exit status when generated pages are stale or invalid.
+- `repo-brief docs check` must return a nonzero exit status when generated pages are stale or invalid.
 - `init` builds the local wiki; `update` rebuilds it when present; `validate` blocks stale generated wiki output before push.
 
 ## Current Errors and Recommendations
 
 | Priority | Finding in current code | Recommendation |
 |---|---|---|
-| P1 | `lifecycle.refresh_knowledge()` updates `.okf/` but does not rebuild `.okf-index/`; searches can remain stale after `update`. | Make update refresh both knowledge facts and the local index, with a single clear lifecycle entry point. |
+| P1 | `lifecycle.refresh_knowledge()` updates `.brief-map/` but does not rebuild `.brief-map-index/`; searches can remain stale after `update`. | Make update refresh both knowledge facts and the local index, with a single clear lifecycle entry point. |
 | P1 | `lifecycle.git_changed()` uses `git diff --name-only HEAD`, which omits untracked files. | Collect staged, unstaged, and untracked paths, normalize and deduplicate them, and tolerate non-Git directories. |
 | P1 | The generated `pre-commit` hook runs `update` with `|| exit 0`, hiding failures. | Preserve existing hooks, report OKF failures, and define explicit fail-open/fail-closed behavior; default validation hooks should not silently claim success. |
 | P1 | `cli.run` computes context but does not pass it to the launched client; the watcher only runs in this command. | State clearly that the payload is not injected; clients receive the native repository instructions. Ensure background workers stop cleanly. |
@@ -132,9 +132,9 @@
 **Files:** `okf_agent/docs.py` (new), `okf_agent/cli.py`, `tests/test_docs.py` (new)
 
 - [x] Add tests for generated page paths, navigation, source links, and repeatable output.
-- [x] Define `build_docs(root: Path, output: Path | None = None) -> dict[str, object]` to build pages from `.okf/` Markdown and detected repository facts.
+- [x] Define `build_docs(root: Path, output: Path | None = None) -> dict[str, object]` to build pages from `.brief-map/` Markdown and detected repository facts.
 - [x] Store a manifest containing source paths and content hashes so freshness checks do not rely only on timestamps; include indexed source files as freshness inputs.
-- [x] Add `okf-agent docs build` and `okf-agent docs check`; `check` returns nonzero when inputs changed since the last build.
+- [x] Add `repo-brief docs build` and `repo-brief docs check`; `check` returns nonzero when inputs changed since the last build.
 - [x] Run docs tests; two builds from unchanged input produce byte-identical files.
 
 #### Task 8: Add a safe local wiki UI
@@ -143,7 +143,7 @@
 
 - [x] Add tests for page rendering, navigation/search, unknown routes, traversal attempts, and paths resolving outside the site root.
 - [x] Implement `serve_docs(root: Path, host: str = "127.0.0.1", port: int = 0) -> None` using the Python standard library and only serve generated documentation pages.
-- [x] Add `okf-agent docs serve` with loopback binding by default and a printed local URL.
+- [x] Add `repo-brief docs serve` with loopback binding by default and a printed local URL.
 - [x] Run web tests; valid pages render and out-of-scope paths return 404. A real symlink test is skipped on this Windows host because symlink creation is unavailable; the resolver escape test covers the same path check.
 
 #### Task 9: Document the supported workflow

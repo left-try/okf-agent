@@ -1,0 +1,38 @@
+rules:
+  - from: "crates/repo-brief-domain"
+    disallow:
+      - "repo_brief_application"
+      - "repo_brief_adapter_fs"
+      - "repo_brief_adapter_git"
+      - "repo_brief_adapter_mcp"
+      - "repo_brief_adapter_sqlite"
+      - "repo_brief_cli"
+  - from: "crates/repo-brief-application"
+    disallow:
+      - "repo_brief_adapter_fs"
+      - "repo_brief_adapter_git"
+      - "repo_brief_adapter_mcp"
+      - "repo_brief_adapter_sqlite"
+      - "repo_brief_cli"
+  - from: "crates/repo-brief-adapter-fs"
+    disallow:
+      - "repo_brief_cli"
+  - from: "crates/repo-brief-adapter-git"
+    disallow:
+      - "repo_brief_cli"
+  - from: "crates/repo-brief-adapter-mcp"
+    disallow:
+      - "repo_brief_cli"
+  - from: "crates/repo-brief-adapter-sqlite"
+    disallow:
+      - "repo_brief_cli"
+
+doc_mappings:
+  - code: "crates/repo-brief-domain/**"
+    doc: ".brief-map/application/overview.md"
+  - code: "crates/repo-brief-application/**"
+    doc: ".brief-map/application/overview.md"
+  - code: "crates/repo-brief-adapter-sqlite/**"
+    doc: ".brief-map/architecture/index.md"
+  - code: "crates/repo-brief-cli/**"
+    doc: ".brief-map/operations/development.md"

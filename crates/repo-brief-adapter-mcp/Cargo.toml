@@ -1,0 +1,30 @@
+[package]
+name = "repo-brief-adapter-mcp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+mcp = ["dep:rmcp", "dep:tokio"]
+
+[dependencies]
+repo-brief-application = { path = "../repo-brief-application" }
+repo-brief-domain = { path = "../repo-brief-domain" }
+repo-brief-adapter-fs = { path = "../repo-brief-adapter-fs" }
+repo-brief-adapter-git = { path = "../repo-brief-adapter-git" }
+repo-brief-adapter-sqlite = { path = "../repo-brief-adapter-sqlite" }
+rmcp = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+walkdir.workspace = true
+
+[[test]]
+name = "tool_contract"
+path = "tests/tool_contract.rs"
+required-features = ["mcp"]

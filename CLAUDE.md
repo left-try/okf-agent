@@ -1,5 +1,5 @@
-# Repository Instructions
+﻿# Repository Instructions
 
-## OKF Repository Protocol
+## repo-brief Protocol
 
-Before planning or editing, run `okf-agent index .` when the index is absent, then retrieve repository context. After source changes, run `okf-agent update . --changed-files <changed paths>`. Before completion, run `okf-agent validate .`. Preserve curated content outside OKF-generated blocks.
+Before planning or editing, run `repo-brief index .` when the index is absent, then read `.brief-map/lobby.md` if present (including any Lessons section). Use live search (grep/glob) for exact symbols. Read curated `.brief-map/decisions/` lessons and boundaries before repeating known mistakes. If `.brief-map-index/run-context.md` exists, read it as the context prepared by `repo-brief run`, and refresh it when stale. After you change curated brief-map content or boundaries, run `repo-brief update . --changed-files <paths>`. Before completion, run `repo-brief validate .` when `.brief-map/` was modified. Preserve curated content outside generated blocks.

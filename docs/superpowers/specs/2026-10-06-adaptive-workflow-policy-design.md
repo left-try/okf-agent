@@ -2,14 +2,14 @@
 
 ## Goal
 
-Add optional, repository-owned development workflow policy to `okf-agent`. A coding agent classifies a task, assesses risk, and selects a proportional combination of SDD, TDD, and (when supported) GTDD. The policy is resolved consistently through CLI and MCP, and detailed workflow guidance is loaded only when relevant.
+Add optional, repository-owned development workflow policy to `repo-brief`. A coding agent classifies a task, assesses risk, and selects a proportional combination of SDD, TDD, and (when supported) GTDD. The policy is resolved consistently through CLI and MCP, and detailed workflow guidance is loaded only when relevant.
 
 This design covers the first usable release (policy, optional initialization, adapters, validation, docs and MCP/CLI). Independent GTDD orchestration is a separate future execution backend.
 
 ## Existing Constraints
 
 - Python 3.11+ with no mandatory runtime dependencies.
-- `.okf/manifest.yaml` remains schema version 1.
+- `.brief-map/manifest.yaml` remains schema version 1.
 - Workflow profiles remain optional; old repositories without them continue to initialize and validate.
 - Existing curated files and non-OKF Git hooks must be preserved.
 - Native adapters must stay concise and must not claim that computed context is injected into launched clients.
@@ -43,7 +43,7 @@ With no per-task risk supplied, configured `default_rigor` applies to behavioral
 
 ## Configuration Contract
 
-Store policy in optional `.okf/workflows/config.json`, parsed with the standard library. Version 1 contains `schema_version`, `enabled_profiles`, `selection`, `default_rigor`, `defaults`, and GTDD `execution`/`fallback` settings. Reject unknown keys, unsupported schema versions, invalid enums, malformed references, and incompatible settings with actionable errors. Keep `manifest.yaml` unchanged.
+Store policy in optional `.brief-map/workflows/config.json`, parsed with the standard library. Version 1 contains `schema_version`, `enabled_profiles`, `selection`, `default_rigor`, `defaults`, and GTDD `execution`/`fallback` settings. Reject unknown keys, unsupported schema versions, invalid enums, malformed references, and incompatible settings with actionable errors. Keep `manifest.yaml` unchanged.
 
 The initial configuration enables the `sdd`, `tdd`, and `gtdd` profiles, uses adaptive selection and standard default rigor, and sets GTDD to `recommend-only` with `sequential-adversarial-review` fallback. Installed profiles do not imply available execution capabilities.
 
@@ -52,31 +52,31 @@ The initial configuration enables the `sdd`, `tdd`, and `gtdd` profiles, uses ad
 Optional repository-owned files:
 
 ```text
-.okf/workflows/config.json
-.okf/workflows/active.md
-.okf/workflows/classification.md
-.okf/workflows/profiles/{sdd,tdd,gtdd}.md
-.okf/workflows/roles/{coder,tester,auditor}.md
+.brief-map/workflows/config.json
+.brief-map/workflows/active.md
+.brief-map/workflows/classification.md
+.brief-map/workflows/profiles/{sdd,tdd,gtdd}.md
+.brief-map/workflows/roles/{coder,tester,auditor}.md
 ```
 
-Package starter templates as package data. Existing `okf-agent init .` remains compatible and does not implicitly reset an installed policy. An explicit `--profiles sdd,tdd,gtdd` opts into initialization. Installing the selected policy happens before index and wiki generation. Repeated initialization is idempotent; curated existing profile files are retained and conflicts are reported. Existing repositories without profiles continue to validate.
+Package starter templates as package data. Existing `repo-brief init .` remains compatible and does not implicitly reset an installed policy. An explicit `--profiles sdd,tdd,gtdd` opts into initialization. Installing the selected policy happens before index and wiki generation. Repeated initialization is idempotent; curated existing profile files are retained and conflicts are reported. Existing repositories without profiles continue to validate.
 
-`.okf/workflows/active.md` is stable policy routing, not a record of the latest task. Transient run logs and concurrent task state are out of scope. Do not make `.okf/changes/current.md` authoritative for task classification.
+`.brief-map/workflows/active.md` is stable policy routing, not a record of the latest task. Transient run logs and concurrent task state are out of scope. Do not make `.brief-map/changes/current.md` authoritative for task classification.
 
 ## Interfaces
 
 Proposed CLI:
 
 ```text
-okf-agent init . [--profiles sdd,tdd,gtdd]
-okf-agent workflow show .
-okf-agent workflow explain . --type bugfix --risk standard
-okf-agent workflow resolve . --type feature --risk strict --stateful --execution single-agent
+repo-brief init . [--profiles sdd,tdd,gtdd]
+repo-brief workflow show .
+repo-brief workflow explain . --type bugfix --risk standard
+repo-brief workflow resolve . --type feature --risk strict --stateful --execution single-agent
 ```
 
 `show` and `explain` are read-only. `resolve` accepts an explicit assessment and is read-only unless a future explicit persistence option is added. Commands return structured JSON with reasons, ordered phases, artifacts/gates, and capability limitations. There is no mandatory interactive prompt.
 
-Expose `okf.get_workflow_policy` and `okf.resolve_workflow` MCP tools using the same parser and resolver as CLI. Extend `okf.get_change_context` with a short workflow routing entry when optional profiles exist; do not preload all profiles or role documents.
+Expose `repo_brief.get_workflow_policy` and `repo_brief.resolve_workflow` MCP tools using the same parser and resolver as CLI. Extend `repo_brief.get_change_context` with a short workflow routing entry when optional profiles exist; do not preload all profiles or role documents.
 
 ## Native Adapters
 
