@@ -1,4 +1,4 @@
-# Lobby-first OKF Implementation Plan
+﻿# Lobby-first OKF Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -19,7 +19,7 @@
 - Do not depend on the eval PowerShell script at runtime.
 - Bundle profile unchanged; no product rename in this plan.
 - Preserve curated content outside OKF-generated blocks elsewhere; lobby has no curated section.
-- After source changes in this repo, run `okf-agent update . --changed-files <paths>` and `okf-agent validate .` before claiming done.
+- After source changes in this repo, run `repo-brief update . --changed-files <paths>` and `repo-brief validate .` before claiming done.
 
 ## File map
 
@@ -330,7 +330,7 @@ Replace `PROTOCOL` with lobby-first wording (keep short):
 ```text
 ## OKF Repository Protocol
 
-Before planning or editing, run `okf-agent index .` when the index is absent, then read `.okf/lobby.md` if present. Use live search (grep/glob) for exact symbols. Read curated `.okf/` pages only for boundaries, invariants, or recorded decisions. After you change curated OKF content or boundaries, run `okf-agent update . --changed-files <paths>`. Before completion, run `okf-agent validate .` when `.okf/` was modified. Preserve curated content outside OKF-generated blocks.
+Before planning or editing, run `repo-brief index .` when the index is absent, then read `.okf/lobby.md` if present. Use live search (grep/glob) for exact symbols. Read curated `.okf/` pages only for boundaries, invariants, or recorded decisions. After you change curated OKF content or boundaries, run `repo-brief update . --changed-files <paths>`. Before completion, run `repo-brief validate .` when `.okf/` was modified. Preserve curated content outside OKF-generated blocks.
 ```
 
 Update `CODEX_SKILL_CONTENT` to the same flow (lobby first; do not mandate update/validate on every navigation-only turn).
@@ -418,7 +418,7 @@ EOF
 ```bash
 cargo build -p okf-cli --locked
 # from flask eval clone:
-okf-agent index .
+repo-brief index .
 # assert lobby topic sessions present
 ```
 
@@ -433,8 +433,8 @@ Append to `docs/superpowers/plans/2026-12-05-example-first-eval.md` a “post-im
 - [ ] **Step 3: OKF protocol on this repo**
 
 ```bash
-okf-agent update . --changed-files crates/okf-application/src/lobby.rs,crates/okf-adapter-fs/src/instructions.rs,README.md
-okf-agent validate .
+repo-brief update . --changed-files crates/okf-application/src/lobby.rs,crates/okf-adapter-fs/src/instructions.rs,README.md
+repo-brief validate .
 ```
 
 - [ ] **Step 4: Commit docs smoke note**

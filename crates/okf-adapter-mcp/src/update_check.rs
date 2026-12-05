@@ -1,4 +1,4 @@
-use serde_json::{Value, json};
+﻿use serde_json::{Value, json};
 use std::sync::{Arc, RwLock};
 
 fn fetch() -> Option<String> {
@@ -9,8 +9,8 @@ fn fetch() -> Option<String> {
             "--max-time",
             "3",
             "--user-agent",
-            "okf-agent-update-check",
-            "https://api.github.com/repos/left-try/okf-agent/releases/latest",
+            "repo-brief-update-check",
+            "https://api.github.com/repos/left-try/repo-brief/releases/latest",
         ])
         .output()
         .ok()?;
@@ -31,7 +31,7 @@ pub fn cli_notice() -> Option<Value> {
         .or_else(|| {
             std::env::var_os("HOME").map(|home| std::path::PathBuf::from(home).join(".cache"))
         })?;
-    let dir = base.join("okf-agent");
+    let dir = base.join("repo-brief");
     std::fs::create_dir_all(&dir).ok()?;
     let path = dir.join("release-check.json");
     let now = std::time::SystemTime::now()
@@ -102,7 +102,7 @@ pub fn notice(current: &str, response: &str) -> Option<Value> {
         return None;
     }
     Some(
-        json!({"installed": current, "latest": latest, "release_url": "https://github.com/left-try/okf-agent/releases/latest", "message": "A newer okf-agent release is available. Tell the user and follow their installation method to update."}),
+        json!({"installed": current, "latest": latest, "release_url": "https://github.com/left-try/repo-brief/releases/latest", "message": "A newer repo-brief release is available. Tell the user and follow their installation method to update."}),
     )
 }
 

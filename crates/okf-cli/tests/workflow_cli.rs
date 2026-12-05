@@ -1,4 +1,4 @@
-use std::{fs, path::PathBuf, process::Command};
+﻿use std::{fs, path::PathBuf, process::Command};
 
 struct Scratch(PathBuf);
 impl Scratch {
@@ -22,7 +22,7 @@ impl Drop for Scratch {
 }
 
 fn run(args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_okf-agent"))
+    Command::new(env!("CARGO_BIN_EXE_repo-brief"))
         .args(args)
         .output()
         .unwrap()

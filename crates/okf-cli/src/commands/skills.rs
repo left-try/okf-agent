@@ -1,4 +1,4 @@
-use clap::{Args, Subcommand};
+﻿use clap::{Args, Subcommand};
 use serde_json::{Value, json};
 #[derive(Debug, Args)]
 pub struct SkillsArgs {
@@ -44,7 +44,7 @@ fn apply(profile: &str, agent: &str) -> i32 {
     }
     if !super::process::contains("codex") {
         return emit(
-            &json!({"error": "Codex CLI is not on PATH; install Codex or use `okf-agent skills doctor`."}),
+            &json!({"error": "Codex CLI is not on PATH; install Codex or use `repo-brief skills doctor`."}),
             2,
         );
     }

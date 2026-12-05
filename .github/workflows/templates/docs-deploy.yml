@@ -1,4 +1,4 @@
-name: Deploy OKF Documentation
+﻿name: Deploy OKF Documentation
 
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/configure-pages@v4
 
       - name: Build OKF Documentation Wiki
-        uses: left-try/okf-agent@v0.4.1
+        uses: left-try/repo-brief@v0.4.1
         with:
           command: docs build
           args: . --output ./_site

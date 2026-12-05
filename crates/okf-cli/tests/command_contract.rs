@@ -1,10 +1,10 @@
-use std::process::{Command, Output};
+﻿use std::process::{Command, Output};
 
 fn run(args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_okf-agent"))
+    Command::new(env!("CARGO_BIN_EXE_repo-brief"))
         .args(args)
         .output()
-        .expect("run okf-agent")
+        .expect("run repo-brief")
 }
 
 #[test]
@@ -14,7 +14,7 @@ fn version_uses_the_rust_binary_name_and_workspace_version() {
     assert!(output.status.success());
     assert_eq!(
         String::from_utf8_lossy(&output.stdout).trim(),
-        format!("okf-agent {}", env!("CARGO_PKG_VERSION"))
+        format!("repo-brief {}", env!("CARGO_PKG_VERSION"))
     );
 }
 
@@ -35,7 +35,7 @@ fn help_lists_the_initial_capability_command() {
         .next()
         .unwrap()
         .trim_end_matches(".exe");
-    assert_eq!(executable, "okf-agent");
+    assert_eq!(executable, "repo-brief");
     assert!(stdout.contains("capabilities"));
 }
 
@@ -76,7 +76,7 @@ fn unported_command_returns_structured_json_and_exit_code_two() {
     assert_eq!(output.status.code(), Some(2));
     assert_eq!(
         String::from_utf8_lossy(&output.stdout),
-        "{\"error\":{\"code\":\"not_implemented\",\"message\":\"Rust command \\\"future-command\\\" is not implemented yet; use `okf-agent`.\"}}\n"
+        "{\"error\":{\"code\":\"not_implemented\",\"message\":\"Rust command \\\"future-command\\\" is not implemented yet; use `repo-brief`.\"}}\n"
     );
     assert!(output.stderr.is_empty());
 }
@@ -84,17 +84,17 @@ fn unported_command_returns_structured_json_and_exit_code_two() {
 #[test]
 fn cached_update_notice_keeps_noninteractive_stderr_clean() {
     let root = std::env::temp_dir().join(format!("okf-update-notice-{}", std::process::id()));
-    std::fs::create_dir_all(root.join("okf-agent")).unwrap();
+    std::fs::create_dir_all(root.join("repo-brief")).unwrap();
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_secs();
     std::fs::write(
-        root.join("okf-agent/release-check.json"),
+        root.join("repo-brief/release-check.json"),
         serde_json::json!({"checked_at":now,"response":"{\"tag_name\":\"v999.0.0\"}"}).to_string(),
     )
     .unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_okf-agent"))
+    let output = Command::new(env!("CARGO_BIN_EXE_repo-brief"))
         .args(["index", root.to_str().unwrap()])
         .env("LOCALAPPDATA", &root)
         .env("XDG_CACHE_HOME", &root)

@@ -1,4 +1,4 @@
-use std::{
+﻿use std::{
     path::{Path, PathBuf},
     sync::Mutex,
 };
@@ -145,7 +145,7 @@ fn initialize_and_update_refresh_generated_facts_and_index_through_ports() {
             .unwrap()
             .iter()
             .any(|(path, body)| path == ".okf/changes/current.md"
-                && body.contains("okf-agent update")
+                && body.contains("repo-brief update")
                 && !body.contains("README.md"))
     );
 }

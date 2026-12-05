@@ -1,4 +1,4 @@
-pub const REQUIRED_FILES: &[(&str, &str)] = &[
+﻿pub const REQUIRED_FILES: &[(&str, &str)] = &[
     ("manifest.yaml", "schema_version: 1\nname: {name}\n"),
     (
         "index.md",
@@ -19,7 +19,7 @@ pub const REQUIRED_FILES: &[(&str, &str)] = &[
 ];
 
 pub const CODEX_SKILL_NAME: &str = "okf-repository-brain";
-pub const CODEX_SKILL_CONTENT: &str = "---\nname: okf-repository-brain\ndescription: Automatically initialize and maintain the OKF Repository Brain for every repository-based coding task. Use whenever inspecting, planning, changing, testing, reviewing, or debugging code in a local repository, even when the user does not mention OKF.\n---\n\nRun the OKF lifecycle automatically for every code repository task.\n\nAt the start of work, resolve the repository root. Run `okf-agent init <root>` when `.okf/` is absent, then run `okf-agent index <root>` when the local index is absent or stale. Read `AGENTS.md`, then read `.okf/lobby.md` if present. Use live search (grep/glob) for exact symbols. Read curated `.okf/` pages only for boundaries, invariants, or recorded decisions.\n\nAfter you change curated OKF content or boundaries, run `okf-agent update <root> --changed-files <paths>`. Before completion, run `okf-agent validate <root>` when `.okf/` was modified. Fix validation failures caused by the current work. Preserve curated content outside generated OKF blocks.\n\nDo this without asking the user to invoke OKF. If the command is unavailable, state that the OKF installation is incomplete; do not silently skip the lifecycle.\n";
+pub const CODEX_SKILL_CONTENT: &str = "---\nname: okf-repository-brain\ndescription: Automatically initialize and maintain the OKF Repository Brain for every repository-based coding task. Use whenever inspecting, planning, changing, testing, reviewing, or debugging code in a local repository, even when the user does not mention OKF.\n---\n\nRun the OKF lifecycle automatically for every code repository task.\n\nAt the start of work, resolve the repository root. Run `repo-brief init <root>` when `.okf/` is absent, then run `repo-brief index <root>` when the local index is absent or stale. Read `AGENTS.md`, then read `.okf/lobby.md` if present. Use live search (grep/glob) for exact symbols. Read curated `.okf/` pages only for boundaries, invariants, or recorded decisions.\n\nAfter you change curated OKF content or boundaries, run `repo-brief update <root> --changed-files <paths>`. Before completion, run `repo-brief validate <root>` when `.okf/` was modified. Fix validation failures caused by the current work. Preserve curated content outside generated OKF blocks.\n\nDo this without asking the user to invoke OKF. If the command is unavailable, state that the OKF installation is incomplete; do not silently skip the lifecycle.\n";
 
 pub fn install_profiles(
     root: &std::path::Path,

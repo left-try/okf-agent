@@ -1,4 +1,4 @@
-use std::{
+﻿use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
     path::{Path, PathBuf},
@@ -81,7 +81,7 @@ fn sources(
     if !bundle.is_dir() {
         return Err(Diagnostic::new(
             ErrorKind::NotFound,
-            "Knowledge bundle is missing; run `okf-agent init` first",
+            "Knowledge bundle is missing; run `repo-brief init` first",
         ));
     }
     let mut paths = BTreeSet::new();
@@ -336,7 +336,7 @@ pub fn check(root: &Path, output: Option<&Path>) -> Result<CheckReport, Diagnost
     };
     let mut errors = Vec::new();
     let manifest_path = target.join(MANIFEST);
-    let manifest:Manifest=match fs::read(&manifest_path).ok().and_then(|b|serde_json::from_slice::<Manifest>(&b).ok()){Some(m) if m.schema_version==1=>m,_=>return Ok(CheckReport{ok:false,errors:vec!["Documentation build is missing or has an invalid manifest; run `okf-agent docs build`".into()],output:target.to_string_lossy().to_string()})};
+    let manifest:Manifest=match fs::read(&manifest_path).ok().and_then(|b|serde_json::from_slice::<Manifest>(&b).ok()){Some(m) if m.schema_version==1=>m,_=>return Ok(CheckReport{ok:false,errors:vec!["Documentation build is missing or has an invalid manifest; run `repo-brief docs build`".into()],output:target.to_string_lossy().to_string()})};
     let root = root.canonicalize().map_err(|e| io(root, e))?;
     let current = sources(&root, &crate::discovery::FsSourceCatalog)?;
     let hashes = current
@@ -345,7 +345,7 @@ pub fn check(root: &Path, output: Option<&Path>) -> Result<CheckReport, Diagnost
         .collect::<BTreeMap<_, _>>();
     if hashes != manifest.sources {
         errors.push(
-            "Documentation is stale because knowledge sources changed; run `okf-agent docs build`"
+            "Documentation is stale because knowledge sources changed; run `repo-brief docs build`"
                 .into(),
         );
     }

@@ -1,4 +1,4 @@
-use serde_json::Value;
+﻿use serde_json::Value;
 use std::{fs, process::Command};
 
 fn temp() -> std::path::PathBuf {
@@ -25,7 +25,7 @@ fn temp() -> std::path::PathBuf {
 #[test]
 fn run_no_launch_prepares_repository_and_returns_context() {
     let root = temp();
-    let output = Command::new(env!("CARGO_BIN_EXE_okf-agent"))
+    let output = Command::new(env!("CARGO_BIN_EXE_repo-brief"))
         .args(["run", "codex", root.to_str().unwrap(), "--no-launch"])
         .output()
         .unwrap();
@@ -48,7 +48,7 @@ fn run_no_launch_prepares_repository_and_returns_context() {
 #[test]
 fn run_uses_the_task_as_its_context_query_and_initial_prompt() {
     let root = temp();
-    let output = Command::new(env!("CARGO_BIN_EXE_okf-agent"))
+    let output = Command::new(env!("CARGO_BIN_EXE_repo-brief"))
         .args([
             "run",
             "codex",
@@ -75,7 +75,7 @@ fn run_uses_the_task_as_its_context_query_and_initial_prompt() {
 fn run_keeps_fresh_index_and_wiki_unchanged_on_second_prepare() {
     let root = temp();
     for _ in 0..2 {
-        let output = Command::new(env!("CARGO_BIN_EXE_okf-agent"))
+        let output = Command::new(env!("CARGO_BIN_EXE_repo-brief"))
             .args(["run", "codex", root.to_str().unwrap(), "--no-launch"])
             .output()
             .unwrap();
@@ -94,7 +94,7 @@ fn run_keeps_fresh_index_and_wiki_unchanged_on_second_prepare() {
         .modified()
         .unwrap();
     std::thread::sleep(std::time::Duration::from_millis(20));
-    let output = Command::new(env!("CARGO_BIN_EXE_okf-agent"))
+    let output = Command::new(env!("CARGO_BIN_EXE_repo-brief"))
         .args(["run", "codex", root.to_str().unwrap(), "--no-launch"])
         .output()
         .unwrap();
@@ -119,7 +119,7 @@ fn run_keeps_fresh_index_and_wiki_unchanged_on_second_prepare() {
 #[test]
 fn run_aliases_and_missing_client_keep_expected_behavior() {
     let root = temp();
-    let alias = Command::new(env!("CARGO_BIN_EXE_okf-agent"))
+    let alias = Command::new(env!("CARGO_BIN_EXE_repo-brief"))
         .args(["run", "claude-code", root.to_str().unwrap()])
         .env("PATH", "")
         .output()
@@ -152,7 +152,7 @@ fn run_passes_prepared_context_to_client_from_repository_root() {
     permissions.set_mode(0o755);
     fs::set_permissions(&client, permissions).unwrap();
 
-    let output = Command::new(env!("CARGO_BIN_EXE_okf-agent"))
+    let output = Command::new(env!("CARGO_BIN_EXE_repo-brief"))
         .args([
             "run",
             "cursor",
@@ -205,7 +205,7 @@ fn run_windsurf_persists_context_for_workspace_rules_and_opens_repository() {
     permissions.set_mode(0o755);
     fs::set_permissions(&client, permissions).unwrap();
 
-    let output = Command::new(env!("CARGO_BIN_EXE_okf-agent"))
+    let output = Command::new(env!("CARGO_BIN_EXE_repo-brief"))
         .args(["run", "windsurf", root.to_str().unwrap()])
         .env(
             "PATH",

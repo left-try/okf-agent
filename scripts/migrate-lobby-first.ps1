@@ -1,5 +1,5 @@
-# Migrate an existing repository checkout to lobby-first OKF.
-# Requires a lobby-first okf-agent on PATH (upgrade the CLI before running).
+﻿# Migrate an existing repository checkout to lobby-first OKF.
+# Requires a lobby-first repo-brief on PATH (upgrade the CLI before running).
 #
 # Usage:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/migrate-lobby-first.ps1 -RepoRoot .
@@ -28,12 +28,12 @@ function Run-OrEcho([string]$command) {
     Invoke-Expression $command
 }
 
-$okf = Get-Command okf-agent -ErrorAction SilentlyContinue
+$okf = Get-Command repo-brief -ErrorAction SilentlyContinue
 if (-not $okf) {
-    throw "okf-agent not found on PATH. Install/upgrade the lobby-first CLI first, then re-run."
+    throw "repo-brief not found on PATH. Install/upgrade the lobby-first CLI first, then re-run."
 }
 
-Step "Using okf-agent at $($okf.Source)"
+Step "Using repo-brief at $($okf.Source)"
 
 if ($PurgeIndex) {
     $indexDir = Join-Path $RepoRoot ".okf-index"
@@ -54,16 +54,16 @@ elseif ($PurgeGeneratedSite) {
 
 # init is idempotent: upgrades PROTOCOL in agent instruction files when stale,
 # ensures .okf templates exist, rebuilds index, writes .okf/lobby.md (lobby-first CLI).
-Step "okf-agent init . (upgrade protocol + index + lobby)"
-Run-OrEcho "okf-agent init ."
+Step "repo-brief init . (upgrade protocol + index + lobby)"
+Run-OrEcho "repo-brief init ."
 
-Step "okf-agent validate ."
-Run-OrEcho "okf-agent validate ."
+Step "repo-brief validate ."
+Run-OrEcho "repo-brief validate ."
 
 $lobby = Join-Path $RepoRoot ".okf\lobby.md"
 if (-not $DryRun) {
     if (-not (Test-Path $lobby)) {
-        throw "Migration finished but .okf/lobby.md is missing. Is okf-agent a pre-lobby-first build?"
+        throw "Migration finished but .okf/lobby.md is missing. Is repo-brief a pre-lobby-first build?"
     }
     $agents = Join-Path $RepoRoot "AGENTS.md"
     if ((Test-Path $agents) -and -not (Select-String -Path $agents -Pattern "lobby\.md" -Quiet)) {

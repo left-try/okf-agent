@@ -1,4 +1,4 @@
-# Lobby-first: release, client migrate, rename
+﻿# Lobby-first: release, client migrate, rename
 
 ## After this PR merges
 
@@ -10,8 +10,8 @@
 4. Ensure CI publishes GitHub Release assets / `cargo install` path stays documented in README.
 5. Smoke on a toolchain-capable host:
    ```powershell
-   cargo install --git https://github.com/left-try/okf-agent.git --locked --bin okf-agent
-   okf-agent index .
+   cargo install --git https://github.com/left-try/repo-brief.git --locked --bin repo-brief
+   repo-brief index .
    Test-Path .okf/lobby.md
    Select-String -Path AGENTS.md -Pattern "lobby.md"
    ```
@@ -30,9 +30,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/migrate-lobby-first.
 **Manual equivalent:**
 
 ```powershell
-okf-agent index .          # rebuilds index + writes .okf/lobby.md (new CLI)
-okf-agent init .           # idempotent; upgrades PROTOCOL in AGENTS/CLAUDE/Cursor/Gemini
-okf-agent validate .
+repo-brief index .          # rebuilds index + writes .okf/lobby.md (new CLI)
+repo-brief init .           # idempotent; upgrades PROTOCOL in AGENTS/CLAUDE/Cursor/Gemini
+repo-brief validate .
 ```
 
 What changes in the repo:
@@ -60,28 +60,27 @@ What we do **not** delete by default:
 
 Do **not** auto-delete curated `.okf/**` unless the user later asks for a rename migration that relocates the whole knowledge root.
 
-### 4. Repo rename (separate from lobby-first)
+### 4. Product rename status (`repo-brief`)
 
-Lobby-first does **not** remove the OKF brand from the product:
+Done in this milestone:
 
-- Binary still `okf-agent`
-- Knowledge root still `.okf/`
-- Crates still `okf-*`
-- GitHub repo still `okf-agent`
+- Primary binary: `repo-brief`
+- Deprecated alias binary: `okf-agent` (ships in the same release archive)
+- GitHub repository: `left-try/repo-brief` (old `okf-agent` URL redirects)
 
-Treat **rename** as a later milestone (new name, path prefix, crate rename, redirects). Suggested sequence after lobby-first is stable:
+Still deferred (separate path migration):
 
-1. Pick the public name (e.g. lobby-agent / repo-lobby / orient).
-2. Add a compatibility shim: old CLI name → new, or `migrate` that rewrites `.okf` → new dir and instruction filenames.
-3. Rename GitHub repo + update `cargo install --git` URLs.
-4. Publish one “breaking rename” release with a dedicated migrate script that moves/rewrites paths.
+- Knowledge root stays `.okf/`
+- Crates stay `okf-*`
+- Bundle profile contract id stays `okf-agent.bundle`
+- MCP tool names stay `okf.*` until clients are migrated
 
-Do not fold full rename into the lobby-first release — it multiplies breakage for little gain while the orientation model is still landing.
+Later: optional migrate that relocates `.okf` → a new root and rewrites instruction/hook paths in one breaking release.
 
 ## Quick checklist for maintainers
 
 - [ ] PR merged
 - [ ] Version bump + tag
-- [ ] Release notes mention: lobby.md, protocol upgrade, migrate script
+- [ ] Release notes mention: lobby.md, protocol upgrade, migrate script, `repo-brief` rename + `okf-agent` alias
 - [ ] Run migrate script on dogfood repos
-- [ ] Track rename as a separate issue/milestone
+- [ ] Track `.okf/` path migration as a separate issue/milestone

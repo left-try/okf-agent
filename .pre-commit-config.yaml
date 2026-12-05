@@ -6,21 +6,21 @@ repos:
     hooks:
       - id: okf-update
         name: OKF Knowledge Update
-        entry: okf-agent update . --changed-files
+        entry: repo-brief update . --changed-files
         language: system
         pass_filenames: true
         stages: [pre-commit]
 
       - id: okf-validate
         name: OKF Knowledge Validation
-        entry: okf-agent validate .
+        entry: repo-brief validate .
         language: system
         pass_filenames: false
         stages: [pre-push]
 
       - id: okf-gate
         name: OKF Quality & Cognitive Debt Gate
-        entry: okf-agent gate .
+        entry: repo-brief gate .
         language: system
         pass_filenames: false
         stages: [pre-push]

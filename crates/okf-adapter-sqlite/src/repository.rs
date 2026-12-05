@@ -697,7 +697,7 @@ impl IndexStore for SqliteIndexStore {
         if !path.is_file() {
             return Err(Diagnostic::new(
                 ErrorKind::NotFound,
-                "OKF index not found; run `okf-agent index` first",
+                "OKF index not found; run `repo-brief index` first",
             )
             .at_path(".okf-index/knowledge.sqlite3"));
         }

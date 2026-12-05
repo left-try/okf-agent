@@ -1,12 +1,12 @@
-# Example-First Eval: What OKF Must Keep
+﻿# Example-First Eval: What OKF Must Keep
 
-> Goal: decide keep/kill from real tasks, not theory. Dogfood `okf-agent`, then 3 external repos.
+> Goal: decide keep/kill from real tasks, not theory. Dogfood `repo-brief`, then 3 external repos.
 
 ## Repos
 
 | Repo | Path | Size (approx) | Role |
 |---|---|---|---|
-| okf-agent | this checkout | ~164 indexed src files, 1318 symbols | dogfood |
+| repo-brief | this checkout | ~164 indexed src files, 1318 symbols | dogfood |
 | gitingest | `../okf-eval-repos/gitingest` | ~125 files; index 67/175 | small |
 | flask | `../okf-eval-repos/flask` | ~236 files; index 88/1283 | medium |
 | MCP python-sdk | `../okf-eval-repos/python-sdk` | ~1726 files; docs sources ~901 | large |
@@ -31,7 +31,7 @@ Lobby generator: `docs/superpowers/plans/scripts/gen-lobby.ps1`
 
 ## Task bank (10)
 
-### okf-agent
+### repo-brief
 
 | ID | Prompt | Gold | Type |
 |---|---|---|---|
@@ -82,7 +82,7 @@ Lobby generator: `docs/superpowers/plans/scripts/gen-lobby.ps1`
 | gitingest | `../okf-eval-repos/gitingest/.okf/lobby.md` | 35 | CLI + server hubs |
 | flask | `../okf-eval-repos/flask/.okf/lobby.md` | 43 | topic: sessions/config; hub `app.py` |
 | python-sdk | `../okf-eval-repos/python-sdk/.okf/lobby.md` | 47 | transports + session hubs |
-| okf-agent | `docs/superpowers/plans/2026-12-05-lobby-okf-agent.md` | 35 | web/instructions/gate hints |
+| repo-brief | `docs/superpowers/plans/2026-12-05-lobby-repo-brief.md` | 35 | web/instructions/gate hints |
 
 ## Keep / kill (evidence-backed)
 

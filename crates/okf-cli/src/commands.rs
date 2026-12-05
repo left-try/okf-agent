@@ -1,4 +1,4 @@
-//! Command-line parsing and dispatch for OKF Agent.
+﻿//! Command-line parsing and dispatch for OKF Agent.
 
 use std::{ffi::OsString, io::IsTerminal};
 
@@ -17,7 +17,7 @@ mod workflow;
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "okf-agent",
+    name = "repo-brief",
     version,
     about = "Rust implementation of OKF Agent"
 )]
@@ -78,7 +78,7 @@ impl Cli {
             && let Some(notice) = okf_adapter_mcp::update_check::cli_notice()
         {
             eprintln!(
-                "okf-agent update available: {} (installed {}); {}",
+                "repo-brief update available: {} (installed {}); {}",
                 notice["latest"].as_str().unwrap_or("unknown"),
                 env!("CARGO_PKG_VERSION"),
                 notice["release_url"].as_str().unwrap_or("")
@@ -146,7 +146,7 @@ impl Cli {
                     .and_then(|value| value.to_str())
                     .unwrap_or("unknown");
                 let message =
-                    format!("Rust command {command:?} is not implemented yet; use `okf-agent`.");
+                    format!("Rust command {command:?} is not implemented yet; use `repo-brief`.");
                 println!(
                     "{}",
                     json!({"error": {"code": "not_implemented", "message": message}})

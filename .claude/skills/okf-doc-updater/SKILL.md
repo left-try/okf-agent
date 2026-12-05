@@ -1,4 +1,4 @@
----
+﻿---
 name: okf-doc-updater
 description: Reviews recent changes and updates corresponding curated documentation in .okf/ before finishing tasks.
 ---
@@ -18,12 +18,12 @@ When completing any coding change or before finishing your task in an OKF-enable
 
 3. **Update Curated Prose**:
    - Update descriptions, explanations of new concepts, rationale, and behavioral contracts.
-   - Keep machine-generated blocks (`<!-- okf:generated:start -->` ... `<!-- okf:generated:end -->`) untouched or let `okf-agent update` handle them.
+   - Keep machine-generated blocks (`<!-- okf:generated:start -->` ... `<!-- okf:generated:end -->`) untouched or let `repo-brief update` handle them.
 
 4. **Synchronize & Validate**:
    Run:
    ```bash
-   okf-agent update . --changed-files <modified files>
-   okf-agent validate .
-   okf-agent gate .
+   repo-brief update . --changed-files <modified files>
+   repo-brief validate .
+   repo-brief gate .
    ```

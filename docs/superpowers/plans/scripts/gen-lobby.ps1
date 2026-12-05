@@ -11,7 +11,7 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path $RepoRoot).Path
 $db = Join-Path $RepoRoot ".okf-index\knowledge.sqlite3"
 if (-not (Test-Path $db)) {
-    throw "Missing index: $db (run okf-agent index . first)"
+    throw "Missing index: $db (run repo-brief index . first)"
 }
 if (-not $OutFile) {
     $OutFile = Join-Path $RepoRoot ".okf\lobby.md"

@@ -1,4 +1,4 @@
-# Before / After — three stories that sell Lobby-first OKF
+﻿# Before / After — three stories that sell Lobby-first OKF
 
 Evidence base: `2026-12-05-example-first-eval.md`. These are the wins worth showing people.
 
@@ -10,7 +10,7 @@ Evidence base: `2026-12-05-example-first-eval.md`. These are the wins worth show
 
 ### Before (today’s cold OKF / raw agent)
 
-- `okf-agent init` leaves “Describe the product purpose here”.
+- `repo-brief init` leaves “Describe the product purpose here”.
 - Generated facts: `Languages: Python`.
 - `code-map.md` ~193 KB of every file and symbol.
 - Agent greps or wanders until it learns the magic string `SESSION_COOKIE_*`.
@@ -56,7 +56,7 @@ Agent picks the server transport path in one glance, then greps inside that neig
 
 ---
 
-## 3. okf-agent — “where may a new adapter depend?” (task O6)
+## 3. repo-brief — “where may a new adapter depend?” (task O6)
 
 **Person:** Contributor adding `okf-adapter-foo`.
 

@@ -1,4 +1,4 @@
-use std::path::Path;
+﻿use std::path::Path;
 
 use okf_domain::diagnostics::Diagnostic;
 use serde::{Deserialize, Serialize};
@@ -176,10 +176,10 @@ pub fn validate(
     match index.indexed_content(root) {
         Err(error) if error.kind == okf_domain::diagnostics::ErrorKind::NotFound => report
             .warnings
-            .push("Index is absent; run `okf-agent index`".to_owned()),
+            .push("Index is absent; run `repo-brief index`".to_owned()),
         Err(_) => report
             .warnings
-            .push("Index is stale; run `okf-agent index` or `okf-agent update`".to_owned()),
+            .push("Index is stale; run `repo-brief index` or `repo-brief update`".to_owned()),
         Ok(indexed) => match catalog.discover(root) {
             Ok(current) => {
                 let matches = indexed.documents.len() == current.len()
@@ -190,7 +190,7 @@ pub fn validate(
                         .all(|(a, b)| a.path == b.path && a.content == b.content);
                 if !matches {
                     report.warnings.push(
-                        "Index is stale; run `okf-agent index` or `okf-agent update`".to_owned(),
+                        "Index is stale; run `repo-brief index` or `repo-brief update`".to_owned(),
                     )
                 }
             }
@@ -205,7 +205,7 @@ pub fn validate(
     {
         Ok(false) => report
             .warnings
-            .push("Generated facts are stale; run `okf-agent update`".to_owned()),
+            .push("Generated facts are stale; run `repo-brief update`".to_owned()),
         Err(_) => report
             .warnings
             .push("Generated facts freshness could not be checked".to_owned()),
@@ -297,7 +297,7 @@ fn refresh_generated(
     fs.replace_generated(
         root,
         ".okf/changes/current.md",
-        "Current changed files are reported by `okf-agent update`.",
+        "Current changed files are reported by `repo-brief update`.",
     )?;
     Ok(())
 }

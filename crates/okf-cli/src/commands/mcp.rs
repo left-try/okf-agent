@@ -1,4 +1,4 @@
-use clap::Args;
+﻿use clap::Args;
 #[cfg(not(feature = "mcp"))]
 use serde_json::json;
 use std::path::PathBuf;
@@ -56,7 +56,7 @@ pub fn run(args: McpArgs) -> i32 {
         let _ = args;
         println!(
             "{}",
-            json!({"error":{"code":"feature_disabled","message":"MCP support is optional. Rebuild with `cargo install okf-agent --features mcp` or run `cargo run --features mcp -- mcp`."}})
+            json!({"error":{"code":"feature_disabled","message":"MCP support is optional. Rebuild with `cargo install repo-brief --features mcp` or run `cargo run --features mcp -- mcp`."}})
         );
         2
     }
