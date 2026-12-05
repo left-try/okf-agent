@@ -1,6 +1,6 @@
 ﻿# Usefulness remasure (proxy scorecard)
 
-Generated: 2026-12-05T13:29:41.5637420+06:00
+Generated: 2026-12-05T13:36:21.1395657+06:00
 CLI: `C:\Users\Ivan\AppData\Local\Temp\cursor-sandbox-cache\f6b31d141f9399a257d2220fd6ff9019\cargo-target\release\repo-brief.exe`
 
 ## Summary
@@ -9,7 +9,7 @@ CLI: `C:\Users\Ivan\AppData\Local\Temp\cursor-sandbox-cache\f6b31d141f9399a257d2
 - Mode C strong: **10 / 10**
 
 ## Product checks
-- lobby_line_budget: True
+- lobby_line_budget: False
 - decisions_section: True
 - failures_section_or_absent: True
 - topic_mcp: True

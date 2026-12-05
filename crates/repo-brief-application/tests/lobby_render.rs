@@ -1,5 +1,6 @@
 use repo_brief_application::lobby::{
-    is_noise_path, render, render_with_lesson_buckets, render_with_lessons, LessonBuckets,
+    is_noise_path, render, render_with_lesson_buckets, render_with_lessons, render_with_options,
+    LessonBuckets, LobbyOptions,
 };
 use repo_brief_application::repository_index::{
     ImportEdge, IndexedContent, IndexedDocument, IndexedSymbol,
@@ -146,6 +147,53 @@ fn lobby_topic_hints_cover_mcp_fts_and_boundaries() {
     assert!(text.contains("MCP get_change_context"), "{text}");
     assert!(text.contains("FTS5/BM25"), "{text}");
     assert!(text.contains("crate boundary rules"), "{text}");
+}
+
+#[test]
+fn lobby_focus_surfaces_focus_section_and_symbols() {
+    let indexed = IndexedContent {
+        symbols: vec![
+            IndexedSymbol {
+                name: "SecureCookieSession".into(),
+                path: "src/flask/sessions.py".into(),
+            },
+            IndexedSymbol {
+                name: "create_app".into(),
+                path: "src/flask/app.py".into(),
+            },
+            IndexedSymbol {
+                name: "helper".into(),
+                path: "src/flask/helpers.py".into(),
+            },
+        ],
+        edges: vec![
+            ImportEdge {
+                source: "src/flask/app.py".into(),
+                target: "src/flask/sessions.py".into(),
+                kind: "import".into(),
+            },
+            ImportEdge {
+                source: "src/flask/sessions.py".into(),
+                target: "src/flask/helpers.py".into(),
+                kind: "import".into(),
+            },
+        ],
+        ..IndexedContent::default()
+    };
+    let text = render_with_options(
+        &indexed,
+        &LessonBuckets::default(),
+        &LobbyOptions {
+            focus: vec!["src/flask/sessions.py".into()],
+            map_tokens: 400,
+            active_task: vec!["- fix cookie defaults".into()],
+        },
+    );
+    assert!(text.contains("## Active task"), "{text}");
+    assert!(text.contains("fix cookie defaults"), "{text}");
+    assert!(text.contains("## Key symbols (budget)"), "{text}");
+    assert!(text.contains("SecureCookieSession"), "{text}");
+    assert!(text.lines().count() <= 45, "{text}");
 }
 
 #[test]

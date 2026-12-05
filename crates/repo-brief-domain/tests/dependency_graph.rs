@@ -54,3 +54,30 @@ fn pagerank_prefers_highly_imported_modules() {
     assert_eq!(hubs[0].0, "hub.rs");
     assert!(hubs[0].1 > hubs[1].1);
 }
+
+#[test]
+fn focused_pagerank_boosts_focus_neighborhood() {
+    let mut g = DependencyGraph::new();
+    g.add_edge("a.rs", "hub.rs", "import");
+    g.add_edge("b.rs", "hub.rs", "import");
+    g.add_edge("focus.rs", "neighbor.rs", "import");
+    g.add_edge("other.rs", "leaf.rs", "import");
+
+    let focused = g.pagerank_hubs_focused(4, &["focus.rs".into()]);
+    let names: Vec<_> = focused.iter().map(|(n, _, _)| n.as_str()).collect();
+    assert!(
+        names.contains(&"focus.rs") || names.contains(&"neighbor.rs"),
+        "{names:?}"
+    );
+    let focus_score = focused
+        .iter()
+        .find(|(n, _, _)| n == "focus.rs" || n == "neighbor.rs")
+        .map(|(_, s, _)| *s)
+        .unwrap();
+    let leaf_score = focused
+        .iter()
+        .find(|(n, _, _)| n == "leaf.rs")
+        .map(|(_, s, _)| *s)
+        .unwrap_or(0.0);
+    assert!(focus_score > leaf_score);
+}

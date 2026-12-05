@@ -114,6 +114,34 @@ pub struct ContextArgs {
     #[arg(default_value = ".")]
     pub path: PathBuf,
 }
+#[derive(Debug, Args)]
+pub struct LobbyArgs {
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+    /// Bias hubs toward these paths (Aider-style personalization).
+    #[arg(long = "focus")]
+    pub focus: Vec<String>,
+    /// Token budget for the Key symbols strip (default 400; 0 disables).
+    #[arg(long = "map-tokens", default_value_t = 400)]
+    pub map_tokens: usize,
+    /// Write `.brief-map/lobby.md` instead of only printing markdown.
+    #[arg(long)]
+    pub write: bool,
+}
+#[derive(Debug, Args)]
+pub struct TaskArgs {
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+    /// Set the active-task summary (capped scratch for agents).
+    #[arg(long = "set")]
+    pub set: Option<String>,
+    /// Focus files associated with the active task.
+    #[arg(long = "file")]
+    pub files: Vec<String>,
+    /// Clear the active-task scratch.
+    #[arg(long)]
+    pub clear: bool,
+}
 
 pub fn update(args: UpdateArgs) -> i32 {
     let root = root(&args.path);
@@ -220,6 +248,86 @@ pub fn compact(args: CompactArgs) -> i32 {
         Ok(result) => emit(&result, if result.after.ok { 0 } else { 1 }),
         Err(error) => diagnostic(error),
     }
+}
+pub fn lobby(args: LobbyArgs) -> i32 {
+    let root = root(&args.path);
+    let focus = args.focus.clone();
+    let map_tokens = args.map_tokens;
+    let options = repo_brief_application::lobby::LobbyOptions {
+        focus: args.focus,
+        map_tokens,
+        active_task: Vec::new(),
+    };
+    if args.write {
+        match repo_brief_application::lifecycle::write_lobby_with_options(
+            &root,
+            &repo_brief_adapter_fs::lifecycle::FsLifecycle,
+            &repo_brief_adapter_sqlite::repository::SqliteIndexStore,
+            &options,
+        ) {
+            Ok(()) => {
+                let markdown = std::fs::read_to_string(root.join(".brief-map/lobby.md"))
+                    .unwrap_or_default();
+                emit(
+                    &serde_json::json!({
+                        "path": ".brief-map/lobby.md",
+                        "lines": markdown.lines().count(),
+                        "tokens_est": repo_brief_application::context_health::estimate_tokens(markdown.chars().count()),
+                        "focus": focus,
+                        "map_tokens": map_tokens,
+                    }),
+                    0,
+                )
+            }
+            Err(error) => diagnostic(error),
+        }
+    } else {
+        match repo_brief_application::lifecycle::render_lobby_markdown(
+            &root,
+            &repo_brief_adapter_sqlite::repository::SqliteIndexStore,
+            &options,
+        ) {
+            Ok(markdown) => {
+                println!("{markdown}");
+                0
+            }
+            Err(error) => diagnostic(error),
+        }
+    }
+}
+pub fn task(args: TaskArgs) -> i32 {
+    let root = root(&args.path);
+    if args.clear {
+        return match repo_brief_application::active_task::clear(&root) {
+            Ok(report) => emit(&report, 0),
+            Err(error) => emit(&serde_json::json!({"error": error}), 2),
+        };
+    }
+    if let Some(summary) = args.set {
+        let task = repo_brief_application::active_task::ActiveTask {
+            summary,
+            files: args.files,
+        };
+        return match repo_brief_application::active_task::write(&root, &task) {
+            Ok(report) => {
+                let _ = repo_brief_application::lifecycle::write_lobby_from_index(
+                    &root,
+                    &repo_brief_adapter_fs::lifecycle::FsLifecycle,
+                    &repo_brief_adapter_sqlite::repository::SqliteIndexStore,
+                );
+                emit(&report, 0)
+            }
+            Err(error) => emit(&serde_json::json!({"error": error}), 2),
+        };
+    }
+    let task = repo_brief_application::active_task::read(&root);
+    emit(
+        &serde_json::json!({
+            "path": ".brief-map/changes/current.md",
+            "task": task,
+        }),
+        0,
+    )
 }
 pub fn distill(args: DistillArgs) -> i32 {
     let root = root(&args.path);

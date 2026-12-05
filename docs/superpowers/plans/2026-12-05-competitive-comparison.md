@@ -29,13 +29,13 @@ Goal: same job-to-be-done — *coding agents find the right place fast and don�
 2. **context-bank**: `repo-brief doctor` reports `context_health` (lobby lines/tokens, auto-lesson count, caps, suggestions).
 3. **Cline bloat**: `repo-brief compact` prunes `auto-*.md` to cap and refreshes lobby.
 
-## Still behind / next
+## Closed next (this pass)
 
-| Gap | Peer advantage | Next beat |
+| Gap | Peer advantage | Status |
 |---|---|---|
-| Chat-personalized map | Aider personalizes PageRank to open files | `lobby --focus <paths>` / MCP tool |
-| Token packing of symbols | Aider packs defs into `--map-tokens` | Optional symbol strip under lobby budget |
-| Active-task scratchpad | Cline `activeContext.md` | Optional `.brief-map/changes/current.md` agent section (curated, capped) |
+| Chat-personalized map | Aider personalizes PageRank to open files | **Done** — `repo-brief lobby --focus <paths>` |
+| Token packing of symbols | Aider packs defs into `--map-tokens` | **Done** — `## Key symbols (budget)` + `--map-tokens` |
+| Active-task scratchpad | Cline `activeContext.md` | **Done** — capped `repo-brief task --set` in `changes/current.md` |
 
 ## Verdict
 

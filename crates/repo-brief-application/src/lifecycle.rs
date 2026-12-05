@@ -320,6 +320,15 @@ pub fn write_lobby_from_index(
     fs: &impl LifecycleFs,
     index: &impl IndexStore,
 ) -> Result<(), Diagnostic> {
+    write_lobby_with_options(root, fs, index, &crate::lobby::LobbyOptions::default())
+}
+
+pub fn write_lobby_with_options(
+    root: &Path,
+    fs: &impl LifecycleFs,
+    index: &impl IndexStore,
+    options: &crate::lobby::LobbyOptions,
+) -> Result<(), Diagnostic> {
     let mut indexed = repository_index::indexed_content(root, index)?;
     // Curated policy files may not be in the source index; surface them as topics.
     let boundaries = ".brief-map/boundaries.yaml";
@@ -336,10 +345,50 @@ pub fn write_lobby_from_index(
     }
     crate::lessons::prune_auto_lessons(root, 12);
     let lessons = load_lesson_buckets(root);
+    let mut options = options.clone();
+    if options.active_task.is_empty() {
+        let task = crate::active_task::read(root);
+        options.active_task = crate::active_task::lobby_bullets(&task);
+        if options.focus.is_empty() {
+            options.focus = task.files;
+        }
+    }
     fs.write_lobby(
         root,
-        &crate::lobby::render_with_lesson_buckets(&indexed, &lessons),
+        &crate::lobby::render_with_options(&indexed, &lessons, &options),
     )
+}
+
+pub fn render_lobby_markdown(
+    root: &Path,
+    index: &impl IndexStore,
+    options: &crate::lobby::LobbyOptions,
+) -> Result<String, Diagnostic> {
+    let mut indexed = repository_index::indexed_content(root, index)?;
+    let boundaries = ".brief-map/boundaries.yaml";
+    if root.join(boundaries).is_file()
+        && !indexed
+            .documents
+            .iter()
+            .any(|doc| doc.path.replace('\\', "/") == boundaries)
+    {
+        indexed.documents.push(crate::repository_index::IndexedDocument {
+            path: boundaries.to_owned(),
+            content: String::new(),
+        });
+    }
+    let lessons = load_lesson_buckets(root);
+    let mut options = options.clone();
+    if options.active_task.is_empty() {
+        let task = crate::active_task::read(root);
+        options.active_task = crate::active_task::lobby_bullets(&task);
+        if options.focus.is_empty() {
+            options.focus = task.files;
+        }
+    }
+    Ok(crate::lobby::render_with_options(
+        &indexed, &lessons, &options,
+    ))
 }
 
 fn load_lesson_buckets(root: &Path) -> crate::lobby::LessonBuckets {

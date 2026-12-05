@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::context_health::estimate_tokens;
 use crate::repository_index::IndexedContent;
 
 const MAX_LINES: usize = 45;
@@ -9,11 +10,30 @@ const MAX_TOPICS: usize = 8;
 const MAX_IMPORTS: usize = 6;
 const MAX_DECISIONS: usize = 4;
 const MAX_FAILURES: usize = 3;
+const DEFAULT_MAP_TOKENS: usize = 400;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct LessonBuckets {
     pub decisions: Vec<String>,
     pub failures: Vec<String>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct LobbyOptions {
+    pub focus: Vec<String>,
+    /// Token budget for the optional Key symbols strip (Aider `--map-tokens` analog).
+    pub map_tokens: usize,
+    pub active_task: Vec<String>,
+}
+
+impl Default for LobbyOptions {
+    fn default() -> Self {
+        Self {
+            focus: Vec::new(),
+            map_tokens: DEFAULT_MAP_TOKENS,
+            active_task: Vec::new(),
+        }
+    }
 }
 
 pub fn is_noise_path(path: &str) -> bool {
@@ -27,7 +47,7 @@ pub fn is_noise_path(path: &str) -> bool {
 }
 
 pub fn render(indexed: &IndexedContent) -> String {
-    render_with_lesson_buckets(indexed, &LessonBuckets::default())
+    render_with_options(indexed, &LessonBuckets::default(), &LobbyOptions::default())
 }
 
 /// `lessons` are short bullets like `- title → \`.brief-map/decisions/foo.md\``.
@@ -42,8 +62,28 @@ pub fn render_with_lessons(indexed: &IndexedContent, lessons: &[String]) -> Stri
 }
 
 pub fn render_with_lesson_buckets(indexed: &IndexedContent, lessons: &LessonBuckets) -> String {
+    render_with_options(indexed, lessons, &LobbyOptions::default())
+}
+
+pub fn render_with_options(
+    indexed: &IndexedContent,
+    lessons: &LessonBuckets,
+    options: &LobbyOptions,
+) -> String {
+    let focus = options
+        .focus
+        .iter()
+        .map(|path| path.replace('\\', "/"))
+        .collect::<Vec<_>>();
     let mut entries = entry_lines(indexed);
-    let mut hubs = hub_lines(indexed);
+    let hub_scores = hub_scores(indexed, &focus);
+    let mut hubs = hub_scores
+        .iter()
+        .take(MAX_HUBS)
+        .map(|(path, score, imports)| {
+            format!("- {path} (imports {imports}, hub {score:.2})")
+        })
+        .collect::<Vec<_>>();
     let topics = topic_lines(indexed);
     let mut imports = import_lines(indexed);
     let mut decisions = lessons
@@ -58,38 +98,52 @@ pub fn render_with_lesson_buckets(indexed: &IndexedContent, lessons: &LessonBuck
         .cloned()
         .take(MAX_FAILURES)
         .collect::<Vec<_>>();
+    let active = options.active_task.clone();
+    let mut symbols = symbol_lines(indexed, &hub_scores, options.map_tokens);
 
     let mut lines = assemble(
-        &entries, &hubs, &topics, &imports, &decisions, &failures,
+        &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
     );
     if lines.len() > MAX_LINES {
         imports.clear();
         lines = assemble(
-            &entries, &hubs, &topics, &imports, &decisions, &failures,
+            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
+        );
+    }
+    while lines.len() > MAX_LINES && symbols.len() > 2 {
+        symbols.pop();
+        lines = assemble(
+            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
         );
     }
     while lines.len() > MAX_LINES && !entries.is_empty() {
         entries.pop();
         lines = assemble(
-            &entries, &hubs, &topics, &imports, &decisions, &failures,
+            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
         );
     }
     while lines.len() > MAX_LINES && !hubs.is_empty() {
         hubs.pop();
         lines = assemble(
-            &entries, &hubs, &topics, &imports, &decisions, &failures,
+            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
         );
     }
     while lines.len() > MAX_LINES && failures.len() > 1 {
         failures.pop();
         lines = assemble(
-            &entries, &hubs, &topics, &imports, &decisions, &failures,
+            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
         );
     }
     while lines.len() > MAX_LINES && decisions.len() > 1 {
         decisions.pop();
         lines = assemble(
-            &entries, &hubs, &topics, &imports, &decisions, &failures,
+            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
+        );
+    }
+    while lines.len() > MAX_LINES && !symbols.is_empty() {
+        symbols.pop();
+        lines = assemble(
+            &entries, &hubs, &topics, &imports, &symbols, &active, &decisions, &failures, &focus,
         );
     }
 
@@ -186,7 +240,6 @@ fn diversify_entries(
             .collect::<Vec<_>>()
             .join("/");
 
-        // Only dedupe the CLI `run` flood; keep distinct entrypoints in the same package.
         if symbol == "run" {
             if !seen_run_roots.insert(root) {
                 continue;
@@ -204,41 +257,127 @@ fn diversify_entries(
     kept
 }
 
-fn hub_lines(indexed: &IndexedContent) -> Vec<String> {
-    let edges = indexed
-        .edges
-        .iter()
-        .filter_map(|edge| {
-            let source = normalize_path(&edge.source);
-            let target = normalize_path(&edge.target);
-            if is_noise_path(&source) || is_noise_path(&target) {
-                return None;
-            }
-            // Prefer project source files as nodes; skip bare package names.
-            let source_ok = source.starts_with("src/") || source.starts_with("crates/");
-            let target_ok = target.starts_with("src/") || target.starts_with("crates/");
-            if source_ok && target_ok {
-                Some((source, target))
-            } else {
-                None
-            }
-        })
-        .collect::<Vec<_>>();
+fn hub_scores(indexed: &IndexedContent, focus: &[String]) -> Vec<(String, f64, usize)> {
+    let mut out_degree = BTreeMap::<String, usize>::new();
+    let mut path_edges = Vec::new();
+    for edge in &indexed.edges {
+        let source = normalize_path(&edge.source);
+        let target = normalize_path(&edge.target);
+        if is_noise_path(&source) {
+            continue;
+        }
+        let source_ok = source.starts_with("src/") || source.starts_with("crates/");
+        if !source_ok {
+            continue;
+        }
+        *out_degree.entry(source.clone()).or_default() += 1;
+        if !is_noise_path(&target)
+            && (target.starts_with("src/") || target.starts_with("crates/"))
+        {
+            path_edges.push((source, target));
+        }
+    }
 
-    if edges.is_empty() {
+    if out_degree.is_empty() {
         return Vec::new();
     }
 
-    let graph = repo_brief_domain::graph::DependencyGraph::from_edges(edges);
-    graph
-        .pagerank_hubs(MAX_HUBS * 3)
+    let focus_set: BTreeSet<_> = focus.iter().cloned().collect();
+    let mut neighbor_boost = BTreeSet::new();
+    let mut pagerank = BTreeMap::<String, f64>::new();
+    if !path_edges.is_empty() {
+        let graph = repo_brief_domain::graph::DependencyGraph::from_edges(path_edges.clone());
+        for (path, score, _) in graph.pagerank_hubs_focused(MAX_HUBS * 8, focus) {
+            pagerank.insert(path, score);
+        }
+        for (source, target) in &path_edges {
+            if focus_set.contains(source) {
+                neighbor_boost.insert(target.clone());
+            }
+            if focus_set.contains(target) {
+                neighbor_boost.insert(source.clone());
+            }
+        }
+    }
+
+    let mut scored = out_degree
         .into_iter()
-        .filter(|(path, _, _)| path.starts_with("src/") || path.starts_with("crates/"))
-        .take(MAX_HUBS)
-        .map(|(path, score, imports)| {
-            format!("- {path} (imports {imports}, hub {score:.2})")
+        .map(|(path, imports)| {
+            let pr = pagerank.get(&path).copied().unwrap_or(0.0);
+            let mut combined = (imports as f64) * 10.0 + pr;
+            if focus_set.contains(&path) {
+                combined *= 12.0;
+            } else if neighbor_boost.contains(&path) {
+                combined *= 4.0;
+            }
+            (path, combined, imports)
         })
-        .collect()
+        .collect::<Vec<_>>();
+    scored.sort_by(|left, right| {
+        right
+            .1
+            .partial_cmp(&left.1)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| right.2.cmp(&left.2))
+            .then_with(|| left.0.cmp(&right.0))
+    });
+    scored.truncate(MAX_HUBS * 2);
+    scored
+}
+
+fn symbol_lines(
+    indexed: &IndexedContent,
+    hub_scores: &[(String, f64, usize)],
+    map_tokens: usize,
+) -> Vec<String> {
+    if map_tokens == 0 || hub_scores.is_empty() {
+        return Vec::new();
+    }
+    let hub_rank: BTreeMap<&str, usize> = hub_scores
+        .iter()
+        .enumerate()
+        .map(|(idx, (path, _, _))| (path.as_str(), idx))
+        .collect();
+
+    let mut symbols = indexed
+        .symbols
+        .iter()
+        .filter_map(|symbol| {
+            if is_noise_path(&symbol.path) {
+                return None;
+            }
+            let path = normalize_path(&symbol.path);
+            let rank = *hub_rank.get(path.as_str())?;
+            let name = symbol.name.as_str();
+            if name.len() < 2 || name.starts_with('_') {
+                return None;
+            }
+            Some((rank, path, name.to_owned()))
+        })
+        .collect::<Vec<_>>();
+    symbols.sort_by(|left, right| {
+        left.0
+            .cmp(&right.0)
+            .then_with(|| left.1.cmp(&right.1))
+            .then_with(|| left.2.cmp(&right.2))
+    });
+    symbols.dedup_by(|left, right| left.1 == right.1 && left.2 == right.2);
+
+    let mut lines = Vec::new();
+    let mut chars = 0usize;
+    for (_, path, name) in symbols {
+        let line = format!("- `{name}` · `{path}`");
+        let next = chars + line.chars().count() + 1;
+        if estimate_tokens(next) > map_tokens {
+            break;
+        }
+        chars = next;
+        lines.push(line);
+        if lines.len() >= 12 {
+            break;
+        }
+    }
+    lines
 }
 
 fn topic_lines(indexed: &IndexedContent) -> Vec<String> {
@@ -361,8 +500,11 @@ fn assemble(
     hubs: &[String],
     topics: &[String],
     imports: &[String],
+    symbols: &[String],
+    active: &[String],
     decisions: &[String],
     failures: &[String],
+    focus: &[String],
 ) -> Vec<String> {
     let mut lines = vec![
         "# Lobby".to_owned(),
@@ -377,12 +519,30 @@ fn assemble(
         lines.extend_from_slice(entries);
     }
 
+    if !active.is_empty() {
+        lines.push(String::new());
+        lines.push("## Active task".to_owned());
+        lines.extend_from_slice(active);
+    } else if !focus.is_empty() {
+        lines.push(String::new());
+        lines.push("## Focus".to_owned());
+        for path in focus.iter().take(4) {
+            lines.push(format!("- `{path}`"));
+        }
+    }
+
     lines.push(String::new());
     lines.push("## High fan-out files (likely hubs)".to_owned());
     if hubs.is_empty() {
         lines.push("- (no src/crates hubs)".to_owned());
     } else {
         lines.extend_from_slice(hubs);
+    }
+
+    if !symbols.is_empty() {
+        lines.push(String::new());
+        lines.push("## Key symbols (budget)".to_owned());
+        lines.extend_from_slice(symbols);
     }
 
     if !topics.is_empty() {

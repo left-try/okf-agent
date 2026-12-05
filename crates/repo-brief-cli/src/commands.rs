@@ -65,6 +65,10 @@ enum Command {
     Context(lifecycle::ContextArgs),
     /// Prune auto-failure lessons and refresh lobby within context caps.
     Compact(lifecycle::CompactArgs),
+    /// Render or write the orientation lobby (optional --focus / --map-tokens).
+    Lobby(lifecycle::LobbyArgs),
+    /// Show or set the capped active-task scratch.
+    Task(lifecycle::TaskArgs),
     /// Preserve a useful structured response for unknown commands.
     #[command(external_subcommand)]
     Unsupported(Vec<OsString>),
@@ -117,6 +121,8 @@ impl Cli {
                     "distill",
                     "context",
                     "compact",
+                    "lobby",
+                    "task",
                 ];
                 #[cfg(feature = "mcp")]
                 let implemented = {
@@ -144,6 +150,8 @@ impl Cli {
             Command::Distill(args) => lifecycle::distill(args),
             Command::Context(args) => lifecycle::context(args),
             Command::Compact(args) => lifecycle::compact(args),
+            Command::Lobby(args) => lifecycle::lobby(args),
+            Command::Task(args) => lifecycle::task(args),
             Command::Unsupported(arguments) => {
                 let command = arguments
                     .first()

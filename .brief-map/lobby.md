@@ -6,8 +6,24 @@ Short orientation map for agents. Prefer this over dumping the whole index.
 - `main` in `crates/repo-brief-cli/src/main.rs`
 - `run` in `crates/repo-brief-cli/src/commands.rs`
 
+## Active task
+- beat Aider focus + symbols
+- focus `crates/repo-brief-application/src/lobby.rs`
+
 ## High fan-out files (likely hubs)
-- (no src/crates hubs)
+- crates/repo-brief-application/src/lobby.rs (imports 3, hub 360.00)
+- crates/repo-brief-adapter-fs/src/lib.rs (imports 17, hub 170.00)
+- crates/repo-brief-application/src/lib.rs (imports 13, hub 130.00)
+- crates/repo-brief-cli/src/commands.rs (imports 12, hub 120.00)
+- crates/repo-brief-application/src/distill.rs (imports 7, hub 70.00)
+- crates/repo-brief-adapter-fs/src/bundle.rs (imports 6, hub 60.00)
+
+## Key symbols (budget)
+- `DEFAULT_MAP_TOKENS` · `crates/repo-brief-application/src/lobby.rs`
+- `LessonBuckets` · `crates/repo-brief-application/src/lobby.rs`
+- `LobbyOptions` · `crates/repo-brief-application/src/lobby.rs`
+- `MAX_DECISIONS` · `crates/repo-brief-application/src/lobby.rs`
+- `MAX_ENTRIES` · `crates/repo-brief-application/src/lobby.rs`
 
 ## Topic hints
 - MCP get_change_context / tools → `crates/repo-brief-adapter-mcp/src/repository.rs`

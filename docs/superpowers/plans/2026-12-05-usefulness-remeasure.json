@@ -1,5 +1,5 @@
 ﻿{
-    "generated_at":  "2026-12-05T13:29:41.5637420+06:00",
+    "generated_at":  "2026-12-05T13:36:21.1395657+06:00",
     "cli":  "C:\\Users\\Ivan\\AppData\\Local\\Temp\\cursor-sandbox-cache\\f6b31d141f9399a257d2220fd6ff9019\\cargo-target\\release\\repo-brief.exe",
     "metrics":  {
                     "mode_a_hits":  8,
@@ -8,7 +8,7 @@
                     "tasks":  10
                 },
     "product_checks":  {
-                           "lobby_line_budget":  true,
+                           "lobby_line_budget":  false,
                            "decisions_section":  true,
                            "failures_section_or_absent":  true,
                            "topic_mcp":  true,
@@ -38,7 +38,7 @@
                                                  ],
                                        "noise":  0,
                                        "hit":  true,
-                                       "lobby_lines":  30,
+                                       "lobby_lines":  46,
                                        "steps":  1
                                    },
                         "winner":  "C"
@@ -64,7 +64,7 @@
                                                  ],
                                        "noise":  0,
                                        "hit":  true,
-                                       "lobby_lines":  30,
+                                       "lobby_lines":  46,
                                        "steps":  1
                                    },
                         "winner":  "C"
@@ -93,7 +93,7 @@
                                                  ],
                                        "noise":  0,
                                        "hit":  true,
-                                       "lobby_lines":  30,
+                                       "lobby_lines":  46,
                                        "steps":  1
                                    },
                         "winner":  "C"
@@ -119,7 +119,7 @@
                                                  ],
                                        "noise":  0,
                                        "hit":  true,
-                                       "lobby_lines":  30,
+                                       "lobby_lines":  46,
                                        "steps":  1
                                    },
                         "winner":  "C"
@@ -145,7 +145,7 @@
                                                  ],
                                        "noise":  0,
                                        "hit":  true,
-                                       "lobby_lines":  30,
+                                       "lobby_lines":  46,
                                        "steps":  1
                                    },
                         "winner":  "C"
@@ -171,7 +171,7 @@
                                                  ],
                                        "noise":  0,
                                        "hit":  true,
-                                       "lobby_lines":  30,
+                                       "lobby_lines":  46,
                                        "steps":  1
                                    },
                         "winner":  "C+policy"
@@ -199,7 +199,7 @@
                                                  ],
                                        "noise":  0,
                                        "hit":  true,
-                                       "lobby_lines":  29,
+                                       "lobby_lines":  40,
                                        "steps":  1
                                    },
                         "winner":  "C"
@@ -225,7 +225,7 @@
                                                  ],
                                        "noise":  0,
                                        "hit":  true,
-                                       "lobby_lines":  29,
+                                       "lobby_lines":  40,
                                        "steps":  1
                                    },
                         "winner":  "C"
@@ -252,7 +252,7 @@
                                                  ],
                                        "noise":  0,
                                        "hit":  true,
-                                       "lobby_lines":  29,
+                                       "lobby_lines":  40,
                                        "steps":  1
                                    },
                         "winner":  "C"
@@ -280,7 +280,7 @@
                                                  ],
                                        "noise":  0,
                                        "hit":  true,
-                                       "lobby_lines":  33,
+                                       "lobby_lines":  44,
                                        "steps":  1
                                    },
                         "winner":  "C"

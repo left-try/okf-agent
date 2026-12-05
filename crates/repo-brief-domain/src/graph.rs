@@ -108,9 +108,36 @@ impl DependencyGraph {
     ///
     /// Edges are `importer → importee`, so highly imported modules rise.
     pub fn pagerank_hubs(&self, limit: usize) -> Vec<(String, f64, usize)> {
+        self.pagerank_hubs_focused(limit, &[])
+    }
+
+    /// Like [`pagerank_hubs`], but boosts `focus` files and their import neighbors
+    /// (Aider chat personalization).
+    pub fn pagerank_hubs_focused(
+        &self,
+        limit: usize,
+        focus: &[String],
+    ) -> Vec<(String, f64, usize)> {
         if self.node_indices.is_empty() {
             return Vec::new();
         }
+        let focus_set: HashSet<String> = focus
+            .iter()
+            .map(|path| path.replace('\\', "/"))
+            .collect();
+        let mut neighbor_boost = HashSet::new();
+        for path in &focus_set {
+            if let Some(&idx) = self.node_indices.get(path) {
+                for neighbor in self
+                    .graph
+                    .neighbors_directed(idx, Direction::Outgoing)
+                    .chain(self.graph.neighbors_directed(idx, Direction::Incoming))
+                {
+                    neighbor_boost.insert(self.graph[neighbor].clone());
+                }
+            }
+        }
+
         let ranks = page_rank(&self.graph, 0.85_f64, 20);
         let mut scored = self
             .node_indices
@@ -122,7 +149,12 @@ impl DependencyGraph {
                     .neighbors_directed(idx, Direction::Incoming)
                     .count();
                 // Fan-in dominates so PageRank sinks (leaves) don't outrank hubs.
-                let combined = (imports as f64) * 10.0 + score;
+                let mut combined = (imports as f64) * 10.0 + score;
+                if focus_set.contains(name) {
+                    combined *= 12.0;
+                } else if neighbor_boost.contains(name) {
+                    combined *= 4.0;
+                }
                 (name.clone(), combined, imports)
             })
             .collect::<Vec<_>>();
