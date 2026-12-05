@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-05
+
+Stable lobby-first production release. This is the first release covered by the 1.x compatibility policy.
+
+### Added
+- Production CLI and MCP pipeline guidance and the 1.x compatibility and support policy
+- Tag-time release verification for formatting, workspace tests, Clippy, and Cargo version/tag consistency
+- SHA-256 release checksums and signed GitHub build provenance attestations for platform archives
+- Version-pinned installers that verify release checksums before installation
+
+### Changed
+- The workspace packages and binary are versioned at 1.0.0
+- Legacy `okf-agent` executable fallback and `OKF_DISABLE_UPDATE_CHECK` alias removed; one-way `.okf/` data migration remains supported
+
 ## [0.6.0] - 2026-12-05
 
 Lobby-first product release. Renamed from `okf-agent` / `.okf/` to `repo-brief` / `.brief-map/`.
@@ -43,5 +57,6 @@ Dependency bumps and local agent memory ranking fixes (pre-rename `okf-agent` li
 See GitHub release notes.
 
 [0.6.0]: https://github.com/left-try/repo-brief/releases/tag/v0.6.0
+[1.0.0]: https://github.com/left-try/repo-brief/releases/tag/v1.0.0
 [0.5.1]: https://github.com/left-try/repo-brief/releases/tag/v0.5.1
 [0.5.0]: https://github.com/left-try/repo-brief/releases/tag/v0.5.0
