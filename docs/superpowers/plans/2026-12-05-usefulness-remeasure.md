@@ -1,6 +1,6 @@
 ﻿# Usefulness remasure (proxy scorecard)
 
-Generated: 2026-12-05T13:20:26.9471674+06:00
+Generated: 2026-12-05T13:29:41.5637420+06:00
 CLI: `C:\Users\Ivan\AppData\Local\Temp\cursor-sandbox-cache\f6b31d141f9399a257d2220fd6ff9019\cargo-target\release\repo-brief.exe`
 
 ## Summary
@@ -23,9 +23,9 @@ CLI: `C:\Users\Ivan\AppData\Local\Temp\cursor-sandbox-cache\f6b31d141f9399a257d2
 |---|---|---|---|---|
 | O1 | keyword | hit / steps=1 noise=12 | strong | **C** |
 | O2 | keyword | hit / steps=2 noise=14 | strong | **C** |
-| O3 | mixed | hit / steps=2 noise=16 | strong | **C** |
+| O3 | mixed | hit / steps=2 noise=17 | strong | **C** |
 | O4 | fuzzy | miss / steps=3 noise=16 | strong | **C** |
-| O5 | fuzzy | hit / steps=1 noise=13 | strong | **C** |
+| O5 | fuzzy | hit / steps=1 noise=14 | strong | **C** |
 | O6 | durable | miss / steps=2 noise=11 | strong-policy | **C+policy** |
 | E1 | orientation | hit / steps=1 noise=3 | strong | **C** |
 | E2 | keyword | hit / steps=1 noise=20 | strong | **C** |

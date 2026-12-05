@@ -294,6 +294,27 @@ pub fn install_codex_skill(
     fs.install_codex_skill(skills_dir)
 }
 
+pub fn compact(
+    root: &Path,
+    fs: &impl LifecycleFs,
+    index: &impl IndexStore,
+) -> Result<crate::context_health::CompactReport, Diagnostic> {
+    let before = crate::context_health::measure(root);
+    let before_auto = before.decisions_auto;
+    crate::lessons::prune_auto_lessons(root, crate::context_health::ContextCaps::default().auto_lessons);
+    let after_measure_mid = crate::context_health::measure(root);
+    let pruned_auto = before_auto.saturating_sub(after_measure_mid.decisions_auto);
+    write_lobby_from_index(root, fs, index)?;
+    let after = crate::context_health::measure(root);
+    Ok(crate::context_health::CompactReport {
+        pruned_auto,
+        kept_auto: after.decisions_auto,
+        lobby_refreshed: true,
+        before,
+        after,
+    })
+}
+
 pub fn write_lobby_from_index(
     root: &Path,
     fs: &impl LifecycleFs,

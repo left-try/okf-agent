@@ -50,17 +50,22 @@ fn lobby_includes_entrypoint_hub_and_topic_within_45_lines() {
         edges: vec![
             ImportEdge {
                 source: "src/flask/app.py".into(),
-                target: "flask.sessions".into(),
+                target: "src/flask/sessions.py".into(),
                 kind: "import".into(),
             },
             ImportEdge {
-                source: "src/flask/app.py".into(),
-                target: ".helpers".into(),
+                source: "src/flask/cli.py".into(),
+                target: "src/flask/app.py".into(),
+                kind: "import".into(),
+            },
+            ImportEdge {
+                source: "src/flask/sessions.py".into(),
+                target: "src/flask/config.py".into(),
                 kind: "import".into(),
             },
             ImportEdge {
                 source: "tests/test_basic.py".into(),
-                target: "flask".into(),
+                target: "src/flask/app.py".into(),
                 kind: "import".into(),
             },
         ],
@@ -72,6 +77,7 @@ fn lobby_includes_entrypoint_hub_and_topic_within_45_lines() {
     assert!(text.contains("src/flask/app.py"), "{text}");
     assert!(text.contains("sessions/cookies"), "{text}");
     assert!(text.contains("src/flask/sessions.py"), "{text}");
+    assert!(text.contains("hub "), "{text}");
     assert!(!text.contains("examples/tutorial"), "{text}");
     assert!(!text.contains("tests/test_basic"), "{text}");
     assert!(text.contains("How to search next"), "{text}");
@@ -199,6 +205,11 @@ fn frequently_imported_names_ignore_noise_sources() {
                 target: "flask.config".into(),
                 kind: "import".into(),
             },
+            ImportEdge {
+                source: "src/flask/app.py".into(),
+                target: "src/flask/config.py".into(),
+                kind: "import".into(),
+            },
         ],
         ..IndexedContent::default()
     };
@@ -206,6 +217,7 @@ fn frequently_imported_names_ignore_noise_sources() {
     let text = render(&indexed);
     assert!(!text.contains("flask.sessions"), "{text}");
     assert!(text.contains("flask.config ×1"), "{text}");
+    assert!(text.contains("hub "), "{text}");
 }
 
 #[test]

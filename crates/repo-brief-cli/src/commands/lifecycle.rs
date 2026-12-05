@@ -105,6 +105,11 @@ pub struct DistillArgs {
     pub path: PathBuf,
 }
 #[derive(Debug, Args)]
+pub struct CompactArgs {
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+}
+#[derive(Debug, Args)]
 pub struct ContextArgs {
     #[arg(default_value = ".")]
     pub path: PathBuf,
@@ -168,9 +173,17 @@ pub fn doctor(args: DoctorArgs) -> i32 {
         Ok(result) => result,
         Err(error) => return diagnostic(error),
     };
+    let context_health = repo_brief_application::context_health::measure(&root);
     let clients = serde_json::json!({"codex":executable("codex"),"claude":executable("claude"),"gemini":executable("gemini")});
-    let payload = serde_json::json!({"root":root.to_string_lossy(),"git":repo_brief_adapter_git::git_dir(&root).is_ok(),"client":clients,"validation":validation});
-    emit(&payload, if validation.ok { 0 } else { 1 })
+    let payload = serde_json::json!({
+        "root": root.to_string_lossy(),
+        "git": repo_brief_adapter_git::git_dir(&root).is_ok(),
+        "client": clients,
+        "validation": validation,
+        "context_health": context_health,
+    });
+    let code = if validation.ok && context_health.ok { 0 } else { 1 };
+    emit(&payload, code)
 }
 pub fn install(args: InstallArgs) -> i32 {
     match repo_brief_application::lifecycle::install_codex_skill(
@@ -194,6 +207,17 @@ pub fn record_decision(args: RecordDecisionArgs) -> i32 {
         &repo_brief_adapter_fs::lifecycle::FsLifecycle,
     ) {
         Ok(path) => emit(&serde_json::json!({"path":path}), 0),
+        Err(error) => diagnostic(error),
+    }
+}
+pub fn compact(args: CompactArgs) -> i32 {
+    let root = root(&args.path);
+    match repo_brief_application::lifecycle::compact(
+        &root,
+        &repo_brief_adapter_fs::lifecycle::FsLifecycle,
+        &repo_brief_adapter_sqlite::repository::SqliteIndexStore,
+    ) {
+        Ok(result) => emit(&result, if result.after.ok { 0 } else { 1 }),
         Err(error) => diagnostic(error),
     }
 }

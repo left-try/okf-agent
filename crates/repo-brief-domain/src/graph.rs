@@ -2,7 +2,7 @@
 //! Graph analysis using petgraph for blast radius, cycles, and topological queries.
 
 use petgraph::Direction;
-use petgraph::algo::{is_cyclic_directed, toposort};
+use petgraph::algo::{is_cyclic_directed, page_rank, toposort};
 use petgraph::graph::{DiGraph, NodeIndex};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -102,6 +102,40 @@ impl DependencyGraph {
                 .collect()),
             Err(_) => Err("Graph contains circular dependencies".to_string()),
         }
+    }
+
+    /// Rank files by PageRank on the import graph (Aider-style hub discovery).
+    ///
+    /// Edges are `importer → importee`, so highly imported modules rise.
+    pub fn pagerank_hubs(&self, limit: usize) -> Vec<(String, f64, usize)> {
+        if self.node_indices.is_empty() {
+            return Vec::new();
+        }
+        let ranks = page_rank(&self.graph, 0.85_f64, 20);
+        let mut scored = self
+            .node_indices
+            .iter()
+            .map(|(name, &idx)| {
+                let score = ranks.get(idx.index()).copied().unwrap_or(0.0);
+                let imports = self
+                    .graph
+                    .neighbors_directed(idx, Direction::Incoming)
+                    .count();
+                // Fan-in dominates so PageRank sinks (leaves) don't outrank hubs.
+                let combined = (imports as f64) * 10.0 + score;
+                (name.clone(), combined, imports)
+            })
+            .collect::<Vec<_>>();
+        scored.sort_by(|left, right| {
+            right
+                .1
+                .partial_cmp(&left.1)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| right.2.cmp(&left.2))
+                .then_with(|| left.0.cmp(&right.0))
+        });
+        scored.truncate(limit);
+        scored
     }
 }
 

@@ -205,24 +205,39 @@ fn diversify_entries(
 }
 
 fn hub_lines(indexed: &IndexedContent) -> Vec<String> {
-    let mut counts = BTreeMap::<String, usize>::new();
-    for edge in &indexed.edges {
-        let source = normalize_path(&edge.source);
-        if !is_noise_path(&source) && (source.starts_with("src/") || source.starts_with("crates/"))
-        {
-            *counts.entry(source).or_default() += 1;
-        }
+    let edges = indexed
+        .edges
+        .iter()
+        .filter_map(|edge| {
+            let source = normalize_path(&edge.source);
+            let target = normalize_path(&edge.target);
+            if is_noise_path(&source) || is_noise_path(&target) {
+                return None;
+            }
+            // Prefer project source files as nodes; skip bare package names.
+            let source_ok = source.starts_with("src/") || source.starts_with("crates/");
+            let target_ok = target.starts_with("src/") || target.starts_with("crates/");
+            if source_ok && target_ok {
+                Some((source, target))
+            } else {
+                None
+            }
+        })
+        .collect::<Vec<_>>();
+
+    if edges.is_empty() {
+        return Vec::new();
     }
 
-    let mut hubs = counts.into_iter().collect::<Vec<_>>();
-    hubs.sort_by(|(left_path, left_count), (right_path, right_count)| {
-        right_count
-            .cmp(left_count)
-            .then_with(|| left_path.cmp(right_path))
-    });
-    hubs.into_iter()
+    let graph = repo_brief_domain::graph::DependencyGraph::from_edges(edges);
+    graph
+        .pagerank_hubs(MAX_HUBS * 3)
+        .into_iter()
+        .filter(|(path, _, _)| path.starts_with("src/") || path.starts_with("crates/"))
         .take(MAX_HUBS)
-        .map(|(path, count)| format!("- {path} (imports {count})"))
+        .map(|(path, score, imports)| {
+            format!("- {path} (imports {imports}, hub {score:.2})")
+        })
         .collect()
 }
 

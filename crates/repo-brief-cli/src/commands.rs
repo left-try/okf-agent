@@ -63,6 +63,8 @@ enum Command {
     Distill(lifecycle::DistillArgs),
     /// Emit a dense repository context capsule for AI agents.
     Context(lifecycle::ContextArgs),
+    /// Prune auto-failure lessons and refresh lobby within context caps.
+    Compact(lifecycle::CompactArgs),
     /// Preserve a useful structured response for unknown commands.
     #[command(external_subcommand)]
     Unsupported(Vec<OsString>),
@@ -114,6 +116,7 @@ impl Cli {
                     "skills doctor",
                     "distill",
                     "context",
+                    "compact",
                 ];
                 #[cfg(feature = "mcp")]
                 let implemented = {
@@ -140,6 +143,7 @@ impl Cli {
             Command::Skills(args) => skills::run(args),
             Command::Distill(args) => lifecycle::distill(args),
             Command::Context(args) => lifecycle::context(args),
+            Command::Compact(args) => lifecycle::compact(args),
             Command::Unsupported(arguments) => {
                 let command = arguments
                     .first()

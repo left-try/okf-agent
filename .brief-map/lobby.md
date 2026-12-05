@@ -7,12 +7,7 @@ Short orientation map for agents. Prefer this over dumping the whole index.
 - `run` in `crates/repo-brief-cli/src/commands.rs`
 
 ## High fan-out files (likely hubs)
-- crates/repo-brief-adapter-fs/src/lib.rs (imports 17)
-- crates/repo-brief-cli/src/commands.rs (imports 12)
-- crates/repo-brief-application/src/lib.rs (imports 11)
-- crates/repo-brief-application/src/distill.rs (imports 7)
-- crates/repo-brief-adapter-fs/src/bundle.rs (imports 6)
-- crates/repo-brief-adapter-fs/src/docs.rs (imports 6)
+- (no src/crates hubs)
 
 ## Topic hints
 - MCP get_change_context / tools → `crates/repo-brief-adapter-mcp/src/repository.rs`

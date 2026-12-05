@@ -4,6 +4,7 @@
 pub mod bundle;
 pub mod distill;
 pub mod docs;
+pub mod context_health;
 pub mod gate;
 pub mod lessons;
 pub mod lifecycle;

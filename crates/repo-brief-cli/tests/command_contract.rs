@@ -61,6 +61,7 @@ fn capabilities_reports_only_the_rust_commands_that_are_ready() {
     assert!(implemented.iter().any(|command| command == "gate"));
     assert!(implemented.iter().any(|command| command == "distill"));
     assert!(implemented.iter().any(|command| command == "context"));
+    assert!(implemented.iter().any(|command| command == "compact"));
     assert!(implemented.iter().any(|command| command == "skills apply"));
     assert!(implemented.iter().any(|command| command == "skills doctor"));
     assert_eq!(

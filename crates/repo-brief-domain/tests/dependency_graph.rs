@@ -40,3 +40,17 @@ fn test_cycle_detection_and_toposort() {
     assert!(g.has_cycles());
     assert!(g.topological_order().is_err());
 }
+
+#[test]
+fn pagerank_prefers_highly_imported_modules() {
+    let mut g = DependencyGraph::new();
+    // Many files import hub; hub imports leaf.
+    g.add_edge("a.rs", "hub.rs", "import");
+    g.add_edge("b.rs", "hub.rs", "import");
+    g.add_edge("c.rs", "hub.rs", "import");
+    g.add_edge("hub.rs", "leaf.rs", "import");
+
+    let hubs = g.pagerank_hubs(3);
+    assert_eq!(hubs[0].0, "hub.rs");
+    assert!(hubs[0].1 > hubs[1].1);
+}
