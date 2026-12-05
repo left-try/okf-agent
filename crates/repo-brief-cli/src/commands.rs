@@ -19,7 +19,7 @@ mod workflow;
 #[command(
     name = "repo-brief",
     version,
-    about = "Rust implementation of OKF Agent"
+    about = "Repository orientation brief for coding agents"
 )]
 pub struct Cli {
     #[command(subcommand)]
