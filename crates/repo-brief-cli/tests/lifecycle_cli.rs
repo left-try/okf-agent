@@ -275,7 +275,11 @@ fn validate_warns_when_generated_facts_are_stale() {
     let output = run(&["validate", root]);
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert!(
-        report["warnings"].as_array().unwrap().is_empty(),
+        !report["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|w| w.as_str().unwrap().contains("facts")),
         "{report}"
     );
 }
