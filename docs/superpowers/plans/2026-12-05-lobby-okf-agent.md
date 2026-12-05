@@ -1,4 +1,4 @@
-﻿# Lobby — okf-agent
+﻿# Lobby — lobby-first
 
 Short orientation map for agents. Prefer this over dumping the whole index.
 
@@ -15,12 +15,12 @@ Short orientation map for agents. Prefer this over dumping the whole index.
 ## High fan-out files (likely hubs)
 - crates/okf-adapter-fs/src/lib.rs (imports 17)
 - crates/okf-cli/src/commands.rs (imports 12)
-- crates/okf-application/src/lib.rs (imports 7)
+- crates/okf-application/src/lib.rs (imports 8)
 - crates/okf-adapter-fs/src/bundle.rs (imports 6)
 - crates/okf-adapter-fs/src/docs.rs (imports 6)
+- crates/okf-adapter-fs/src/lifecycle.rs (imports 5)
 - crates/okf-adapter-fs/src/web.rs (imports 5)
 - crates/okf-adapter-mcp/src/repository.rs (imports 5)
-- crates/okf-adapter-sqlite/src/bundle.rs (imports 5)
 
 ## Topic hints
 - agent instruction writers → `crates/okf-adapter-fs/src/instructions.rs`

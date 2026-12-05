@@ -115,4 +115,5 @@ Lobby generator: `docs/superpowers/plans/scripts/gen-lobby.ps1`
 - **PASS — Flask:** regenerated from its existing `.okf-index`; 44 lines with `sessions/cookies` and `src/flask/app.py` hints.
 - **PASS — gitingest:** regenerated from its existing `.okf-index`; 36 lines with a `__main__.py` entrypoint hint.
 - **PASS — MCP python-sdk:** regenerated from its existing `.okf-index`; 48 lines with session and transport hints.
+- **PASS — dogfood (this worktree):** regenerated lobby includes topic hints for `instructions.rs`, `web.rs`, and `gate.rs` (application + domain).
 - **DEFERRED — product CLI smoke:** rebuilding `okf-cli` is blocked in this environment because neither the GNU C tools (`gcc`/`dlltool`) nor MSVC `link.exe` are available. Product CLI execution awaits a working C toolchain; renderer and persistence behavior are covered by the passing unit tests above.
