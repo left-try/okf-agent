@@ -81,3 +81,50 @@ fn empty_index_still_renders_minimal_lobby() {
     assert!(text.contains("Lobby"));
     assert!(text.lines().count() <= 45);
 }
+
+#[test]
+fn frequently_imported_names_ignore_noise_sources() {
+    let indexed = IndexedContent {
+        edges: vec![
+            ImportEdge {
+                source: "tests/test_app.py".into(),
+                target: "flask.sessions".into(),
+                kind: "import".into(),
+            },
+            ImportEdge {
+                source: "src/flask/app.py".into(),
+                target: "flask.config".into(),
+                kind: "import".into(),
+            },
+        ],
+        ..IndexedContent::default()
+    };
+
+    let text = render(&indexed);
+    assert!(!text.contains("flask.sessions"), "{text}");
+    assert!(text.contains("flask.config ×1"), "{text}");
+}
+
+#[test]
+fn entry_ranking_prefers_src_or_crates_for_equal_ranked_entries() {
+    let indexed = IndexedContent {
+        symbols: vec![
+            IndexedSymbol {
+                name: "run".into(),
+                path: "aaa/run.rs".into(),
+            },
+            IndexedSymbol {
+                name: "run".into(),
+                path: r"crates\zeta\src\run.rs".into(),
+            },
+        ],
+        ..IndexedContent::default()
+    };
+
+    let text = render(&indexed);
+    let preferred = text
+        .find("crates/zeta/src/run.rs")
+        .expect("preferred entry");
+    let other = text.find("aaa/run.rs").expect("other entry");
+    assert!(preferred < other, "{text}");
+}

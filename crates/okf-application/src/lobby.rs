@@ -60,7 +60,7 @@ fn entry_lines(indexed: &IndexedContent) -> Vec<String> {
             (interesting_symbol || interesting_file).then(|| {
                 let rank = if basename == "__main__.py" {
                     0
-                } else if symbol.name == "create_app" && path.starts_with("src/") {
+                } else if path.starts_with("src/") || path.starts_with("crates/") {
                     1
                 } else if symbol.name == "main" {
                     2
@@ -153,6 +153,9 @@ fn topic_lines(indexed: &IndexedContent) -> Vec<String> {
 fn import_lines(indexed: &IndexedContent) -> Vec<String> {
     let mut counts = BTreeMap::<String, usize>::new();
     for edge in &indexed.edges {
+        if is_noise_path(&edge.source) {
+            continue;
+        }
         let target = edge.target.as_str();
         if target.contains('.') && !is_stdlib_like(target) && is_project_like(target) {
             *counts.entry(target.to_owned()).or_default() += 1;
