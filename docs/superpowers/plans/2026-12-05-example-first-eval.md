@@ -108,3 +108,11 @@ Lobby generator: `docs/superpowers/plans/scripts/gen-lobby.ps1`
 2. ~~Spec: Lobby-first OKF~~ → `../specs/2026-12-05-lobby-first-okf-design.md`
 3. After spec approval: implementation plan, then code.
 4. Rename / shrink workflows only after lobby-first ships.
+
+## Post-implementation smoke (2026-12-05)
+
+- **PASS — renderer and persistence:** `cargo test -p okf-application --test lobby_render` passed all 6 tests, including the ≤45-line lobby contract and persisted rendering behavior.
+- **PASS — Flask:** regenerated from its existing `.okf-index`; 44 lines with `sessions/cookies` and `src/flask/app.py` hints.
+- **PASS — gitingest:** regenerated from its existing `.okf-index`; 36 lines with a `__main__.py` entrypoint hint.
+- **PASS — MCP python-sdk:** regenerated from its existing `.okf-index`; 48 lines with session and transport hints.
+- **DEFERRED — product CLI smoke:** rebuilding `okf-cli` is blocked in this environment because neither the GNU C tools (`gcc`/`dlltool`) nor MSVC `link.exe` are available. Product CLI execution awaits a working C toolchain; renderer and persistence behavior are covered by the passing unit tests above.
