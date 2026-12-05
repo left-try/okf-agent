@@ -23,7 +23,6 @@ fn fetch() -> Option<String> {
 /// Check at most daily for CLI users. Failure never changes command status.
 fn update_check_disabled() -> bool {
     std::env::var_os("REPO_BRIEF_DISABLE_UPDATE_CHECK").is_some()
-        || std::env::var_os("OKF_DISABLE_UPDATE_CHECK").is_some()
 }
 
 pub fn cli_notice() -> Option<Value> {

@@ -86,7 +86,11 @@ fn unported_command_returns_structured_json_and_exit_code_two() {
 
 #[test]
 fn cached_update_notice_keeps_noninteractive_stderr_clean() {
-    let root = std::env::temp_dir().join(format!("okf-update-notice-{}", std::process::id()));
+    let temp = std::env::var_os("CARGO_TARGET_TMPDIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    let root = temp.join(format!("okf-update-notice-{}", std::process::id()));
+    std::fs::create_dir_all(root.join(".git")).unwrap();
     std::fs::create_dir_all(root.join("repo-brief")).unwrap();
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

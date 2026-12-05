@@ -19,11 +19,11 @@ Short orientation map for agents. Prefer this over dumping the whole index.
 - crates/repo-brief-adapter-fs/src/bundle.rs (imports 6, hub 60.00)
 
 ## Key symbols (budget)
-- `DEFAULT_MAP_TOKENS` · `crates/repo-brief-application/src/lobby.rs`
 - `LessonBuckets` · `crates/repo-brief-application/src/lobby.rs`
 - `LobbyOptions` · `crates/repo-brief-application/src/lobby.rs`
-- `MAX_DECISIONS` · `crates/repo-brief-application/src/lobby.rs`
-- `MAX_ENTRIES` · `crates/repo-brief-application/src/lobby.rs`
+- `LobbyParts` · `crates/repo-brief-application/src/lobby.rs`
+- `assemble` · `crates/repo-brief-application/src/lobby.rs`
+- `basename` · `crates/repo-brief-application/src/lobby.rs`
 
 ## Topic hints
 - MCP get_change_context / tools → `crates/repo-brief-adapter-mcp/src/repository.rs`

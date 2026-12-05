@@ -21,6 +21,25 @@ impl Scratch {
         fs::create_dir(&path).unwrap();
         Self(path)
     }
+
+    fn new_repository() -> Self {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let base = std::env::var_os("CARGO_TARGET_TMPDIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(std::env::temp_dir);
+        let path = base.join(format!(
+            "repo-brief-cli-repository-{}-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&path).unwrap();
+        fs::create_dir(path.join(".git")).unwrap();
+        Self(path)
+    }
 }
 impl Drop for Scratch {
     fn drop(&mut self) {
@@ -144,10 +163,17 @@ fn bundle_validation_returns_one_for_conformance_errors() {
 
 #[test]
 fn repository_index_is_not_mistaken_for_a_bundle_index() {
-    let scratch = Scratch::new();
+    let scratch = Scratch::new_repository();
     fs::write(scratch.0.join("source.rs"), "struct Needle;").unwrap();
     let root = scratch.0.to_str().unwrap();
-    assert!(run(&["index", root]).status.success());
+    let indexed = run(&["index", root]);
+    assert!(
+        indexed.status.success(),
+        "status: {}; stdout: {}; stderr: {}",
+        indexed.status,
+        String::from_utf8_lossy(&indexed.stdout),
+        String::from_utf8_lossy(&indexed.stderr)
+    );
     let index = scratch.0.join(".brief-map-index");
     let output = run(&[
         "bundle",

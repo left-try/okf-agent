@@ -9,7 +9,10 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new() -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let path = std::env::temp_dir().join(format!(
+        let temp = std::env::var_os("CARGO_TARGET_TMPDIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(std::env::temp_dir);
+        let path = temp.join(format!(
             "okf-lifecycle-cli-{}-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed),
@@ -19,6 +22,7 @@ impl Scratch {
                 .as_nanos()
         ));
         fs::create_dir(&path).unwrap();
+        fs::create_dir(path.join(".git")).unwrap();
         Self(path)
     }
 }

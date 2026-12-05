@@ -921,7 +921,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "repo-brief-adapter-fs"
-version = "0.6.0"
+version = "1.0.0"
 dependencies = [
  "ignore",
  "pulldown-cmark",
@@ -937,7 +937,7 @@ dependencies = [
 
 [[package]]
 name = "repo-brief-adapter-git"
-version = "0.6.0"
+version = "1.0.0"
 dependencies = [
  "repo-brief-application",
  "repo-brief-domain",
@@ -945,7 +945,7 @@ dependencies = [
 
 [[package]]
 name = "repo-brief-adapter-mcp"
-version = "0.6.0"
+version = "1.0.0"
 dependencies = [
  "repo-brief-adapter-fs",
  "repo-brief-adapter-git",
@@ -961,7 +961,7 @@ dependencies = [
 
 [[package]]
 name = "repo-brief-adapter-sqlite"
-version = "0.6.0"
+version = "1.0.0"
 dependencies = [
  "regex",
  "repo-brief-application",
@@ -975,7 +975,7 @@ dependencies = [
 
 [[package]]
 name = "repo-brief-application"
-version = "0.6.0"
+version = "1.0.0"
 dependencies = [
  "regex",
  "repo-brief-domain",
@@ -985,7 +985,7 @@ dependencies = [
 
 [[package]]
 name = "repo-brief-cli"
-version = "0.6.0"
+version = "1.0.0"
 dependencies = [
  "clap",
  "notify",
@@ -1002,7 +1002,7 @@ dependencies = [
 
 [[package]]
 name = "repo-brief-domain"
-version = "0.6.0"
+version = "1.0.0"
 dependencies = [
  "petgraph",
  "serde",

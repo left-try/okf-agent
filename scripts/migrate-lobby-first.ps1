@@ -45,10 +45,7 @@ function Move-LegacyDir([string]$fromName, [string]$toName) {
 
 $cli = Get-Command repo-brief -ErrorAction SilentlyContinue
 if (-not $cli) {
-    $cli = Get-Command okf-agent -ErrorAction SilentlyContinue
-}
-if (-not $cli) {
-    throw "repo-brief (or legacy okf-agent) not found on PATH. Install/upgrade the CLI first, then re-run."
+    throw "repo-brief not found on PATH. Install/upgrade the CLI first, then re-run."
 }
 
 $cliName = $cli.Name -replace '\.exe$',''

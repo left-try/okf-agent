@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install the latest repo-brief prebuilt binary from GitHub Releases.
+# Install a pinned or latest repo-brief prebuilt binary from GitHub Releases.
 # Usage: curl -fsSL https://raw.githubusercontent.com/left-try/repo-brief/main/scripts/install.sh | sh
 set -eu
 
@@ -36,9 +36,16 @@ case "$os-$arch" in
     ;;
 esac
 
-tag="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" | sed -n 's/.*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
+tag="${REPO_BRIEF_VERSION:-}"
+if [ -z "$tag" ]; then
+  tag="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" | sed -n 's/.*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
+fi
 if [ -z "$tag" ]; then
   echo "error: could not resolve latest release tag" >&2
+  exit 1
+fi
+if ! printf '%s\n' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$'; then
+  echo "error: REPO_BRIEF_VERSION must be a version tag such as v1.0.0" >&2
   exit 1
 fi
 
@@ -49,6 +56,24 @@ trap 'rm -rf "$tmpdir"' EXIT
 
 echo "Downloading ${url}"
 curl -fsSL "$url" -o "$tmpdir/$asset"
+curl -fsSL "https://github.com/${REPO}/releases/download/${tag}/SHA256SUMS" -o "$tmpdir/SHA256SUMS"
+expected="$(awk -v file="$asset" '$2 == file {print $1}' "$tmpdir/SHA256SUMS")"
+if [ -z "$expected" ]; then
+  echo "error: checksum for $asset is missing from SHA256SUMS" >&2
+  exit 1
+fi
+if command -v sha256sum >/dev/null 2>&1; then
+  actual="$(sha256sum "$tmpdir/$asset" | awk '{print $1}')"
+elif command -v shasum >/dev/null 2>&1; then
+  actual="$(shasum -a 256 "$tmpdir/$asset" | awk '{print $1}')"
+else
+  echo "error: need sha256sum or shasum to verify the release archive" >&2
+  exit 1
+fi
+if [ "$actual" != "$expected" ]; then
+  echo "error: SHA-256 checksum verification failed for $asset" >&2
+  exit 1
+fi
 tar -xzf "$tmpdir/$asset" -C "$tmpdir"
 
 bin=""

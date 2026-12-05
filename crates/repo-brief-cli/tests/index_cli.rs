@@ -9,10 +9,12 @@ fn unique_id() -> usize {
     NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
-#[test]
-fn index_command_builds_a_local_sqlite_index_and_reports_counts() {
-    let root = std::env::temp_dir().join(format!(
-        "okf-index-cli-{}-{}-{}",
+fn scratch_root(prefix: &str) -> std::path::PathBuf {
+    let temp = std::env::var_os("CARGO_TARGET_TMPDIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    let root = temp.join(format!(
+        "{prefix}-{}-{}-{}",
         std::process::id(),
         unique_id(),
         std::time::SystemTime::now()
@@ -20,6 +22,13 @@ fn index_command_builds_a_local_sqlite_index_and_reports_counts() {
             .unwrap()
             .as_nanos()
     ));
+    fs::create_dir_all(root.join(".git")).unwrap();
+    root
+}
+
+#[test]
+fn index_command_builds_a_local_sqlite_index_and_reports_counts() {
+    let root = scratch_root("okf-index-cli");
     fs::create_dir_all(&root).unwrap();
     fs::write(root.join("lib.rs"), "pub struct IndexedThing;").unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_repo-brief"))
@@ -45,15 +54,7 @@ fn index_command_builds_a_local_sqlite_index_and_reports_counts() {
 
 #[test]
 fn index_from_a_nested_directory_uses_the_git_repository_root() {
-    let root = std::env::temp_dir().join(format!(
-        "okf-index-nested-{}-{}-{}",
-        std::process::id(),
-        unique_id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
-    ));
+    let root = scratch_root("okf-index-nested");
     let nested = root.join("packages/app");
     fs::create_dir_all(&nested).unwrap();
     fs::write(root.join("lib.rs"), "pub struct IndexedThing;").unwrap();
@@ -86,15 +87,7 @@ fn index_from_a_nested_directory_uses_the_git_repository_root() {
 
 #[test]
 fn index_refuses_to_follow_an_escaping_index_directory_symlink() {
-    let root = std::env::temp_dir().join(format!(
-        "okf-index-symlink-{}-{}-{}",
-        std::process::id(),
-        unique_id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
-    ));
+    let root = scratch_root("okf-index-symlink");
     let outside = root.with_extension("outside");
     fs::create_dir_all(&root).unwrap();
     fs::create_dir_all(&outside).unwrap();
