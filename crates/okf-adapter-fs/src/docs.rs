@@ -247,9 +247,18 @@ pub fn build(
         }
     }
     let mut index = format!(
-        "# {} Repository Wiki\n\n## Pages\n\n",
+        "# {} Repository Wiki\n\n",
         root.file_name().unwrap_or_default().to_string_lossy()
     );
+    if sources
+        .iter()
+        .any(|(relative, _)| relative == ".okf/lobby.md")
+    {
+        index.push_str(
+            "Agents should start with [`.okf/lobby.md`](source/.okf/lobby.md) for orientation; use the code map for a deeper generated inventory.\n\n",
+        );
+    }
+    index.push_str("## Pages\n\n");
     for (route, name) in &pages {
         index.push_str(&format!("- [{name}]({route})\n"));
     }
